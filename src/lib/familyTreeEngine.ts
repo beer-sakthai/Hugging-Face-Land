@@ -1,5 +1,3 @@
-import * as XLSX from "xlsx";
-
 export type WorkflowRelation = "use" | "run" | "train" | "involve" | "review";
 
 export type TaskStatus = "Not started" | "In progress" | "Done";
@@ -718,29 +716,293 @@ export function buildExcelWorkbookSheets(
 	};
 }
 
+function escapeXmlText(value: string): string {
+	return value
+		.replace(/&/g, "&amp;")
+		.replace(/</g, "&lt;")
+		.replace(/>/g, "&gt;")
+		.replace(/"/g, "&quot;")
+		.replace(/'/g, "&apos;");
+}
+
+/**
+ * Neutralizes spreadsheet formula injection triggers (=, +, -, @, tab, CR)
+ * in string cells before exporting to Excel or CSV.
+ */
+export function sanitizeSpreadsheetText(value: string): string {
+	if (/^[=+\-@\t\r]/.test(value)) {
+		return `'${value}`;
+	}
+	return value;
+}
+
+function toColumnLetters(colIndexZeroBased: number): string {
+	let n = colIndexZeroBased + 1;
+	let letters = "";
+	while (n > 0) {
+		const rem = (n - 1) % 26;
+		letters = String.fromCharCode(65 + rem) + letters;
+		n = Math.floor((n - 1) / 26);
+	}
+	return letters;
+}
+
+function buildWorksheetXml(
+	rows: Array<Record<string, string | number>>,
+): string {
+	const headers = rows.length > 0 ? Object.keys(rows[0]) : [];
+	const xmlRows: string[] = [];
+
+	if (headers.length > 0) {
+		const headerCells = headers
+			.map((header, colIdx) => {
+				const ref = `${toColumnLetters(colIdx)}1`;
+				const safeText = escapeXmlText(sanitizeSpreadsheetText(header));
+				return `<c r="${ref}" t="inlineStr"><is><t>${safeText}</t></is></c>`;
+			})
+			.join("");
+		xmlRows.push(`<row r="1">${headerCells}</row>`);
+	}
+
+	rows.forEach((rowObj, rowIdx) => {
+		const rowNumber = rowIdx + 2;
+		const cells = headers
+			.map((header, colIdx) => {
+				const ref = `${toColumnLetters(colIdx)}${rowNumber}`;
+				const rawVal = rowObj[header] ?? "";
+				if (typeof rawVal === "number" && Number.isFinite(rawVal)) {
+					return `<c r="${ref}" t="n"><v>${rawVal}</v></c>`;
+				}
+				const safeText = escapeXmlText(
+					sanitizeSpreadsheetText(String(rawVal)),
+				);
+				return `<c r="${ref}" t="inlineStr"><is><t>${safeText}</t></is></c>`;
+			})
+			.join("");
+		xmlRows.push(`<row r="${rowNumber}">${cells}</row>`);
+	});
+
+	return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+  <sheetData>${xmlRows.join("")}</sheetData>
+</worksheet>`;
+}
+
+const CRC32_TABLE = (() => {
+	const table = new Uint32Array(256);
+	for (let i = 0; i < 256; i += 1) {
+		let c = i;
+		for (let k = 0; k < 8; k += 1) {
+			c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+		}
+		table[i] = c >>> 0;
+	}
+	return table;
+})();
+
+function computeCrc32(bytes: Uint8Array): number {
+	let crc = 0xffffffff;
+	for (let i = 0; i < bytes.length; i += 1) {
+		crc = CRC32_TABLE[(crc ^ bytes[i]) & 0xff] ^ (crc >>> 8);
+	}
+	return (crc ^ 0xffffffff) >>> 0;
+}
+
+function buildStoredZipArchive(
+	entries: Array<{ name: string; content: string }>,
+): Uint8Array {
+	const encoder = new TextEncoder();
+	const localChunks: Uint8Array[] = [];
+	const centralChunks: Uint8Array[] = [];
+	let offset = 0;
+
+	for (const entry of entries) {
+		const nameBytes = encoder.encode(entry.name);
+		const dataBytes = encoder.encode(entry.content);
+		const crc = computeCrc32(dataBytes);
+		const size = dataBytes.length;
+
+		const localHeader = new Uint8Array(30 + nameBytes.length);
+		const localView = new DataView(localHeader.buffer);
+		localView.setUint32(0, 0x04034b50, true);
+		localView.setUint16(4, 20, true);
+		localView.setUint16(6, 0, true);
+		localView.setUint16(8, 0, true);
+		localView.setUint16(10, 0, true);
+		localView.setUint16(12, 0x21, true);
+		localView.setUint32(14, crc, true);
+		localView.setUint32(18, size, true);
+		localView.setUint32(22, size, true);
+		localView.setUint16(26, nameBytes.length, true);
+		localView.setUint16(28, 0, true);
+		localHeader.set(nameBytes, 30);
+
+		localChunks.push(localHeader, dataBytes);
+
+		const centralHeader = new Uint8Array(46 + nameBytes.length);
+		const centralView = new DataView(centralHeader.buffer);
+		centralView.setUint32(0, 0x02014b50, true);
+		centralView.setUint16(4, 20, true);
+		centralView.setUint16(6, 20, true);
+		centralView.setUint16(8, 0, true);
+		centralView.setUint16(10, 0, true);
+		centralView.setUint16(12, 0, true);
+		centralView.setUint16(14, 0x21, true);
+		centralView.setUint32(16, crc, true);
+		centralView.setUint32(20, size, true);
+		centralView.setUint32(24, size, true);
+		centralView.setUint16(28, nameBytes.length, true);
+		centralView.setUint16(30, 0, true);
+		centralView.setUint16(32, 0, true);
+		centralView.setUint16(34, 0, true);
+		centralView.setUint16(36, 0, true);
+		centralView.setUint32(38, 0, true);
+		centralView.setUint32(42, offset, true);
+		centralHeader.set(nameBytes, 46);
+
+		centralChunks.push(centralHeader);
+		offset += localHeader.length + dataBytes.length;
+	}
+
+	const centralSize = centralChunks.reduce((acc, c) => acc + c.length, 0);
+	const eocd = new Uint8Array(22);
+	const eocdView = new DataView(eocd.buffer);
+	eocdView.setUint32(0, 0x06054b50, true);
+	eocdView.setUint16(4, 0, true);
+	eocdView.setUint16(6, 0, true);
+	eocdView.setUint16(8, entries.length, true);
+	eocdView.setUint16(10, entries.length, true);
+	eocdView.setUint32(12, centralSize, true);
+	eocdView.setUint32(16, offset, true);
+	eocdView.setUint16(20, 0, true);
+
+	const totalLength = offset + centralSize + eocd.length;
+	const archive = new Uint8Array(totalLength);
+	let writeOffset = 0;
+	for (const chunk of localChunks) {
+		archive.set(chunk, writeOffset);
+		writeOffset += chunk.length;
+	}
+	for (const chunk of centralChunks) {
+		archive.set(chunk, writeOffset);
+		writeOffset += chunk.length;
+	}
+	archive.set(eocd, writeOffset);
+	return archive;
+}
+
+/**
+ * Generates a pure-TypeScript, zero-dependency OpenXML (.xlsx) workbook binary
+ * containing 4 sheets: Tasks P01-P11, Family Tree Lineage, Microsoft Planner, and Connections Audit.
+ */
+export function buildMicrosoftExcelXlsxBytes(
+	tasks: PlanTaskNode[],
+	connections: LinkTreeConnection[],
+): Uint8Array {
+	const sheets = buildExcelWorkbookSheets(tasks, connections);
+	const sheetDefinitions = [
+		{ name: "Tasks P01-P11", rows: sheets.tasksSheet },
+		{ name: "Family Tree Lineage", rows: sheets.lineageSheet },
+		{ name: "Microsoft Planner", rows: sheets.plannerSheet },
+		{ name: "Connections Audit", rows: sheets.connectionsSheet },
+	];
+
+	const contentTypesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="xml" ContentType="application/xml"/>
+  <Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>
+  ${sheetDefinitions
+		.map(
+			(_, idx) =>
+				`<Override PartName="/xl/worksheets/sheet${idx + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`,
+		)
+		.join("\n  ")}
+</Types>`;
+
+	const rootRelsXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>
+</Relationships>`;
+
+	const workbookXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+  <sheets>
+    ${sheetDefinitions
+			.map(
+				(sheet, idx) =>
+					`<sheet name="${escapeXmlText(sheet.name)}" sheetId="${idx + 1}" r:id="rId${idx + 1}"/>`,
+			)
+			.join("\n    ")}
+  </sheets>
+</workbook>`;
+
+	const workbookRelsXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  ${sheetDefinitions
+		.map(
+			(_, idx) =>
+				`<Relationship Id="rId${idx + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${idx + 1}.xml"/>`,
+		)
+		.join("\n  ")}
+</Relationships>`;
+
+	const entries: Array<{ name: string; content: string }> = [
+		{ name: "[Content_Types].xml", content: contentTypesXml },
+		{ name: "_rels/.rels", content: rootRelsXml },
+		{ name: "xl/workbook.xml", content: workbookXml },
+		{ name: "xl/_rels/workbook.xml.rels", content: workbookRelsXml },
+		...sheetDefinitions.map((sheet, idx) => ({
+			name: `xl/worksheets/sheet${idx + 1}.xml`,
+			content: buildWorksheetXml(sheet.rows),
+		})),
+	];
+
+	return buildStoredZipArchive(entries);
+}
+
 export function exportToMicrosoftExcel(
 	tasks: PlanTaskNode[],
 	connections: LinkTreeConnection[],
 	filename = "HuggingFace_FamilyTree_Microsoft_Plan.xlsx",
 ): void {
-	const sheets = buildExcelWorkbookSheets(tasks, connections);
-	const wb = XLSX.utils.book_new();
-
-	const wsTasks = XLSX.utils.json_to_sheet(sheets.tasksSheet);
-	const wsLineage = XLSX.utils.json_to_sheet(sheets.lineageSheet);
-	const wsPlanner = XLSX.utils.json_to_sheet(sheets.plannerSheet);
-	const wsConnections = XLSX.utils.json_to_sheet(sheets.connectionsSheet);
-
-	XLSX.utils.book_append_sheet(wb, wsTasks, "Tasks P01-P11");
-	XLSX.utils.book_append_sheet(wb, wsLineage, "Family Tree Lineage");
-	XLSX.utils.book_append_sheet(wb, wsPlanner, "Microsoft Planner");
-	XLSX.utils.book_append_sheet(wb, wsConnections, "Connections Audit");
-
-	XLSX.writeFile(wb, filename);
+	const xlsxBytes = buildMicrosoftExcelXlsxBytes(tasks, connections);
+	const maybeDoc = (
+		globalThis as unknown as {
+			document?: {
+				createElement: (tag: string) => {
+					href: string;
+					download: string;
+					click: () => void;
+				};
+				body?: {
+					appendChild: (node: unknown) => void;
+					removeChild: (node: unknown) => void;
+				};
+			};
+		}
+	).document;
+	if (!maybeDoc?.body) {
+		return;
+	}
+	const blob = new Blob([xlsxBytes.buffer as ArrayBuffer], {
+		type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+	});
+	const url = URL.createObjectURL(blob);
+	const anchor = maybeDoc.createElement("a");
+	anchor.href = url;
+	anchor.download = filename;
+	maybeDoc.body.appendChild(anchor);
+	anchor.click();
+	maybeDoc.body.removeChild(anchor);
+	setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 function escapeCsvCell(value: string | number): string {
-	const str = String(value);
+	const str =
+		typeof value === "number"
+			? String(value)
+			: sanitizeSpreadsheetText(String(value));
 	if (/[",\n\r]/.test(str)) {
 		return `"${str.replace(/"/g, '""')}"`;
 	}

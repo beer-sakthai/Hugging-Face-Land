@@ -6,6 +6,7 @@ import {
 	buildExcelWorkbookSheets,
 	buildFamilyTreeGraph,
 	buildLinkTreeByRelation,
+	buildMicrosoftExcelXlsxBytes,
 	buildMicrosoftPlannerCsv,
 	buildMicrosoftTeamsMarkdown,
 	buildMicrosoftWordHtml,
@@ -13,6 +14,7 @@ import {
 	INITIAL_CONNECTIONS,
 	INITIAL_PLAN_TASKS,
 	parsePlanCsv,
+	sanitizeSpreadsheetText,
 } from "./familyTreeEngine";
 
 test("parsePlanCsv parses the attached CSV on disk into all 11 tasks and 16 effort hours", () => {
@@ -114,7 +116,7 @@ test("computePlanMetrics separates core path hours, optional train hours, and te
 	);
 });
 
-test("Microsoft export builders produce valid Excel sheets, Word HTML, Planner CSV, and Teams Markdown", () => {
+test("Microsoft export builders produce valid OpenXML .xlsx archive, Word HTML, Planner CSV, and Teams Markdown", () => {
 	const sheets = buildExcelWorkbookSheets(
 		INITIAL_PLAN_TASKS,
 		INITIAL_CONNECTIONS,
@@ -123,6 +125,26 @@ test("Microsoft export builders produce valid Excel sheets, Word HTML, Planner C
 	assert.equal(sheets.lineageSheet.length, 10);
 	assert.equal(sheets.plannerSheet.length, 11);
 	assert.equal(sheets.connectionsSheet.length, INITIAL_CONNECTIONS.length);
+
+	const xlsxBytes = buildMicrosoftExcelXlsxBytes(
+		INITIAL_PLAN_TASKS,
+		INITIAL_CONNECTIONS,
+	);
+	assert.ok(xlsxBytes.length > 1000);
+	// ZIP local file header signature PK\x03\x04
+	assert.equal(xlsxBytes[0], 0x50);
+	assert.equal(xlsxBytes[1], 0x4b);
+	assert.equal(xlsxBytes[2], 0x03);
+	assert.equal(xlsxBytes[3], 0x04);
+	const archiveText = new TextDecoder().decode(xlsxBytes);
+	assert.ok(archiveText.includes("xl/workbook.xml"));
+	assert.ok(archiveText.includes("Tasks P01-P11"));
+	assert.ok(archiveText.includes("Family Tree Lineage"));
+	assert.ok(archiveText.includes("Microsoft Planner"));
+	assert.ok(archiveText.includes("Connections Audit"));
+
+	assert.equal(sanitizeSpreadsheetText("=CMD|' /C calc'!A0"), "'=CMD|' /C calc'!A0");
+	assert.equal(sanitizeSpreadsheetText("Normal task title"), "Normal task title");
 
 	const plannerCsv = buildMicrosoftPlannerCsv(INITIAL_PLAN_TASKS);
 	assert.ok(plannerCsv.startsWith("\uFEFFBucket Name,Task ID,Task Name"));
