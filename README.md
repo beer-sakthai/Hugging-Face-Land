@@ -98,3 +98,12 @@ npm run lint
 # Type-check and build production bundle
 npm run build
 ```
+
+## Community & Standards
+
+- [Contributing Guide](./CONTRIBUTING.md)
+- [Code of Conduct](./CODE_OF_CONDUCT.md)
+- [Accessibility Statement](./ACCESSIBILITY.md)
+- [Security Policy](./SECURITY.md)
+- [MIT License](./LICENSE.md)
+
