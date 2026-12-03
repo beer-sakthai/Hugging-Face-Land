@@ -142,7 +142,7 @@ Three hardened GitHub Actions workflows (each using deny-by-default `permissions
 | ⚡ **CI Quality Gate** | `.github/workflows/ci.yml` | Parallel Secret & Config Guard + `bun audit`, ESLint + `tsc -b`, 95 `node:test` unit tests, Vite build, bundle secret hygiene, and a live Express production smoke probe (`GET /api/system/health` + `GET /`) |
 | 🔬 **CodeQL Analysis** | `.github/workflows/codeql.yml` | Static security & code-quality scanning for both `javascript-typescript` (`security-extended` + `security-and-quality` via `.github/codeql/codeql-config.yml`) and `actions` workflows, publishing SARIF to GitHub Code Scanning |
 | 🛡️ **Security & Supply Chain** | `.github/workflows/security.yml` | Gitleaks secret scanning (`.gitleaks.toml`), PR Dependency & License Review (`fail-on-severity: moderate`), and weekly OpenSSF Scorecard SARIF publishing |
-| 🤖 **Dependabot** | `.github/dependabot.yml` | Grouped weekly updates for `npm` dependencies and `github-actions` |
+| 🤖 **Dependabot** | `.github/dependabot.yml` | Grouped daily updates (05:00 UTC) for `npm` dependencies and `github-actions` |
 
 Run the exact CI quality checks locally before opening a pull request:
 

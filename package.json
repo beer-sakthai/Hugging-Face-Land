@@ -69,7 +69,7 @@
 		"start": "node server.ts",
 		"lint": "eslint .",
 		"preview": "npm run build && NODE_ENV=production tsx server.ts",
-		"test": "tsx --test src/server/services/workspaceStateStore.test.ts src/server/middleware/apiHardening.test.ts src/lib/apiClient.test.ts src/lib/aiWorkspaceEngine.test.ts src/lib/designDocsEngine.test.ts src/lib/hfLiveHubEngine.test.ts src/lib/uxNavigationEngine.test.ts src/lib/quickActionsEngine.test.ts src/lib/hfEcosystemCatalog.test.ts src/lib/dashboardMigrationEngine.test.ts src/shared/hfDesignContracts.test.ts src/lib/spatialLayoutEngine.test.ts src/lib/familyTreeEngine.test.ts src/lib/inferenceLatencyAnalytics.test.ts src/lib/hfLearnCatalog.test.ts src/lib/llmCourseEngine.test.ts src/lib/bizOpsEngine.test.ts src/lib/codebaseAuditEngine.test.ts src/lib/qaLabEngine.test.ts src/lib/hfLandEngine.test.ts src/lib/patchingEngine.test.ts src/lib/architectureEngine.test.ts"
+		"test": "tsx --test src/server/services/workspaceStateStore.test.ts src/server/middleware/apiHardening.test.ts src/lib/apiClient.test.ts src/lib/aiWorkspaceEngine.test.ts src/lib/designDocsEngine.test.ts src/lib/hfLiveHubEngine.test.ts src/lib/uxNavigationEngine.test.ts src/lib/quickActionsEngine.test.ts src/lib/hfEcosystemCatalog.test.ts src/lib/dashboardMigrationEngine.test.ts src/shared/hfDesignContracts.test.ts src/lib/spatialLayoutEngine.test.ts src/lib/familyTreeEngine.test.ts src/lib/inferenceLatencyAnalytics.test.ts src/lib/hfLearnCatalog.test.ts src/lib/llmCourseEngine.test.ts src/lib/bizOpsEngine.test.ts src/lib/codebaseAuditEngine.test.ts src/lib/qaLabEngine.test.ts src/lib/hfLandEngine.test.ts src/lib/patchingEngine.test.ts src/lib/architectureEngine.test.ts worker/workflow.test.ts"
 	},
 	"type": "module"
 }

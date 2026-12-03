@@ -9,6 +9,8 @@ import {
 	RECENT_AVG_ALERT_THRESHOLD_MS,
 	RECENT_WINDOW_RUNS,
 	RESYNC_PIPELINE_STAGES,
+	STABILITY_CRITICAL_FAILURE_THRESHOLD,
+	STABILITY_WARNING_FAILURE_THRESHOLD,
 	analyzeResyncLatencyTrend,
 	appendResyncSample,
 	applyQuickActionUpdate,
@@ -21,6 +23,7 @@ import {
 	createSeedResyncHistory,
 	deriveStageDurationsMs,
 	evaluateRecentResyncAlert,
+	evaluateResyncFailureStability,
 	formatRelativeSyncAge,
 	formatResyncDuration,
 	getPipelineStatusMeta,
@@ -315,4 +318,88 @@ test("evaluateRecentResyncAlert triggers copper alert only when last 3 runs aver
 	const customAlert = evaluateRecentResyncAlert(seeded, 3, 1100);
 	assert.equal(customAlert.active, true);
 	assert.ok(customAlert.excessMs > 0);
+});
+
+test("evaluateResyncFailureStability maps resync failure counts to silver/gold/copper stability tiers", () => {
+	assert.equal(STABILITY_WARNING_FAILURE_THRESHOLD, 1);
+	assert.equal(STABILITY_CRITICAL_FAILURE_THRESHOLD, 3);
+
+	// Empty and healthy baseline histories are stable (0 failures)
+	const empty = evaluateResyncFailureStability([]);
+	assert.equal(empty.tier, "stable");
+	assert.equal(empty.tone, "silver");
+	assert.equal(empty.failureCount, 0);
+	assert.equal(empty.filledSegments, 0);
+	assert.equal(empty.shortReadout, "Stable");
+
+	const seeded = createSeedResyncHistory(1_700_000_000_000);
+	const healthy = evaluateResyncFailureStability(seeded);
+	assert.equal(healthy.tier, "stable");
+	assert.equal(healthy.sampleCount, 10);
+	assert.equal(healthy.failureCount, 0);
+
+	// Slow degraded (non-error) runs do not count as hard failures
+	const withDegradedOnly = appendResyncSample(seeded, {
+		id: "slow-1",
+		timestamp: 1_700_000_050_000,
+		durationMs: 1650,
+	});
+	assert.equal(evaluateResyncFailureStability(withDegradedOnly).tier, "stable");
+
+	// 1 failure -> warning (gold, 1 filled segment)
+	const oneFail = appendResyncSample(seeded, {
+		id: "err-1",
+		timestamp: 1_700_000_060_000,
+		durationMs: 1400,
+		failed: true,
+	});
+	const warn1 = evaluateResyncFailureStability(oneFail);
+	assert.equal(warn1.tier, "warning");
+	assert.equal(warn1.tone, "gold");
+	assert.equal(warn1.failureCount, 1);
+	assert.equal(warn1.filledSegments, 1);
+	assert.equal(warn1.shortReadout, "1 fail");
+
+	// 2 failures -> warning (gold, 2 filled segments)
+	const twoFails = appendResyncSample(oneFail, {
+		id: "err-2",
+		timestamp: 1_700_000_070_000,
+		durationMs: 1520,
+		failed: true,
+	});
+	const warn2 = evaluateResyncFailureStability(twoFails);
+	assert.equal(warn2.tier, "warning");
+	assert.equal(warn2.tone, "gold");
+	assert.equal(warn2.failureCount, 2);
+	assert.equal(warn2.filledSegments, 2);
+	assert.equal(warn2.shortReadout, "2 fails");
+
+	// 3+ failures -> critical (copper, 3/3 filled segments)
+	const threeFails = appendResyncSample(twoFails, {
+		id: "err-3",
+		timestamp: 1_700_000_080_000,
+		durationMs: 1710,
+		failed: true,
+	});
+	const crit = evaluateResyncFailureStability(threeFails);
+	assert.equal(crit.tier, "critical");
+	assert.equal(crit.tone, "copper");
+	assert.equal(crit.failureCount, 3);
+	assert.equal(crit.filledSegments, 3);
+	assert.equal(crit.shortReadout, "3 fails");
+
+	// Only the most recent MAX_RESYNC_HISTORY (10) samples are evaluated
+	const agedOut = [
+		{ id: "old-err-1", timestamp: 1, durationMs: 1500, status: "error" as const },
+		{ id: "old-err-2", timestamp: 2, durationMs: 1500, status: "error" as const },
+		{ id: "old-err-3", timestamp: 3, durationMs: 1500, status: "error" as const },
+		...seeded,
+	];
+	assert.equal(evaluateResyncFailureStability(agedOut).tier, "stable");
+	assert.equal(evaluateResyncFailureStability(agedOut).failureCount, 0);
+
+	// Custom thresholds work cleanly
+	const customCrit = evaluateResyncFailureStability(twoFails, 1, 2);
+	assert.equal(customCrit.tier, "critical");
+	assert.equal(customCrit.filledSegments, 3);
 });

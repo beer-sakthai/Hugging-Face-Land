@@ -6,7 +6,7 @@ import tseslint from "typescript-eslint";
 import { globalIgnores } from "eslint/config";
 
 export default tseslint.config([
-	globalIgnores(["dist", "worker-configuration.d.ts", "worker", "test", ".playwright-cli", ".data"]),
+	globalIgnores(["dist", "worker-configuration.d.ts", "test", ".playwright-cli", ".data"]),
 	{
 		files: ["src/**/*.{ts,tsx}"],
 		extends: [
@@ -27,7 +27,7 @@ export default tseslint.config([
 		},
 	},
 	{
-		files: ["server.ts", "vite.config.ts"],
+		files: ["server.ts", "vite.config.ts", "worker/**/*.ts"],
 		extends: [js.configs.recommended, tseslint.configs.recommended],
 		languageOptions: {
 			ecmaVersion: 2022,

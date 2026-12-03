@@ -1549,6 +1549,7 @@ function App() {
 								status={quickActionsState.syncStatus}
 								lastSyncedAt={quickActionsState.lastSyncedAt}
 								maintenanceMode={quickActionsState.maintenanceMode}
+								resyncHistory={quickActionsState.resyncHistory}
 								onClick={() => setQuickActionsOpen((prev) => !prev)}
 							/>
 							<PipelineResyncProgress

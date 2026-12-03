@@ -1,44 +1,150 @@
-// Export the Workflow and Durable Object classes
-export { MyWorkflow } from "./workflow";
-export { WorkflowStatusDO } from "./durable-object";
+import {
+	classifyWorkerGeminiError,
+	createGeminiWorkerClient,
+	createGeminiWorkerGenerator,
+	GEMINI_WORKER_ALLOWED_MODELS,
+	GEMINI_WORKER_DEFAULT_MODEL,
+	isGeminiWorkerConfigured,
+	isGeminiWorkerModel,
+} from "./gemini.ts";
+import type {
+	GeminiGenerateJsonParams,
+	GeminiGenerateTextParams,
+	GeminiWorkerErrorInfo,
+	GeminiWorkerGenerator,
+	GeminiWorkerModelId,
+} from "./gemini.ts";
+import { GeminiWorkflowStore } from "./state.ts";
+import type {
+	WorkerStepStatus,
+	WorkerWorkflowStatus,
+	WorkflowApprovalPayload,
+	WorkflowStateListener,
+	WorkflowStateSnapshot,
+} from "./state.ts";
+import {
+	GEMINI_WORKFLOW_STEPS,
+	GeminiWorkflowRunner,
+} from "./workflow.ts";
+import type {
+	GeminiAnalysisOutput,
+	GeminiFinalOutput,
+	GeminiPlanOutput,
+	GeminiWorkflowRunnerOptions,
+	GeminiWorkflowStartInput,
+	GeminiWorkflowStepName,
+} from "./workflow.ts";
+
+export {
+	classifyWorkerGeminiError,
+	createGeminiWorkerClient,
+	createGeminiWorkerGenerator,
+	GEMINI_WORKER_ALLOWED_MODELS,
+	GEMINI_WORKER_DEFAULT_MODEL,
+	GEMINI_WORKFLOW_STEPS,
+	GeminiWorkflowRunner,
+	GeminiWorkflowStore,
+	isGeminiWorkerConfigured,
+	isGeminiWorkerModel,
+};
+
+export type {
+	GeminiAnalysisOutput,
+	GeminiFinalOutput,
+	GeminiGenerateJsonParams,
+	GeminiGenerateTextParams,
+	GeminiPlanOutput,
+	GeminiWorkerErrorInfo,
+	GeminiWorkerGenerator,
+	GeminiWorkerModelId,
+	GeminiWorkflowRunnerOptions,
+	GeminiWorkflowStartInput,
+	GeminiWorkflowStepName,
+	WorkerStepStatus,
+	WorkerWorkflowStatus,
+	WorkflowApprovalPayload,
+	WorkflowStateListener,
+	WorkflowStateSnapshot,
+};
+
+export interface GeminiWorkerApp {
+	runner: GeminiWorkflowRunner;
+	store: GeminiWorkflowStore;
+	fetch(request: Request): Promise<Response>;
+}
 
 /**
- * Main Worker fetch handler
+ * Creates a standard Web Fetch-compatible Gemini worker with workflow endpoints
+ * and Server-Sent Events (SSE) streaming — no Cloudflare runtime required.
  *
- * Handles API routes and WebSocket upgrade requests for workflow management:
- * - POST /api/workflow/start - Create new workflow instance
- * - GET /api/workflow/status/:id - Get workflow status
- * - POST /api/workflow/event/:id - Send events to workflow
- * - GET /ws - WebSocket connection for real-time updates
+ * Routes:
+ * - GET  /api/worker/health       - Gemini worker runtime status
+ * - POST /api/workflow/start      - Start a Gemini-powered workflow instance
+ * - GET  /api/workflow/status/:id - Get current workflow state and step outputs
+ * - POST /api/workflow/event/:id  - Submit user-approval event to a waiting workflow
+ * - GET  /api/workflow/stream/:id - SSE stream of live workflow state updates
  */
-export default {
-	async fetch(request: Request, env: Env): Promise<Response> {
+export function createGeminiWorker(
+	options?: GeminiWorkflowRunnerOptions,
+): GeminiWorkerApp {
+	const store = options?.store ?? new GeminiWorkflowStore();
+	const runner = new GeminiWorkflowRunner({ ...options, store });
+
+	const fetchHandler = async (request: Request): Promise<Response> => {
 		const url = new URL(request.url);
 
-		// API: Start a new workflow instance
+		if (url.pathname === "/api/worker/health" && request.method === "GET") {
+			return Response.json({
+				runtime: "gemini",
+				configured: isGeminiWorkerConfigured(),
+				defaultModel: options?.defaultModel ?? GEMINI_WORKER_DEFAULT_MODEL,
+				allowedModels: GEMINI_WORKER_ALLOWED_MODELS,
+			});
+		}
+
 		if (url.pathname === "/api/workflow/start" && request.method === "POST") {
 			try {
-				const instance = await env.MY_WORKFLOW.create({
-					params: {
-						timestamp: Date.now(),
-					},
-				});
+				const rawBody = await request.text();
+				const parsed = rawBody
+					? (JSON.parse(rawBody) as GeminiWorkflowStartInput)
+					: {};
 
-				return Response.json({
-					instanceId: instance.id,
-					message: "Workflow started successfully",
-				});
-			} catch {
+				if (parsed.model && !isGeminiWorkerModel(parsed.model)) {
+					return Response.json(
+						{
+							error: `Unsupported Gemini model "${String(parsed.model)}". Allowed: ${GEMINI_WORKER_ALLOWED_MODELS.join(", ")}.`,
+						},
+						{ status: 400 },
+					);
+				}
+
+				const { instanceId, snapshot } = runner.start(parsed);
 				return Response.json(
-					{ error: "Failed to start workflow" },
-					{ status: 500 },
+					{
+						instanceId,
+						runtime: "gemini",
+						model: snapshot.model,
+						status: snapshot,
+						message: "Gemini workflow started successfully",
+					},
+					{ status: 202 },
+				);
+			} catch (err) {
+				const classified = classifyWorkerGeminiError(err);
+				return Response.json(
+					{ error: classified.message, code: classified.code },
+					{ status: classified.status },
 				);
 			}
 		}
 
-		// API: Get workflow status
-		if (url.pathname.startsWith("/api/workflow/status/")) {
-			const instanceId = url.pathname.split("/").pop();
+		if (
+			url.pathname.startsWith("/api/workflow/status/") &&
+			request.method === "GET"
+		) {
+			const instanceId = decodeURIComponent(
+				url.pathname.slice("/api/workflow/status/".length),
+			).trim();
 			if (!instanceId) {
 				return Response.json(
 					{ error: "Instance ID required" },
@@ -46,24 +152,24 @@ export default {
 				);
 			}
 
-			try {
-				const instance = await env.MY_WORKFLOW.get(instanceId);
-				const status = await instance.status();
-				return Response.json(status);
-			} catch {
+			const snapshot = runner.getStatus(instanceId);
+			if (!snapshot) {
 				return Response.json(
-					{ error: "Failed to get workflow status" },
-					{ status: 500 },
+					{ error: `Workflow instance "${instanceId}" not found` },
+					{ status: 404 },
 				);
 			}
+
+			return Response.json(snapshot);
 		}
 
-		// API: Send event to workflow instance
 		if (
 			url.pathname.startsWith("/api/workflow/event/") &&
 			request.method === "POST"
 		) {
-			const instanceId = url.pathname.split("/").pop();
+			const instanceId = decodeURIComponent(
+				url.pathname.slice("/api/workflow/event/".length),
+			).trim();
 			if (!instanceId) {
 				return Response.json(
 					{ error: "Instance ID required" },
@@ -72,54 +178,106 @@ export default {
 			}
 
 			try {
-				const body = (await request.json()) as {
-					approved: boolean;
-					comment?: string;
-				};
-				const instance = await env.MY_WORKFLOW.get(instanceId);
+				const body = (await request.json()) as Partial<WorkflowApprovalPayload>;
+				if (typeof body.approved !== "boolean") {
+					return Response.json(
+						{ error: 'Request body must include boolean "approved".' },
+						{ status: 400 },
+					);
+				}
 
-				await instance.sendEvent({
-					type: "user-approval",
-					payload: body,
+				const delivered = runner.sendApproval(instanceId, {
+					approved: body.approved,
+					comment:
+						typeof body.comment === "string" ? body.comment.trim() : undefined,
 				});
+
+				if (!delivered) {
+					return Response.json(
+						{
+							error: `Workflow instance "${instanceId}" is not waiting for approval.`,
+						},
+						{ status: 409 },
+					);
+				}
 
 				return Response.json({
 					success: true,
-					message: "Event sent successfully",
+					message: "Approval event delivered to Gemini workflow",
 				});
 			} catch {
 				return Response.json(
-					{ error: "Failed to send event" },
-					{ status: 500 },
+					{ error: "Invalid JSON payload for workflow event" },
+					{ status: 400 },
 				);
 			}
 		}
 
-		// WebSocket: Connect to workflow status updates
-		if (url.pathname === "/ws") {
-			const instanceId = url.searchParams.get("instanceId");
+		if (
+			url.pathname.startsWith("/api/workflow/stream/") &&
+			request.method === "GET"
+		) {
+			const instanceId = decodeURIComponent(
+				url.pathname.slice("/api/workflow/stream/".length),
+			).trim();
 			if (!instanceId) {
-				return new Response("instanceId query parameter required", {
-					status: 400,
-				});
+				return Response.json(
+					{ error: "Instance ID required" },
+					{ status: 400 },
+				);
+			}
+			if (!runner.getStatus(instanceId)) {
+				return Response.json(
+					{ error: `Workflow instance "${instanceId}" not found` },
+					{ status: 404 },
+				);
 			}
 
-			const upgradeHeader = request.headers.get("Upgrade");
-			if (upgradeHeader !== "websocket") {
-				return new Response("Expected Upgrade: websocket", { status: 426 });
-			}
+			const encoder = new TextEncoder();
+			let unsubscribe: (() => void) | null = null;
 
-			try {
-				const doId = env.WORKFLOW_STATUS.idFromName(instanceId);
-				const stub = env.WORKFLOW_STATUS.get(doId);
-				return stub.fetch(request);
-			} catch {
-				return new Response("Failed to establish WebSocket connection", {
-					status: 500,
-				});
-			}
+			const stream = new ReadableStream<Uint8Array>({
+				start(controller) {
+					unsubscribe = store.subscribe(instanceId, (snapshot) => {
+						controller.enqueue(
+							encoder.encode(`data: ${JSON.stringify(snapshot)}\n\n`),
+						);
+						if (
+							snapshot.workflowStatus === "completed" ||
+							snapshot.workflowStatus === "error"
+						) {
+							unsubscribe?.();
+							unsubscribe = null;
+							controller.close();
+						}
+					});
+				},
+				cancel() {
+					unsubscribe?.();
+					unsubscribe = null;
+				},
+			});
+
+			return new Response(stream, {
+				status: 200,
+				headers: {
+					"Content-Type": "text/event-stream; charset=utf-8",
+					"Cache-Control": "no-cache, no-transform",
+					Connection: "keep-alive",
+				},
+			});
 		}
 
 		return Response.json({ error: "Not Found" }, { status: 404 });
-	},
-} satisfies ExportedHandler<Env>;
+	};
+
+	return {
+		runner,
+		store,
+		fetch: fetchHandler,
+	};
+}
+
+const defaultGeminiWorker = createGeminiWorker();
+
+export default defaultGeminiWorker;

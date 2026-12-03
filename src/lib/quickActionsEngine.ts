@@ -7,6 +7,8 @@ export const MAX_RESYNC_HISTORY = 10;
 export const DEGRADED_LATENCY_THRESHOLD_MS = 1450;
 export const RECENT_WINDOW_RUNS = 3;
 export const RECENT_AVG_ALERT_THRESHOLD_MS = 1200;
+export const STABILITY_WARNING_FAILURE_THRESHOLD = 1;
+export const STABILITY_CRITICAL_FAILURE_THRESHOLD = 3;
 
 export type ResyncSampleStatus = "ok" | "degraded" | "error";
 
@@ -39,6 +41,21 @@ export interface RecentResyncHeuristicAlert {
 	recentAvgMs: number | null;
 	thresholdMs: number;
 	excessMs: number;
+}
+
+export type PipelineStabilityTier = "stable" | "warning" | "critical";
+
+export interface PipelineStabilityAssessment {
+	tier: PipelineStabilityTier;
+	label: "Stable" | "Warning" | "Critical";
+	shortReadout: string;
+	tone: "silver" | "gold" | "copper";
+	failureCount: number;
+	sampleCount: number;
+	warningThreshold: number;
+	criticalThreshold: number;
+	filledSegments: number;
+	totalSegments: number;
 }
 
 export interface ResyncStageSpec {
@@ -623,6 +640,66 @@ export function evaluateRecentResyncAlert(
 		recentAvgMs,
 		thresholdMs: safeThreshold,
 		excessMs,
+	};
+}
+
+export function evaluateResyncFailureStability(
+	history: ResyncLatencySample[],
+	warningThreshold = STABILITY_WARNING_FAILURE_THRESHOLD,
+	criticalThreshold = STABILITY_CRITICAL_FAILURE_THRESHOLD,
+): PipelineStabilityAssessment {
+	const safeWarning = Math.max(1, Math.floor(warningThreshold));
+	const safeCritical = Math.max(safeWarning + 1, Math.floor(criticalThreshold));
+	const windowSamples = history.slice(-MAX_RESYNC_HISTORY);
+	const sampleCount = windowSamples.length;
+	const failureCount = windowSamples.filter(
+		(sample) => sample.status === "error",
+	).length;
+	const totalSegments = 3;
+
+	if (failureCount >= safeCritical) {
+		return {
+			tier: "critical",
+			label: "Critical",
+			shortReadout: `${failureCount} fails`,
+			tone: "copper",
+			failureCount,
+			sampleCount,
+			warningThreshold: safeWarning,
+			criticalThreshold: safeCritical,
+			filledSegments: totalSegments,
+			totalSegments,
+		};
+	}
+
+	if (failureCount >= safeWarning) {
+		const ratio = (failureCount - safeWarning + 1) / (safeCritical - safeWarning);
+		const filledSegments = Math.min(2, Math.max(1, Math.round(ratio * 2)));
+		return {
+			tier: "warning",
+			label: "Warning",
+			shortReadout: failureCount === 1 ? "1 fail" : `${failureCount} fails`,
+			tone: "gold",
+			failureCount,
+			sampleCount,
+			warningThreshold: safeWarning,
+			criticalThreshold: safeCritical,
+			filledSegments,
+			totalSegments,
+		};
+	}
+
+	return {
+		tier: "stable",
+		label: "Stable",
+		shortReadout: "Stable",
+		tone: "silver",
+		failureCount: 0,
+		sampleCount,
+		warningThreshold: safeWarning,
+		criticalThreshold: safeCritical,
+		filledSegments: 0,
+		totalSegments,
 	};
 }
 
