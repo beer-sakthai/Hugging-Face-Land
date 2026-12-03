@@ -6,7 +6,7 @@ import tseslint from "typescript-eslint";
 import { globalIgnores } from "eslint/config";
 
 export default tseslint.config([
-	globalIgnores(["dist", "worker-configuration.d.ts", "worker", "test", ".playwright-cli"]),
+	globalIgnores(["dist", "worker-configuration.d.ts", "worker", "test", ".playwright-cli", ".data"]),
 	{
 		files: ["src/**/*.{ts,tsx}"],
 		extends: [

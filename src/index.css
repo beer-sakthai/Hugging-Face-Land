@@ -142,6 +142,22 @@
 		transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+@keyframes copper-sparkline-pulse {
+	0%,
+	100% {
+		opacity: 1;
+		filter: drop-shadow(0 0 0 rgba(229, 147, 99, 0));
+	}
+	50% {
+		opacity: 0.62;
+		filter: drop-shadow(0 0 6px rgba(229, 147, 99, 0.78));
+	}
+}
+
+.sparkline-copper-pulse {
+	animation: copper-sparkline-pulse 1.8s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
 	*,
 	*::before,

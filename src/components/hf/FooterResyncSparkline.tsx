@@ -2,15 +2,19 @@ import { useEffect, useId, useMemo, useRef, useState } from "react";
 import * as d3 from "d3";
 import {
 	analyzeResyncLatencyTrend,
+	evaluateRecentResyncAlert,
 	formatRelativeSyncAge,
 	formatResyncDuration,
 	MAX_RESYNC_HISTORY,
+	RECENT_AVG_ALERT_THRESHOLD_MS,
+	RECENT_WINDOW_RUNS,
 	type ResyncLatencySample,
 } from "../../lib/quickActionsEngine";
 
 interface FooterResyncSparklineProps {
 	samples: ResyncLatencySample[];
 	resyncing?: boolean;
+	alertThresholdMs?: number;
 }
 
 const CHART_WIDTH = 104;
@@ -21,6 +25,7 @@ const PAD_Y = 4;
 export function FooterResyncSparkline({
 	samples,
 	resyncing = false,
+	alertThresholdMs = RECENT_AVG_ALERT_THRESHOLD_MS,
 }: FooterResyncSparklineProps) {
 	const svgRef = useRef<SVGSVGElement | null>(null);
 	const gradientId = useId().replace(/:/g, "");
@@ -35,13 +40,31 @@ export function FooterResyncSparkline({
 		() => analyzeResyncLatencyTrend(recentSamples),
 		[recentSamples],
 	);
+	const recentAlert = useMemo(
+		() =>
+			evaluateRecentResyncAlert(
+				recentSamples,
+				RECENT_WINDOW_RUNS,
+				alertThresholdMs,
+			),
+		[recentSamples, alertThresholdMs],
+	);
 
-	const isDegrading = summary.trend === "degrading";
-	const strokeColor = isDegrading ? "#D48862" : "#E5C98B";
-	const areaTopColor = isDegrading ? "#D48862" : "#D4AF37";
+	const isCopperAlert = recentAlert.active;
+	const isDegrading = summary.trend === "degrading" || isCopperAlert;
+	const strokeColor = isCopperAlert
+		? "#E59363"
+		: isDegrading
+			? "#D48862"
+			: "#E5C98B";
+	const areaTopColor = isCopperAlert
+		? "#E59363"
+		: isDegrading
+			? "#D48862"
+			: "#D4AF37";
 
 	// Effect 1: Render D3 geometry (scales, gradient, baseline, area, line, dots, hit targets)
-	// only when the sample series or trend palette changes — avoids tearing down DOM nodes on hover
+	// only when the sample series or alert palette changes — avoids tearing down DOM nodes on hover
 	useEffect(() => {
 		const svgEl = svgRef.current;
 		if (!svgEl) return;
@@ -82,7 +105,7 @@ export function FooterResyncSparkline({
 			.append("stop")
 			.attr("offset", "0%")
 			.attr("stop-color", areaTopColor)
-			.attr("stop-opacity", 0.28);
+			.attr("stop-opacity", isCopperAlert ? 0.36 : 0.28);
 		grad
 			.append("stop")
 			.attr("offset", "100%")
@@ -98,8 +121,8 @@ export function FooterResyncSparkline({
 				.attr("x2", CHART_WIDTH - PAD_X)
 				.attr("y1", avgY)
 				.attr("y2", avgY)
-				.attr("stroke", "#A7ADB7")
-				.attr("stroke-opacity", 0.28)
+				.attr("stroke", isCopperAlert ? "#E59363" : "#A7ADB7")
+				.attr("stroke-opacity", isCopperAlert ? 0.4 : 0.28)
 				.attr("stroke-width", 1)
 				.attr("stroke-dasharray", "2,2");
 		}
@@ -115,10 +138,11 @@ export function FooterResyncSparkline({
 		svg
 			.append("path")
 			.datum(recentSamples)
+			.attr("class", isCopperAlert ? "sparkline-copper-pulse" : "")
 			.attr("fill", `url(#spark-grad-${gradientId})`)
 			.attr("d", areaGen);
 
-		// Main D3 sparkline curve
+		// Main D3 sparkline curve (pulses in copper when last-3-run heuristic alert triggers)
 		const lineGen = d3
 			.line<ResyncLatencySample>()
 			.x((_d, i) => xScale(i))
@@ -128,9 +152,10 @@ export function FooterResyncSparkline({
 		svg
 			.append("path")
 			.datum(recentSamples)
+			.attr("class", isCopperAlert ? "sparkline-copper-pulse" : "")
 			.attr("fill", "none")
 			.attr("stroke", strokeColor)
-			.attr("stroke-width", 1.75)
+			.attr("stroke-width", isCopperAlert ? 2 : 1.75)
 			.attr("stroke-linecap", "round")
 			.attr("stroke-linejoin", "round")
 			.attr("d", lineGen);
@@ -161,7 +186,14 @@ export function FooterResyncSparkline({
 				setHoveredIdx(entry.idx);
 				setPopoverOpen(true);
 			});
-	}, [recentSamples, summary.avgMs, gradientId, strokeColor, areaTopColor]);
+	}, [
+		recentSamples,
+		summary.avgMs,
+		gradientId,
+		strokeColor,
+		areaTopColor,
+		isCopperAlert,
+	]);
 
 	// Effect 2: Lightweight in-place highlight update when hovering or keyboard-scrubbing points
 	useEffect(() => {
@@ -169,24 +201,38 @@ export function FooterResyncSparkline({
 		if (!svgEl || recentSamples.length === 0) return;
 
 		const lastIdx = recentSamples.length - 1;
+		const recentAlertStartIdx = Math.max(
+			0,
+			recentSamples.length - recentAlert.windowSize,
+		);
 		d3.select(svgEl)
 			.selectAll<SVGCircleElement, ResyncLatencySample>("circle.spark-dot")
 			.attr("r", (d, i) => {
 				if (hoveredIdx === i) return 3.2;
 				if (i === lastIdx || d.status !== "ok") return 2.3;
+				if (isCopperAlert && i >= recentAlertStartIdx) return 2.1;
 				return 1.3;
 			})
 			.attr("fill", (d, i) => {
-				if (d.status === "error" || d.status === "degraded") return "#D48862";
+				if (
+					d.status === "error" ||
+					d.status === "degraded" ||
+					(isCopperAlert && i >= recentAlertStartIdx)
+				) {
+					return "#E59363";
+				}
 				if (hoveredIdx === i || i === lastIdx) return "#E5C98B";
 				return "#A7ADB7";
 			})
 			.attr("stroke", (d, i) =>
-				hoveredIdx === i || i === lastIdx || d.status !== "ok"
+				hoveredIdx === i ||
+				i === lastIdx ||
+				d.status !== "ok" ||
+				(isCopperAlert && i >= recentAlertStartIdx)
 					? "#070707"
 					: "none",
 			);
-	}, [recentSamples, hoveredIdx]);
+	}, [recentSamples, hoveredIdx, isCopperAlert, recentAlert.windowSize]);
 
 	const activeSample =
 		hoveredIdx !== null && recentSamples[hoveredIdx]
@@ -197,18 +243,29 @@ export function FooterResyncSparkline({
 		hoveredIdx !== null ? hoveredIdx + 1 : recentSamples.length;
 
 	const trendToneClass =
-		summary.trend === "degrading"
+		isCopperAlert || summary.trend === "degrading"
 			? "text-[var(--accent-copper)]"
 			: summary.trend === "elevated"
 				? "text-[var(--accent-silver)]"
 				: "text-[var(--accent-gold)]";
 
+	const statusText = resyncing
+		? "Live"
+		: isCopperAlert
+			? "Alert"
+			: summary.trendLabel;
+
 	const deltaPrefix = summary.deltaPct > 0 ? "+" : "";
-	const ariaSummary = `Last ${summary.sampleCount} pipeline re-sync latencies: average ${formatResyncDuration(summary.avgMs)}, latest ${formatResyncDuration(summary.latestMs)}, trend ${summary.trendLabel}. Use left and right arrow keys to inspect individual runs.`;
+	const alertAriaClause = isCopperAlert
+		? ` Alert: last ${recentAlert.windowSize}-run average ${formatResyncDuration(recentAlert.recentAvgMs)} exceeds ${formatResyncDuration(recentAlert.thresholdMs)} threshold.`
+		: "";
+	const ariaSummary = `Last ${summary.sampleCount} pipeline re-sync latencies: average ${formatResyncDuration(summary.avgMs)}, latest ${formatResyncDuration(summary.latestMs)}, trend ${summary.trendLabel}.${alertAriaClause} Use left and right arrow keys to inspect individual runs.`;
 
 	return (
 		<div
 			id="footer-resync-sparkline"
+			data-heuristic-alert={isCopperAlert ? "active" : "idle"}
+			data-recent-avg-ms={recentAlert.recentAvgMs ?? ""}
 			className="relative shrink-0"
 			onMouseEnter={() => setPopoverOpen(true)}
 			onMouseLeave={() => {
@@ -248,9 +305,11 @@ export function FooterResyncSparkline({
 					}
 				}}
 				className={`inline-flex items-center gap-2 px-2.5 py-1 rounded-lg border bg-[#070707] transition-colors outline-none cursor-pointer focus-visible:border-[var(--accent-gold)] ${
-					isDegrading
-						? "border-[var(--accent-copper)]/65 hover:border-[var(--accent-copper)]"
-						: "border-[var(--border-clover)] hover:border-[var(--border-clover-strong)]"
+					isCopperAlert
+						? "border-[var(--accent-copper)]/85 hover:border-[var(--accent-copper)] shadow-[0_0_16px_-6px_rgba(229,147,99,0.55)]"
+						: isDegrading
+							? "border-[var(--accent-copper)]/65 hover:border-[var(--accent-copper)]"
+							: "border-[var(--border-clover)] hover:border-[var(--border-clover-strong)]"
 				}`}
 			>
 				<svg
@@ -275,8 +334,12 @@ export function FooterResyncSparkline({
 					>
 						·
 					</span>
-					<span className={`font-medium ${trendToneClass}`}>
-						{resyncing ? "Live" : summary.trendLabel}
+					<span
+						className={`font-medium ${trendToneClass} ${
+							isCopperAlert && !resyncing ? "sparkline-copper-pulse" : ""
+						}`}
+					>
+						{statusText}
 					</span>
 				</div>
 			</div>
@@ -297,6 +360,18 @@ export function FooterResyncSparkline({
 							{summary.deltaPct}%)
 						</span>
 					</div>
+
+					{isCopperAlert && (
+						<div className="py-2 border-b border-[var(--accent-copper)]/40 flex items-center justify-between gap-2 text-[11px] text-[var(--accent-copper)]">
+							<span className="font-medium">
+								Degradation Alert (Last {recentAlert.windowSize} avg)
+							</span>
+							<span className="font-mono tabular-nums font-semibold whitespace-nowrap">
+								{formatResyncDuration(recentAlert.recentAvgMs)} &gt;{" "}
+								{formatResyncDuration(recentAlert.thresholdMs)}
+							</span>
+						</div>
+					)}
 
 					{activeSample && (
 						<div className="py-2 border-b border-[var(--border-clover)]/65 flex items-center justify-between gap-2 text-[11px]">
@@ -323,9 +398,15 @@ export function FooterResyncSparkline({
 
 					<div className="pt-2 grid grid-cols-3 gap-2 text-[11px]">
 						<div>
-							<p className="text-[var(--accent-silver-muted)]">Avg</p>
-							<p className="font-mono tabular-nums text-[var(--accent-silver)] font-medium mt-0.5">
-								{formatResyncDuration(summary.avgMs)}
+							<p className="text-[var(--accent-silver-muted)]">Last 3 Avg</p>
+							<p
+								className={`font-mono tabular-nums font-medium mt-0.5 ${
+									isCopperAlert
+										? "text-[var(--accent-copper)]"
+										: "text-[var(--accent-silver)]"
+								}`}
+							>
+								{formatResyncDuration(recentAlert.recentAvgMs)}
 							</p>
 						</div>
 						<div>

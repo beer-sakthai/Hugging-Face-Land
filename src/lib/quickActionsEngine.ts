@@ -5,6 +5,8 @@ export type ResyncPhase = "idle" | "running" | "retrying" | "complete" | "error"
 export const MAX_RESYNC_RETRIES = 2;
 export const MAX_RESYNC_HISTORY = 10;
 export const DEGRADED_LATENCY_THRESHOLD_MS = 1450;
+export const RECENT_WINDOW_RUNS = 3;
+export const RECENT_AVG_ALERT_THRESHOLD_MS = 1200;
 
 export type ResyncSampleStatus = "ok" | "degraded" | "error";
 
@@ -29,6 +31,14 @@ export interface ResyncLatencySummary {
 	degradedCount: number;
 	trend: LatencyTrendSeverity;
 	trendLabel: "Stable" | "Elevated" | "Degrading";
+}
+
+export interface RecentResyncHeuristicAlert {
+	active: boolean;
+	windowSize: number;
+	recentAvgMs: number | null;
+	thresholdMs: number;
+	excessMs: number;
 }
 
 export interface ResyncStageSpec {
@@ -577,6 +587,42 @@ export function analyzeResyncLatencyTrend(
 		degradedCount,
 		trend,
 		trendLabel,
+	};
+}
+
+export function evaluateRecentResyncAlert(
+	history: ResyncLatencySample[],
+	windowSize = RECENT_WINDOW_RUNS,
+	thresholdMs = RECENT_AVG_ALERT_THRESHOLD_MS,
+): RecentResyncHeuristicAlert {
+	const safeWindow = Math.max(1, Math.floor(windowSize));
+	const safeThreshold = Math.max(1, Math.round(thresholdMs));
+	const recentSlice = history.slice(-safeWindow);
+
+	if (recentSlice.length === 0) {
+		return {
+			active: false,
+			windowSize: safeWindow,
+			recentAvgMs: null,
+			thresholdMs: safeThreshold,
+			excessMs: 0,
+		};
+	}
+
+	const recentAvgMs = Math.round(
+		recentSlice.reduce((acc, sample) => acc + sample.durationMs, 0) /
+			recentSlice.length,
+	);
+	const hasFullWindow = recentSlice.length >= safeWindow;
+	const active = hasFullWindow && recentAvgMs > safeThreshold;
+	const excessMs = active ? recentAvgMs - safeThreshold : 0;
+
+	return {
+		active,
+		windowSize: safeWindow,
+		recentAvgMs,
+		thresholdMs: safeThreshold,
+		excessMs,
 	};
 }
 

@@ -15,6 +15,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 	const [authError, setAuthError] = useState<string | null>(null);
 
 	useEffect(() => {
+		if (!auth) {
+			setFirebaseUser(null);
+			setAuthReady(true);
+			return;
+		}
 		const unsubscribe = onAuthStateChanged(auth, (user) => {
 			setFirebaseUser(user);
 			setAuthReady(true);
@@ -24,7 +29,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
 	// Retrieve Firebase ID token strictly in memory (never stored in localStorage)
 	const getAccessToken = useCallback(async (): Promise<string | null> => {
-		if (!auth.currentUser) return null;
+		if (!auth?.currentUser) return null;
 		try {
 			return await auth.currentUser.getIdToken();
 		} catch {
@@ -33,6 +38,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 	}, []);
 
 	const signInWithGoogle = useCallback(async () => {
+		if (!auth) {
+			setAuthError(
+				"Firebase sign-in is not configured in this environment. Set VITE_FIREBASE_* environment variables to enable Google sign-in.",
+			);
+			return;
+		}
 		setAuthBusy(true);
 		setAuthError(null);
 		try {
@@ -49,6 +60,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 	}, []);
 
 	const logout = useCallback(async () => {
+		if (!auth) {
+			setFirebaseUser(null);
+			return;
+		}
 		setAuthBusy(true);
 		setAuthError(null);
 		try {

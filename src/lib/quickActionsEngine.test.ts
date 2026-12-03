@@ -6,6 +6,8 @@ import {
 	ESTIMATED_RESYNC_MS,
 	MAX_RESYNC_HISTORY,
 	MAX_RESYNC_RETRIES,
+	RECENT_AVG_ALERT_THRESHOLD_MS,
+	RECENT_WINDOW_RUNS,
 	RESYNC_PIPELINE_STAGES,
 	analyzeResyncLatencyTrend,
 	appendResyncSample,
@@ -18,6 +20,7 @@ import {
 	computeStageLatencyDistributions,
 	createSeedResyncHistory,
 	deriveStageDurationsMs,
+	evaluateRecentResyncAlert,
 	formatRelativeSyncAge,
 	formatResyncDuration,
 	getPipelineStatusMeta,
@@ -260,4 +263,56 @@ test("computeQuantile and computeStageLatencyDistributions compute monotonic qua
 	assert.equal(hubStage?.medianMs, 740);
 	assert.equal(hubStage?.overBudgetCount, 1);
 	assert.equal(hubStage?.health, "degraded");
+});
+
+test("evaluateRecentResyncAlert triggers copper alert only when last 3 runs average exceeds threshold", () => {
+	assert.equal(RECENT_WINDOW_RUNS, 3);
+	assert.equal(RECENT_AVG_ALERT_THRESHOLD_MS, 1200);
+
+	// Empty and partial (<3 runs) windows stay inactive
+	const emptyAlert = evaluateRecentResyncAlert([]);
+	assert.equal(emptyAlert.active, false);
+	assert.equal(emptyAlert.recentAvgMs, null);
+
+	const partialAlert = evaluateRecentResyncAlert([
+		{ id: "p1", timestamp: 1, durationMs: 1600, status: "degraded" },
+		{ id: "p2", timestamp: 2, durationMs: 1700, status: "degraded" },
+	]);
+	assert.equal(partialAlert.active, false);
+	assert.equal(partialAlert.recentAvgMs, 1650);
+
+	// Seeded baseline stays below 1200ms threshold (avg of last 3 = 1148ms)
+	const seeded = createSeedResyncHistory(1_700_000_000_000);
+	const baselineAlert = evaluateRecentResyncAlert(seeded);
+	assert.equal(baselineAlert.active, false);
+	assert.ok(
+		baselineAlert.recentAvgMs !== null &&
+			baselineAlert.recentAvgMs <= RECENT_AVG_ALERT_THRESHOLD_MS,
+	);
+	assert.equal(baselineAlert.excessMs, 0);
+
+	// Exactly at threshold (1200ms avg) is NOT alerting (strictly exceeds)
+	const boundaryAlert = evaluateRecentResyncAlert([
+		{ id: "b1", timestamp: 1, durationMs: 1150, status: "ok" },
+		{ id: "b2", timestamp: 2, durationMs: 1200, status: "ok" },
+		{ id: "b3", timestamp: 3, durationMs: 1250, status: "ok" },
+	]);
+	assert.equal(boundaryAlert.active, false);
+	assert.equal(boundaryAlert.recentAvgMs, 1200);
+
+	// Exceeding threshold across last 3 runs activates heuristic alert with excessMs
+	const triggered = evaluateRecentResyncAlert([
+		{ id: "a1", timestamp: 1, durationMs: 900, status: "ok" },
+		{ id: "a2", timestamp: 2, durationMs: 1260, status: "ok" },
+		{ id: "a3", timestamp: 3, durationMs: 1320, status: "ok" },
+		{ id: "a4", timestamp: 4, durationMs: 1380, status: "ok" },
+	]);
+	assert.equal(triggered.active, true);
+	assert.equal(triggered.recentAvgMs, 1320);
+	assert.equal(triggered.excessMs, 120);
+
+	// Custom threshold override
+	const customAlert = evaluateRecentResyncAlert(seeded, 3, 1100);
+	assert.equal(customAlert.active, true);
+	assert.ok(customAlert.excessMs > 0);
 });

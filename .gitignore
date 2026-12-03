@@ -32,3 +32,8 @@ dist-ssr
 # Local persisted workspace state
 .data/
 
+# Local Firebase config containing project API keys (never commit)
+firebase-applet-config.json
+firebase_applet_config.xml
+
+
