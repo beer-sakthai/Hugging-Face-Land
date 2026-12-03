@@ -4,6 +4,10 @@ import {
 	DEFAULT_STACK_IDS,
 	HF_ECOSYSTEM_PRODUCTS,
 } from "../../lib/hfEcosystemCatalog.ts";
+import {
+	workspaceStateStore,
+	type WorkspaceStateStore,
+} from "../services/workspaceStateStore.ts";
 
 const VALID_PRODUCT_IDS = new Set(HF_ECOSYSTEM_PRODUCTS.map((p) => p.id));
 
@@ -16,9 +20,37 @@ const StackUpdateSchema = z.object({
 		}),
 });
 
-export function createHfEcosystemRouter(): express.Router {
+interface PersistedStackSnapshot {
+	selectedIds: string[];
+}
+
+function isValidStackSnapshot(
+	candidate: unknown,
+): candidate is PersistedStackSnapshot {
+	if (!candidate || typeof candidate !== "object") return false;
+	const rec = candidate as Record<string, unknown>;
+	return (
+		Array.isArray(rec.selectedIds) &&
+		rec.selectedIds.every(
+			(id) => typeof id === "string" && VALID_PRODUCT_IDS.has(id),
+		)
+	);
+}
+
+export function createHfEcosystemRouter(
+	store: WorkspaceStateStore = workspaceStateStore,
+): express.Router {
 	const router = express.Router();
-	let selectedIds: string[] = [...DEFAULT_STACK_IDS];
+	const persisted = store.load<PersistedStackSnapshot>(
+		"hf-ecosystem",
+		() => ({ selectedIds: [...DEFAULT_STACK_IDS] }),
+		isValidStackSnapshot,
+	);
+	let selectedIds: string[] = [...persisted.selectedIds];
+
+	const persistStack = () => {
+		store.save<PersistedStackSnapshot>("hf-ecosystem", { selectedIds });
+	};
 
 	router.get("/stack", (_req, res) => {
 		res.json({ selectedIds });
@@ -36,11 +68,13 @@ export function createHfEcosystemRouter(): express.Router {
 			return;
 		}
 		selectedIds = Array.from(new Set(parsed.data.selectedIds));
+		persistStack();
 		res.json({ selectedIds });
 	});
 
 	router.post("/stack/reset", (_req, res) => {
 		selectedIds = [...DEFAULT_STACK_IDS];
+		persistStack();
 		res.json({ selectedIds });
 	});
 

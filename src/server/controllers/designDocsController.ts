@@ -16,6 +16,10 @@ import {
 	type DesignDocsStudioPayload,
 	type RepoServiceDefinition,
 } from "../../lib/designDocsEngine.ts";
+import {
+	workspaceStateStore,
+	type WorkspaceStateStore,
+} from "../services/workspaceStateStore.ts";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, "../../..");
@@ -150,15 +154,47 @@ const PatchCommentSchema = z.object({
 	resolved: z.boolean(),
 });
 
-export function createDesignDocsRouter(): Router {
+interface PersistedDesignDocsSnapshot {
+	docs: DesignDocRecord[];
+	nextRfcNumber: number;
+}
+
+function isValidDesignDocsSnapshot(
+	candidate: unknown,
+): candidate is PersistedDesignDocsSnapshot {
+	if (!candidate || typeof candidate !== "object") return false;
+	const rec = candidate as Record<string, unknown>;
+	return (
+		Array.isArray(rec.docs) &&
+		rec.docs.length > 0 &&
+		typeof rec.nextRfcNumber === "number" &&
+		Number.isFinite(rec.nextRfcNumber)
+	);
+}
+
+export function createDesignDocsRouter(
+	store: WorkspaceStateStore = workspaceStateStore,
+): Router {
 	const router = Router();
 	let scannedServices: RepoServiceDefinition[] = scanRepositoryServices();
 	let lastRepoScanAt = new Date().toISOString();
-	const docs: DesignDocRecord[] = createInitialStudioDocs(
-		REPO_PROTO_SCHEMAS,
-		scannedServices,
+	const persisted = store.load<PersistedDesignDocsSnapshot>(
+		"design-docs",
+		() => ({
+			docs: createInitialStudioDocs(REPO_PROTO_SCHEMAS, scannedServices),
+			nextRfcNumber: 43,
+		}),
+		isValidDesignDocsSnapshot,
 	);
-	let nextRfcNumber = 43;
+	const docs: DesignDocRecord[] = persisted.docs;
+	let nextRfcNumber = persisted.nextRfcNumber;
+
+	const persistDocs = () => {
+		store.save<PersistedDesignDocsSnapshot>("design-docs", {
+			docs,
+			nextRfcNumber,
+		});
+	};
 
 	const buildPayload = (): DesignDocsStudioPayload => ({
 		schemas: REPO_PROTO_SCHEMAS,
@@ -224,6 +260,7 @@ export function createDesignDocsRouter(): Router {
 		};
 
 		docs.unshift(newDoc);
+		persistDocs();
 		res.status(201).json({ doc: newDoc, state: buildPayload() });
 	});
 
@@ -283,6 +320,7 @@ export function createDesignDocsRouter(): Router {
 		}
 
 		doc.updatedAt = new Date().toISOString();
+		persistDocs();
 		res.json({ doc, state: buildPayload() });
 	});
 
@@ -339,6 +377,7 @@ const SyncInterfacesSchema = z
 			.replace(/\blegacy_v1_payload\b/gi, "PartitionBatchRequest")
 			.replace(/\bapprove_gate\b/g, "SubmitPromotionGate");
 		doc.updatedAt = new Date().toISOString();
+		persistDocs();
 
 		res.json({ doc, state: buildPayload() });
 	});
@@ -373,6 +412,7 @@ const SyncInterfacesSchema = z
 			doc.status = "in-review";
 		}
 		doc.updatedAt = new Date().toISOString();
+		persistDocs();
 		res.status(201).json({ doc, state: buildPayload() });
 	});
 
@@ -394,6 +434,7 @@ const SyncInterfacesSchema = z
 		}
 		comment.resolved = parsed.data.resolved;
 		doc.updatedAt = new Date().toISOString();
+		persistDocs();
 		res.json({ doc, state: buildPayload() });
 	});
 

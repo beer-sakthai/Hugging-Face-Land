@@ -36,6 +36,7 @@ import {
 	type ResyncProgressState,
 } from "../../lib/quickActionsEngine";
 import type { PipelineDiagnosisResponse } from "../../lib/aiWorkspaceEngine";
+import { apiRequestJson } from "../../lib/apiClient";
 
 interface DashboardMigrationViewProps {
 	resyncProgress?: ResyncProgressState;
@@ -139,13 +140,10 @@ export function DashboardMigrationView({
 	const { data, isLoading, isError, refetch } =
 		useQuery<DashboardMigrationStatePayload>({
 			queryKey: ["dashboard-migration-state"],
-			queryFn: async () => {
-				const res = await fetch("/api/dashboard-migration/state");
-				if (!res.ok) {
-					throw new Error("Failed to load dashboard migration state");
-				}
-				return (await res.json()) as DashboardMigrationStatePayload;
-			},
+			queryFn: () =>
+				apiRequestJson<DashboardMigrationStatePayload>(
+					"/api/dashboard-migration/state",
+				),
 			placeholderData: FALLBACK_STATE,
 		});
 
@@ -153,11 +151,7 @@ export function DashboardMigrationView({
 
 	const { data: quickActionsData } = useQuery<QuickActionsState>({
 		queryKey: ["quick-actions-state"],
-		queryFn: async () => {
-			const res = await fetch("/api/quick-actions/state");
-			if (!res.ok) throw new Error("Failed to load quick actions state");
-			return (await res.json()) as QuickActionsState;
-		},
+		queryFn: () => apiRequestJson<QuickActionsState>("/api/quick-actions/state"),
 		placeholderData: DEFAULT_QUICK_ACTIONS_STATE,
 	});
 
@@ -183,10 +177,10 @@ export function DashboardMigrationView({
 	);
 
 	const diagnosePipelineMutation = useMutation({
-		mutationFn: async () => {
-			const res = await fetch("/api/ai/diagnose-pipeline", {
+		mutationFn: () =>
+			apiRequestJson<PipelineDiagnosisResponse>("/api/ai/diagnose-pipeline", {
 				method: "POST",
-				headers: { "Content-Type": "application/json" },
+				timeoutMs: 25_000,
 				body: JSON.stringify({
 					stage: state.stage,
 					mode: formatStageDisplay(state.stage),
@@ -203,15 +197,7 @@ export function DashboardMigrationView({
 						completedAt: new Date(sample.timestamp).toISOString(),
 					})),
 				}),
-			});
-			const json = (await res.json()) as PipelineDiagnosisResponse & {
-				error?: string;
-			};
-			if (!res.ok) {
-				throw new Error(json.error ?? "Pipeline AI diagnosis failed.");
-			}
-			return json;
-		},
+			}),
 		onSuccess: (result) => {
 			setDiagnosisError(null);
 			setDiagnosisResult(result);
@@ -223,72 +209,65 @@ export function DashboardMigrationView({
 	});
 
 	const switchStageMutation = useMutation({
-		mutationFn: async (stage: MigrationStage) => {
-			const res = await fetch("/api/dashboard-migration/stage", {
-				method: "POST",
-				headers: { "Content-Type": "application/json" },
-				body: JSON.stringify({ stage }),
-			});
-			if (!res.ok) throw new Error("Could not switch pipeline source");
-			return (await res.json()) as DashboardMigrationStatePayload;
-		},
+		mutationFn: (stage: MigrationStage) =>
+			apiRequestJson<DashboardMigrationStatePayload>(
+				"/api/dashboard-migration/stage",
+				{
+					method: "POST",
+					body: JSON.stringify({ stage }),
+				},
+			),
 		onSuccess: (next) => {
 			queryClient.setQueryData(["dashboard-migration-state"], next);
 			setActionFeedback(
 				`Switched backend adapter to ${formatStageDisplay(next.stage)} with zero dashboard downtime.`,
 			);
 		},
+		onError: (err: Error) => {
+			setActionFeedback(err.message);
+		},
 	});
 
 	const updateWorkItemMutation = useMutation({
-		mutationFn: async ({
-			id,
-			status,
-		}: {
-			id: string;
-			status: WorkItemStatus;
-		}) => {
-			const res = await fetch(
+		mutationFn: ({ id, status }: { id: string; status: WorkItemStatus }) =>
+			apiRequestJson<DashboardMigrationStatePayload>(
 				`/api/dashboard-migration/work-items/${encodeURIComponent(id)}`,
 				{
 					method: "PATCH",
-					headers: { "Content-Type": "application/json" },
 					body: JSON.stringify({ status }),
 				},
-			);
-			if (!res.ok) throw new Error("Could not update work item status");
-			return (await res.json()) as DashboardMigrationStatePayload;
-		},
+			),
 		onSuccess: (next) => {
 			queryClient.setQueryData(["dashboard-migration-state"], next);
+		},
+		onError: (err: Error) => {
+			setActionFeedback(err.message);
 		},
 	});
 
 	const verifyParityMutation = useMutation({
-		mutationFn: async () => {
-			const res = await fetch("/api/dashboard-migration/verify-parity", {
-				method: "POST",
-			});
-			if (!res.ok) throw new Error("Parity verification failed");
-			return (await res.json()) as DashboardMigrationStatePayload;
-		},
+		mutationFn: () =>
+			apiRequestJson<DashboardMigrationStatePayload>(
+				"/api/dashboard-migration/verify-parity",
+				{ method: "POST" },
+			),
 		onSuccess: (next) => {
 			queryClient.setQueryData(["dashboard-migration-state"], next);
 			setActionFeedback(
 				`Verified 100% field parity across all ${next.records.length} widgets on ${formatStageDisplay(next.stage)}.`,
 			);
 		},
+		onError: (err: Error) => {
+			setActionFeedback(err.message);
+		},
 	});
 
 	const triggerWorkflowMutation = useMutation({
-		mutationFn: async (workflowId: string) => {
-			const res = await fetch(
+		mutationFn: (workflowId: string) =>
+			apiRequestJson<DashboardMigrationStatePayload>(
 				`/api/dashboard-migration/workflows/${encodeURIComponent(workflowId)}/trigger`,
 				{ method: "POST" },
-			);
-			if (!res.ok) throw new Error("Workflow execution failed");
-			return (await res.json()) as DashboardMigrationStatePayload;
-		},
+			),
 		onSuccess: (next, workflowId) => {
 			queryClient.setQueryData(["dashboard-migration-state"], next);
 			const wf = next.workflows.find((item) => item.id === workflowId);
@@ -298,37 +277,42 @@ export function DashboardMigrationView({
 				);
 			}
 		},
+		onError: (err: Error) => {
+			setActionFeedback(err.message);
+		},
 	});
 
 	const completeCutoverMutation = useMutation({
-		mutationFn: async () => {
-			const res = await fetch("/api/dashboard-migration/complete-cutover", {
-				method: "POST",
-			});
-			if (!res.ok) throw new Error("Could not complete cutover");
-			return (await res.json()) as DashboardMigrationStatePayload;
-		},
+		mutationFn: () =>
+			apiRequestJson<DashboardMigrationStatePayload>(
+				"/api/dashboard-migration/complete-cutover",
+				{ method: "POST" },
+			),
 		onSuccess: (next) => {
 			queryClient.setQueryData(["dashboard-migration-state"], next);
 			setActionFeedback(
 				"Full backend + frontend migration completed on Unified Stream v2 with all 5 workflows intact.",
 			);
 		},
+		onError: (err: Error) => {
+			setActionFeedback(err.message);
+		},
 	});
 
 	const resetMutation = useMutation({
-		mutationFn: async () => {
-			const res = await fetch("/api/dashboard-migration/reset", {
-				method: "POST",
-			});
-			if (!res.ok) throw new Error("Could not reset migration replay");
-			return (await res.json()) as DashboardMigrationStatePayload;
-		},
+		mutationFn: () =>
+			apiRequestJson<DashboardMigrationStatePayload>(
+				"/api/dashboard-migration/reset",
+				{ method: "POST" },
+			),
 		onSuccess: (next) => {
 			queryClient.setQueryData(["dashboard-migration-state"], next);
 			setActionFeedback(
 				"Reset to Legacy REST v1 baseline so you can step through the cutover again.",
 			);
+		},
+		onError: (err: Error) => {
+			setActionFeedback(err.message);
 		},
 	});
 

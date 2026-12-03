@@ -119,6 +119,14 @@ import { createHfLiveHubRouter } from "./src/server/controllers/hfLiveHubControl
 import { createQuickActionsRouter } from "./src/server/controllers/quickActionsController.ts";
 import { createDesignDocsRouter } from "./src/server/controllers/designDocsController.ts";
 import { createAiAssistantRouter } from "./src/server/controllers/aiAssistantController.ts";
+import {
+	apiErrorHandler,
+	apiNotFoundHandler,
+	createSlidingWindowRateLimiter,
+	requestContextAndSecurityHeaders,
+} from "./src/server/middleware/apiHardening.ts";
+import { workspaceStateStore } from "./src/server/services/workspaceStateStore.ts";
+import { createPool } from "./src/db/index.ts";
 import type {
 	ArtifactRevision,
 	BatchPipelineConfig,
@@ -712,6 +720,8 @@ async function executeWorkflow(
 
 async function startServer() {
 	const app = express();
+	app.disable("x-powered-by");
+	app.use(requestContextAndSecurityHeaders);
 	app.use(express.json({ limit: "256kb" }));
 
 	// Strict non-wildcard security headers & same-origin CORS guard for authenticated APIs
@@ -2335,12 +2345,65 @@ async function startServer() {
 		res.json(getSpatialStatePayload());
 	});
 
+	const resyncRateLimiter = createSlidingWindowRateLimiter({
+		windowMs: 60_000,
+		maxRequests: 30,
+		keyPrefix: "quick-actions-resync",
+	});
+	const aiRateLimiter = createSlidingWindowRateLimiter({
+		windowMs: 60_000,
+		maxRequests: 24,
+		keyPrefix: "ai-assistant",
+	});
+
+	app.get("/api/system/health", async (_req, res) => {
+		const storage = workspaceStateStore.getDiagnostics();
+		const dbConfigured = Boolean(process.env.SQL_HOST?.trim());
+		let dbReachable: boolean | null = null;
+
+		if (dbConfigured) {
+			try {
+				const pool = createPool();
+				await Promise.race([
+					pool.query("SELECT 1"),
+					new Promise((_, reject) =>
+						setTimeout(() => reject(new Error("DB ping timeout")), 1500),
+					),
+				]);
+				dbReachable = true;
+			} catch {
+				dbReachable = false;
+			}
+		}
+
+		res.status(storage.writable ? 200 : 503).json({
+			status: storage.writable ? "ok" : "degraded",
+			uptimeSeconds: Math.round(process.uptime()),
+			timestamp: new Date().toISOString(),
+			storage,
+			database: {
+				configured: dbConfigured,
+				reachable: dbReachable,
+			},
+			integrations: {
+				geminiConfigured: Boolean(process.env.GEMINI_API_KEY?.trim()),
+				hfTokenConfigured: Boolean(process.env.HF_TOKEN?.trim()),
+			},
+		});
+	});
+
+	app.use("/api/quick-actions/resync", resyncRateLimiter);
+	app.use("/api/ai", aiRateLimiter);
+
 	app.use("/api/dashboard-migration", createDashboardMigrationRouter());
 	app.use("/api/hf/ecosystem", createHfEcosystemRouter());
 	app.use("/api/hf/live", createHfLiveHubRouter());
 	app.use("/api/quick-actions", createQuickActionsRouter());
 	app.use("/api/design-docs-studio", createDesignDocsRouter());
 	app.use("/api/ai", createAiAssistantRouter());
+
+	// Return structured 404 JSON for unmatched /api/* endpoints instead of falling through to SPA HTML.
+	app.use("/api", apiNotFoundHandler);
 
 	const server = http.createServer(app);
 	const wss = new WebSocketServer({ noServer: true });
@@ -2390,9 +2453,33 @@ async function startServer() {
 		app.use(vite.middlewares);
 	}
 
+	app.use(apiErrorHandler);
+
 	server.listen(PORT, "0.0.0.0", () => {
 		console.log(`Patchline server listening on http://0.0.0.0:${PORT}`);
 	});
+
+	let shuttingDown = false;
+	const gracefulShutdown = (signal: string) => {
+		if (shuttingDown) return;
+		shuttingDown = true;
+		console.log(`Received ${signal}; shutting down Patchline server...`);
+		for (const client of wss.clients) {
+			try {
+				client.close(1001, "Server shutting down");
+			} catch {
+				// Ignore close errors during shutdown
+			}
+		}
+		wss.close();
+		server.close(() => {
+			process.exit(0);
+		});
+		setTimeout(() => process.exit(0), 3_000).unref();
+	};
+
+	process.on("SIGTERM", () => gracefulShutdown("SIGTERM"));
+	process.on("SIGINT", () => gracefulShutdown("SIGINT"));
 }
 
 void startServer();

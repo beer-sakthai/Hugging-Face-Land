@@ -28,3 +28,7 @@ dist-ssr
 !.dev.vars.example
 .env*
 !.env.example
+
+# Local persisted workspace state
+.data/
+

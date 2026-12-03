@@ -7,6 +7,10 @@ import {
 	createSeedResyncHistory,
 	type QuickActionsState,
 } from "../../lib/quickActionsEngine.ts";
+import {
+	workspaceStateStore,
+	type WorkspaceStateStore,
+} from "../services/workspaceStateStore.ts";
 
 const QuickActionPatchSchema = z.object({
 	maintenanceMode: z.boolean().optional(),
@@ -17,17 +21,58 @@ const QuickActionPatchSchema = z.object({
 	failedResyncDurationMs: z.number().finite().positive().max(120_000).optional(),
 });
 
+const ResyncRequestSchema = z
+	.object({
+		priorFailures: z
+			.array(
+				z.object({
+					durationMs: z.number().finite().positive().max(120_000),
+					timestamp: z.number().finite().positive(),
+				}),
+			)
+			.max(5)
+			.optional(),
+	})
+	.optional();
+
+function isPersistedQuickActionsState(candidate: unknown): candidate is QuickActionsState {
+	if (!candidate || typeof candidate !== "object") return false;
+	const rec = candidate as Record<string, unknown>;
+	return (
+		typeof rec.maintenanceMode === "boolean" &&
+		typeof rec.autoSyncEnabled === "boolean" &&
+		typeof rec.autoRetryOnFailure === "boolean" &&
+		typeof rec.lastSyncedAt === "number" &&
+		Array.isArray(rec.resyncHistory)
+	);
+}
+
 function waitMs(ms: number): Promise<void> {
 	return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-export function createQuickActionsRouter(): express.Router {
+export function createQuickActionsRouter(
+	store: WorkspaceStateStore = workspaceStateStore,
+): express.Router {
 	const router = express.Router();
 	const bootTime = Date.now();
+	const loaded = store.load<QuickActionsState>(
+		"quick-actions",
+		() => ({
+			...DEFAULT_QUICK_ACTIONS_STATE,
+			lastSyncedAt: bootTime,
+			resyncHistory: createSeedResyncHistory(bootTime),
+		}),
+		isPersistedQuickActionsState,
+	);
 	let state: QuickActionsState = {
-		...DEFAULT_QUICK_ACTIONS_STATE,
-		lastSyncedAt: bootTime,
-		resyncHistory: createSeedResyncHistory(bootTime),
+		...loaded,
+		// Never boot stuck in a transient "reconnecting" state after a server restart.
+		syncStatus: loaded.syncStatus === "reconnecting" ? "synced" : loaded.syncStatus,
+	};
+
+	const persistState = () => {
+		store.save("quick-actions", state);
 	};
 
 	router.get("/state", (_req, res) => {
@@ -46,22 +91,9 @@ export function createQuickActionsRouter(): express.Router {
 			return;
 		}
 		state = applyQuickActionUpdate(state, parsed.data, Date.now());
+		persistState();
 		res.json(state);
 	});
-
-const ResyncRequestSchema = z
-	.object({
-		priorFailures: z
-			.array(
-				z.object({
-					durationMs: z.number().finite().positive().max(120_000),
-					timestamp: z.number().finite().positive(),
-				}),
-			)
-			.max(5)
-			.optional(),
-	})
-	.optional();
 
 	// Real-time SSE endpoint streaming staged backend pipeline re-sync progress & exact elapsed duration
 	router.post("/resync", async (req, res) => {
@@ -74,6 +106,7 @@ const ResyncRequestSchema = z
 					failure.timestamp,
 				);
 			}
+			persistState();
 		}
 
 		res.setHeader("Content-Type", "text/event-stream");
@@ -147,6 +180,7 @@ const ResyncRequestSchema = z
 			},
 			Date.now(),
 		);
+		persistState();
 
 		sendEvent({
 			type: "done",

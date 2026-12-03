@@ -16,6 +16,10 @@ import {
 	type ParityAuditEntry,
 	type UserWorkflowCheck,
 } from "../../lib/dashboardMigrationEngine.ts";
+import {
+	workspaceStateStore,
+	type WorkspaceStateStore,
+} from "../services/workspaceStateStore.ts";
 
 const StageSchema = z.object({
 	stage: z.enum(["legacy-v1", "dual-write", "stream-v2"]),
@@ -25,21 +29,73 @@ const WorkItemPatchSchema = z.object({
 	status: z.enum(["backlog", "in-progress", "verified"]),
 });
 
-export function createDashboardMigrationRouter(): express.Router {
+interface PersistedMigrationSnapshot {
+	currentStage: MigrationStage;
+	elapsedHours: number;
+	workItems: MigrationWorkItem[];
+	workflows: UserWorkflowCheck[];
+	parityLog: ParityAuditEntry[];
+}
+
+function isValidMigrationSnapshot(
+	candidate: unknown,
+): candidate is PersistedMigrationSnapshot {
+	if (!candidate || typeof candidate !== "object") return false;
+	const rec = candidate as Record<string, unknown>;
+	return (
+		(rec.currentStage === "legacy-v1" ||
+			rec.currentStage === "dual-write" ||
+			rec.currentStage === "stream-v2") &&
+		typeof rec.elapsedHours === "number" &&
+		Array.isArray(rec.workItems) &&
+		Array.isArray(rec.workflows) &&
+		Array.isArray(rec.parityLog)
+	);
+}
+
+function createDefaultMigrationSnapshot(): PersistedMigrationSnapshot {
+	return {
+		currentStage: "dual-write",
+		elapsedHours: 2.4,
+		workItems: INITIAL_MIGRATION_WORK_ITEMS.map((item) => ({
+			...item,
+			backendFiles: [...item.backendFiles],
+			frontendFiles: [...item.frontendFiles],
+		})),
+		workflows: INITIAL_USER_WORKFLOWS.map((w) => ({ ...w })),
+		parityLog: INITIAL_PARITY_LOG.map((e) => ({ ...e })),
+	};
+}
+
+export function createDashboardMigrationRouter(
+	store: WorkspaceStateStore = workspaceStateStore,
+): express.Router {
 	const router = express.Router();
 
-	let currentStage: MigrationStage = "dual-write";
-	let elapsedHours = 2.4;
-	let workItems: MigrationWorkItem[] = INITIAL_MIGRATION_WORK_ITEMS.map((item) => ({
-		...item,
-		backendFiles: [...item.backendFiles],
-		frontendFiles: [...item.frontendFiles],
-	}));
+	const initialSnapshot = store.load<PersistedMigrationSnapshot>(
+		"dashboard-migration",
+		createDefaultMigrationSnapshot,
+		isValidMigrationSnapshot,
+	);
+
+	let currentStage: MigrationStage = initialSnapshot.currentStage;
+	let elapsedHours = initialSnapshot.elapsedHours;
+	let workItems: MigrationWorkItem[] = initialSnapshot.workItems;
 	const baseRecords: DashboardWidgetRecord[] = INITIAL_DASHBOARD_RECORDS.map((r) => ({
 		...r,
 	}));
-	let workflows: UserWorkflowCheck[] = INITIAL_USER_WORKFLOWS.map((w) => ({ ...w }));
-	let parityLog: ParityAuditEntry[] = INITIAL_PARITY_LOG.map((e) => ({ ...e }));
+	let workflows: UserWorkflowCheck[] = initialSnapshot.workflows;
+	let parityLog: ParityAuditEntry[] = initialSnapshot.parityLog;
+
+	function persistSnapshot(): void {
+		store.save<PersistedMigrationSnapshot>("dashboard-migration", {
+			currentStage,
+			elapsedHours,
+			workItems,
+			workflows,
+			parityLog,
+		});
+	}
 
 	function buildNormalizedRecords(stage: MigrationStage): DashboardWidgetRecord[] {
 		return baseRecords.map((rec) => {
@@ -94,6 +150,7 @@ export function createDashboardMigrationRouter(): express.Router {
 			note: `Switched live pipeline adapter to ${stageLabel} with ${verification.parityPct}% contract parity and 0 disrupted workflows.`,
 		};
 		parityLog = [entry, ...parityLog].slice(0, 12);
+		persistSnapshot();
 		res.json(getStatePayload());
 	});
 
@@ -126,6 +183,7 @@ export function createDashboardMigrationRouter(): express.Router {
 		);
 		const verifiedCount = workItems.filter((i) => i.status === "verified").length;
 		elapsedHours = Number((1.2 + verifiedCount * 0.4).toFixed(1));
+		persistSnapshot();
 		res.json(getStatePayload());
 	});
 
@@ -145,6 +203,7 @@ export function createDashboardMigrationRouter(): express.Router {
 			lastVerifiedStage: currentStage,
 			intact: verification.mismatches === 0,
 		}));
+		persistSnapshot();
 		res.json(getStatePayload());
 	});
 
@@ -189,6 +248,7 @@ export function createDashboardMigrationRouter(): express.Router {
 			note: `Executed existing workflow "${target.name}" on ${currentStage} in ${runMs} ms — passed with zero regressions.`,
 		};
 		parityLog = [entry, ...parityLog].slice(0, 12);
+		persistSnapshot();
 		res.json(getStatePayload());
 	});
 
@@ -213,6 +273,7 @@ export function createDashboardMigrationRouter(): express.Router {
 			note: `Completed full backend + frontend migration to Unified Event Stream v2 in 3.6 hrs (${verification.parityPct}% parity, 5/5 workflows intact).`,
 		};
 		parityLog = [entry, ...parityLog].slice(0, 12);
+		persistSnapshot();
 		res.json(getStatePayload());
 	});
 
@@ -239,6 +300,7 @@ export function createDashboardMigrationRouter(): express.Router {
 				note: "Reset migration console to Deprecated REST v1 baseline to replay cutover.",
 			},
 		];
+		persistSnapshot();
 		res.json(getStatePayload());
 	});
 
