@@ -1,0 +1,154 @@
+@import "tailwindcss";
+
+@theme {
+	--font-display: "Fraunces", Georgia, "Times New Roman", serif;
+	--font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+	--font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+@layer base {
+	:root {
+		color-scheme: dark;
+
+		/* Strict Four-Tone Obsidian & Precious Metals Palette (Zero Green) */
+		--surface-obsidian: #050505;
+		--surface-charcoal: #0a0908;
+		--surface-clover-dark: #090807;
+		--surface-clover-secondary: #0e0d0b;
+		--surface-clover-elevated: #151310;
+		--surface-clover-hover: #1d1914;
+
+		--border-clover: rgba(217, 167, 62, 0.24);
+		--border-clover-strong: rgba(217, 167, 62, 0.48);
+
+		--accent-clover: #d9a73e;
+		--accent-gold: #f5d887;
+		--accent-gold-rich: #d9a73e;
+		--accent-silver: #e8ecf2;
+		--accent-silver-muted: #a9b1bc;
+		--accent-copper: #e59363;
+		--accent-copper-rich: #c8703f;
+
+		/* Semantic Surface Aliases */
+		--canvas-bg: var(--surface-obsidian);
+		--surface-card: var(--surface-clover-secondary);
+		--surface-subtle: var(--surface-clover-elevated);
+		--ink-primary: var(--accent-silver);
+		--ink-secondary: #cfd5de;
+		--ink-muted: var(--accent-silver-muted);
+		--border-hairline: var(--border-clover);
+		--border-strong: var(--border-clover-strong);
+
+		font-family: var(--font-sans);
+		line-height: 1.55;
+		font-weight: 400;
+		color: var(--accent-silver);
+		background-color: var(--surface-obsidian);
+		text-rendering: optimizeLegibility;
+		-webkit-font-smoothing: antialiased;
+		-moz-osx-font-smoothing: grayscale;
+	}
+
+	html,
+	body {
+		margin: 0;
+		min-height: 100vh;
+		background-color: var(--surface-obsidian);
+		color: var(--accent-silver);
+	}
+
+	h1 {
+		font-family: var(--font-display);
+		text-wrap: balance;
+	}
+
+	h2,
+	h3,
+	h4 {
+		font-family: var(--font-sans);
+		text-wrap: balance;
+	}
+
+	::selection {
+		background-color: rgba(217, 167, 62, 0.28);
+		color: var(--accent-gold);
+	}
+}
+
+.font-editorial {
+	font-family: var(--font-display);
+}
+
+.tabular-nums {
+	font-variant-numeric: tabular-nums;
+}
+
+.metallic-gold {
+	background: linear-gradient(135deg, #f5d887 0%, #d9a73e 52%, #e59363 100%);
+	-webkit-background-clip: text;
+	background-clip: text;
+	color: transparent;
+}
+
+.metallic-hairline {
+	background: linear-gradient(
+		90deg,
+		rgba(217, 167, 62, 0.04) 0%,
+		rgba(245, 216, 135, 0.55) 28%,
+		rgba(232, 236, 242, 0.42) 56%,
+		rgba(229, 147, 99, 0.52) 82%,
+		rgba(200, 112, 63, 0.04) 100%
+	);
+}
+
+.surface-clover-secondary {
+	background-color: var(--surface-clover-secondary);
+	border-color: var(--border-clover);
+}
+
+.surface-clover-elevated {
+	background-color: var(--surface-clover-elevated);
+	border-color: var(--border-clover-strong);
+}
+
+.card-clover-interactive {
+	transition:
+		background-color 180ms cubic-bezier(0.16, 1, 0.3, 1),
+		border-color 180ms cubic-bezier(0.16, 1, 0.3, 1),
+		box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1),
+		transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.card-clover-interactive:hover {
+	border-color: var(--border-clover-strong);
+	box-shadow: 0 12px 32px -18px rgba(217, 167, 62, 0.32);
+}
+
+.card-clover-light {
+	background-color: var(--surface-clover-elevated);
+	border: 1px solid var(--border-clover);
+	color: var(--accent-silver);
+}
+
+.surface-card {
+	background-color: var(--surface-card);
+	border: 1px solid var(--border-hairline);
+}
+
+.interactive-row {
+	transition:
+		background-color 160ms cubic-bezier(0.16, 1, 0.3, 1),
+		border-color 160ms cubic-bezier(0.16, 1, 0.3, 1),
+		transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		animation-duration: 0.01ms !important;
+		animation-iteration-count: 1 !important;
+		transition-duration: 0.01ms !important;
+	}
+}
+

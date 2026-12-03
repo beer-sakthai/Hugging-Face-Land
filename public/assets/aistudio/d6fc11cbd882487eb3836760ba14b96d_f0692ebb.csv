@@ -1,0 +1,12 @@
+﻿ID,Suggested bucket,Task title,Tools involved,Definition of done,Predecessor ID,Estimated effort hours,Status
+P01,01 Discover,Choose one use case and success measure,Tasks; Hub,Write a one-sentence goal and three pass/fail examples,,1,Not started
+P02,01 Discover,"Check data permissions, model license and budget",Hub; model/dataset cards,"Record license, data approval and a spending cap",P01,1,Not started
+P03,02 Prepare,Inspect and prepare a small dataset,Dataset viewer; Datasets; Tokenizers,Save a small clean sample; keep test examples separate,P02,2,Not started
+P04,03 Run,Run a pretrained baseline locally,Transformers OR Sentence Transformers OR Transformers.js,"Save outputs, runtime and errors on the test examples",P03,2,Not started
+P05,03 Run,Build a simple demo,Gradio,Demo runs locally; no company secrets included,P04,1,Not started
+P06,04 Evaluate,Evaluate baseline and keep experiment notes,Lighteval where suitable; Trackio,"Record quality, speed, cost and known failures",P05,2,Not started
+P07,05 Optional train,Decide whether training is justified,PEFT; TRL; Accelerate; Bitsandbytes,Document baseline gap; approve compute before a training job,P06,1,Not started
+P08,05 Optional train,Run a small compatible training experiment,Transformers/TRL; PEFT; optional Bitsandbytes; Accelerate,"Record versions, hardware and before/after scores",P07,3,Not started
+P09,06 Deploy,"Choose local, API or dedicated deployment",Inference Providers OR Endpoints OR cloud; TEI for embeddings,"Confirm privacy, permissions, current prices and stop conditions",P06,1,Not started
+P10,06 Deploy,Publish approved documentation and handover,Word/Excel; OneDrive; optional OneNote/Teams,Owner reviews guide; publishing needs separate approval,P09,1,Not started
+P11,07 Review,"Recheck links, costs and account access",Official documentation; connector checks,Update checked date and distinguish tested from listed status,P10,1,Not started

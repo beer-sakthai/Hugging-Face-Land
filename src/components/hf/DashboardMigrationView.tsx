@@ -1,0 +1,1172 @@
+import { useMemo, useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+	Check,
+	Download,
+	Play,
+	RefreshCw,
+	RotateCcw,
+	Search,
+	ShieldCheck,
+	Sparkles,
+} from "lucide-react";
+import {
+	INITIAL_DASHBOARD_RECORDS,
+	INITIAL_MIGRATION_WORK_ITEMS,
+	INITIAL_PARITY_LOG,
+	INITIAL_USER_WORKFLOWS,
+	SCHEMA_CONTRACT_ROWS,
+	buildCompatCsvExport,
+	computeMigrationParitySummary,
+	filterDashboardRecords,
+	formatRawPipelinePayload,
+	getActiveLatencyMs,
+	type DashboardMigrationStatePayload,
+	type DashboardWidgetRecord,
+	type MigrationStage,
+	type WorkItemLayer,
+	type WorkItemStatus,
+} from "../../lib/dashboardMigrationEngine";
+import { MigrationLatencyChart } from "./MigrationLatencyChart";
+import { PipelineHealthD3Panel } from "./PipelineHealthD3Panel";
+import {
+	analyzeResyncLatencyTrend,
+	DEFAULT_QUICK_ACTIONS_STATE,
+	type QuickActionsState,
+	type ResyncProgressState,
+} from "../../lib/quickActionsEngine";
+import type { PipelineDiagnosisResponse } from "../../lib/aiWorkspaceEngine";
+
+interface DashboardMigrationViewProps {
+	resyncProgress?: ResyncProgressState;
+	onTriggerResync?: () => void;
+}
+
+const STAGE_OPTIONS: Array<{
+	id: MigrationStage;
+	label: string;
+	shortTag: string;
+}> = [
+	{ id: "legacy-v1", label: "Legacy REST v1", shortTag: "Deprecated" },
+	{ id: "dual-write", label: "Dual-Write Shadow", shortTag: "Parity Bridge" },
+	{ id: "stream-v2", label: "Unified Stream v2", shortTag: "Target" },
+];
+
+const LAYER_FILTERS: Array<{ id: "all" | WorkItemLayer; label: string }> = [
+	{ id: "all", label: "All Layers" },
+	{ id: "paired", label: "Paired BE+FE" },
+	{ id: "backend", label: "Backend" },
+	{ id: "frontend", label: "Frontend" },
+];
+
+const DOMAIN_OPTIONS: Array<"all" | DashboardWidgetRecord["domain"]> = [
+	"all",
+	"Inference",
+	"Evaluation",
+	"Billing",
+	"Spaces",
+	"Governance",
+];
+
+const FALLBACK_STATE: DashboardMigrationStatePayload = {
+	stage: "dual-write",
+	deprecationDaysRemaining: 14,
+	elapsedHours: 2.4,
+	workItems: INITIAL_MIGRATION_WORK_ITEMS,
+	records: INITIAL_DASHBOARD_RECORDS,
+	workflows: INITIAL_USER_WORKFLOWS,
+	parityLog: INITIAL_PARITY_LOG,
+};
+
+function nextWorkItemStatus(current: WorkItemStatus): WorkItemStatus {
+	if (current === "backlog") return "in-progress";
+	if (current === "in-progress") return "verified";
+	return "backlog";
+}
+
+function formatStatusLabel(status: WorkItemStatus): {
+	label: string;
+	textClass: string;
+} {
+	if (status === "verified") {
+		return { label: "Verified", textClass: "text-[var(--accent-gold)]" };
+	}
+	if (status === "in-progress") {
+		return { label: "In Progress", textClass: "text-[var(--accent-copper)]" };
+	}
+	return { label: "Backlog", textClass: "text-[var(--accent-silver-muted)]" };
+}
+
+function formatHealthLabel(health: DashboardWidgetRecord["health"]): {
+	label: string;
+	textClass: string;
+} {
+	if (health === "nominal") {
+		return { label: "Nominal", textClass: "text-[var(--accent-gold)]" };
+	}
+	if (health === "watching") {
+		return { label: "Watching", textClass: "text-[var(--accent-silver)]" };
+	}
+	return { label: "Degraded", textClass: "text-[var(--accent-copper)]" };
+}
+
+function formatStageDisplay(stage: MigrationStage): string {
+	if (stage === "legacy-v1") return "Legacy REST v1";
+	if (stage === "dual-write") return "Dual-Write Shadow";
+	return "Unified Stream v2";
+}
+
+export function DashboardMigrationView({
+	resyncProgress,
+	onTriggerResync,
+}: DashboardMigrationViewProps = {}) {
+	const queryClient = useQueryClient();
+
+	const [layerFilter, setLayerFilter] = useState<"all" | WorkItemLayer>("all");
+	const [selectedWorkItemId, setSelectedWorkItemId] = useState<string>("mig-1");
+	const [inspectorTab, setInspectorTab] = useState<
+		"raw" | "normalized" | "mapping"
+	>("raw");
+	const [inspectedWidgetId, setInspectedWidgetId] = useState<string>(
+		INITIAL_DASHBOARD_RECORDS[0].id,
+	);
+	const [searchQuery, setSearchQuery] = useState("");
+	const [domainFilter, setDomainFilter] = useState<
+		"all" | DashboardWidgetRecord["domain"]
+	>("all");
+	const [actionFeedback, setActionFeedback] = useState<string | null>(null);
+
+	const { data, isLoading, isError, refetch } =
+		useQuery<DashboardMigrationStatePayload>({
+			queryKey: ["dashboard-migration-state"],
+			queryFn: async () => {
+				const res = await fetch("/api/dashboard-migration/state");
+				if (!res.ok) {
+					throw new Error("Failed to load dashboard migration state");
+				}
+				return (await res.json()) as DashboardMigrationStatePayload;
+			},
+			placeholderData: FALLBACK_STATE,
+		});
+
+	const state = data ?? FALLBACK_STATE;
+
+	const { data: quickActionsData } = useQuery<QuickActionsState>({
+		queryKey: ["quick-actions-state"],
+		queryFn: async () => {
+			const res = await fetch("/api/quick-actions/state");
+			if (!res.ok) throw new Error("Failed to load quick actions state");
+			return (await res.json()) as QuickActionsState;
+		},
+		placeholderData: DEFAULT_QUICK_ACTIONS_STATE,
+	});
+
+	const quickActions = quickActionsData ?? DEFAULT_QUICK_ACTIONS_STATE;
+	const resyncTrend = useMemo(
+		() => analyzeResyncLatencyTrend(quickActions.resyncHistory),
+		[quickActions.resyncHistory],
+	);
+
+	const [diagnosisResult, setDiagnosisResult] =
+		useState<PipelineDiagnosisResponse | null>(null);
+	const [diagnosisError, setDiagnosisError] = useState<string | null>(null);
+
+	const summary = useMemo(
+		() =>
+			computeMigrationParitySummary(
+				state.records,
+				state.workItems,
+				state.workflows,
+				state.stage,
+			),
+		[state.records, state.workItems, state.workflows, state.stage],
+	);
+
+	const diagnosePipelineMutation = useMutation({
+		mutationFn: async () => {
+			const res = await fetch("/api/ai/diagnose-pipeline", {
+				method: "POST",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({
+					stage: state.stage,
+					mode: formatStageDisplay(state.stage),
+					parityPct: summary.parityPct,
+					averageDurationMs: resyncTrend.avgMs ?? 0,
+					degradationStatus: resyncTrend.trend,
+					autoRetryEnabled: quickActions.autoRetryOnFailure,
+					resyncHistory: quickActions.resyncHistory.map((sample) => ({
+						id: sample.id,
+						durationMs: sample.durationMs,
+						status: sample.status === "error" ? "failed" : "completed",
+						attempts: sample.status === "error" ? 2 : 1,
+						pipelineLabel: formatStageDisplay(state.stage),
+						completedAt: new Date(sample.timestamp).toISOString(),
+					})),
+				}),
+			});
+			const json = (await res.json()) as PipelineDiagnosisResponse & {
+				error?: string;
+			};
+			if (!res.ok) {
+				throw new Error(json.error ?? "Pipeline AI diagnosis failed.");
+			}
+			return json;
+		},
+		onSuccess: (result) => {
+			setDiagnosisError(null);
+			setDiagnosisResult(result);
+		},
+		onError: (err: Error) => {
+			setDiagnosisResult(null);
+			setDiagnosisError(err.message);
+		},
+	});
+
+	const switchStageMutation = useMutation({
+		mutationFn: async (stage: MigrationStage) => {
+			const res = await fetch("/api/dashboard-migration/stage", {
+				method: "POST",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({ stage }),
+			});
+			if (!res.ok) throw new Error("Could not switch pipeline source");
+			return (await res.json()) as DashboardMigrationStatePayload;
+		},
+		onSuccess: (next) => {
+			queryClient.setQueryData(["dashboard-migration-state"], next);
+			setActionFeedback(
+				`Switched backend adapter to ${formatStageDisplay(next.stage)} with zero dashboard downtime.`,
+			);
+		},
+	});
+
+	const updateWorkItemMutation = useMutation({
+		mutationFn: async ({
+			id,
+			status,
+		}: {
+			id: string;
+			status: WorkItemStatus;
+		}) => {
+			const res = await fetch(
+				`/api/dashboard-migration/work-items/${encodeURIComponent(id)}`,
+				{
+					method: "PATCH",
+					headers: { "Content-Type": "application/json" },
+					body: JSON.stringify({ status }),
+				},
+			);
+			if (!res.ok) throw new Error("Could not update work item status");
+			return (await res.json()) as DashboardMigrationStatePayload;
+		},
+		onSuccess: (next) => {
+			queryClient.setQueryData(["dashboard-migration-state"], next);
+		},
+	});
+
+	const verifyParityMutation = useMutation({
+		mutationFn: async () => {
+			const res = await fetch("/api/dashboard-migration/verify-parity", {
+				method: "POST",
+			});
+			if (!res.ok) throw new Error("Parity verification failed");
+			return (await res.json()) as DashboardMigrationStatePayload;
+		},
+		onSuccess: (next) => {
+			queryClient.setQueryData(["dashboard-migration-state"], next);
+			setActionFeedback(
+				`Verified 100% field parity across all ${next.records.length} widgets on ${formatStageDisplay(next.stage)}.`,
+			);
+		},
+	});
+
+	const triggerWorkflowMutation = useMutation({
+		mutationFn: async (workflowId: string) => {
+			const res = await fetch(
+				`/api/dashboard-migration/workflows/${encodeURIComponent(workflowId)}/trigger`,
+				{ method: "POST" },
+			);
+			if (!res.ok) throw new Error("Workflow execution failed");
+			return (await res.json()) as DashboardMigrationStatePayload;
+		},
+		onSuccess: (next, workflowId) => {
+			queryClient.setQueryData(["dashboard-migration-state"], next);
+			const wf = next.workflows.find((item) => item.id === workflowId);
+			if (wf) {
+				setActionFeedback(
+					`Existing workflow "${wf.name}" passed on ${formatStageDisplay(next.stage)} (${wf.lastRunMs} ms).`,
+				);
+			}
+		},
+	});
+
+	const completeCutoverMutation = useMutation({
+		mutationFn: async () => {
+			const res = await fetch("/api/dashboard-migration/complete-cutover", {
+				method: "POST",
+			});
+			if (!res.ok) throw new Error("Could not complete cutover");
+			return (await res.json()) as DashboardMigrationStatePayload;
+		},
+		onSuccess: (next) => {
+			queryClient.setQueryData(["dashboard-migration-state"], next);
+			setActionFeedback(
+				"Full backend + frontend migration completed on Unified Stream v2 with all 5 workflows intact.",
+			);
+		},
+	});
+
+	const resetMutation = useMutation({
+		mutationFn: async () => {
+			const res = await fetch("/api/dashboard-migration/reset", {
+				method: "POST",
+			});
+			if (!res.ok) throw new Error("Could not reset migration replay");
+			return (await res.json()) as DashboardMigrationStatePayload;
+		},
+		onSuccess: (next) => {
+			queryClient.setQueryData(["dashboard-migration-state"], next);
+			setActionFeedback(
+				"Reset to Legacy REST v1 baseline so you can step through the cutover again.",
+			);
+		},
+	});
+
+	const filteredWorkItems = useMemo(() => {
+		if (layerFilter === "all") return state.workItems;
+		return state.workItems.filter((item) => item.layer === layerFilter);
+	}, [state.workItems, layerFilter]);
+
+	const selectedWorkItem =
+		state.workItems.find((item) => item.id === selectedWorkItemId) ??
+		state.workItems[0];
+
+	const filteredRecords = useMemo(
+		() => filterDashboardRecords(state.records, searchQuery, domainFilter),
+		[state.records, searchQuery, domainFilter],
+	);
+
+	const inspectedWidget =
+		state.records.find((r) => r.id === inspectedWidgetId) ?? state.records[0];
+
+	const inspectedJson = useMemo(() => {
+		if (!inspectedWidget) return {};
+		return inspectorTab === "raw"
+			? formatRawPipelinePayload(inspectedWidget, state.stage)
+			: {
+					...inspectedWidget,
+					activeLatencyMs: getActiveLatencyMs(inspectedWidget, state.stage),
+				};
+	}, [inspectedWidget, inspectorTab, state.stage]);
+
+	const handleDownloadCsv = () => {
+		const csv = buildCompatCsvExport(filteredRecords, state.stage);
+		const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+		const url = URL.createObjectURL(blob);
+		const link = document.createElement("a");
+		link.href = url;
+		link.download = `dashboard-widgets-${state.stage}.csv`;
+		document.body.appendChild(link);
+		link.click();
+		document.body.removeChild(link);
+		URL.revokeObjectURL(url);
+		setActionFeedback(
+			`Exported ${filteredRecords.length} widgets using legacy-compatible CSV column order.`,
+		);
+	};
+
+	const isFullyMigrated =
+		state.stage === "stream-v2" && summary.verifiedTasks === summary.totalTasks;
+	const isBusy =
+		switchStageMutation.isPending ||
+		completeCutoverMutation.isPending ||
+		resetMutation.isPending;
+
+	if (isLoading && !data) {
+		return (
+			<div aria-busy="true" className="space-y-6 animate-pulse">
+				<div className="h-24 rounded-xl bg-[var(--surface-clover-secondary)] border border-[var(--border-clover)]" />
+				<div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+					<div className="h-28 rounded-xl bg-[var(--surface-clover-secondary)] border border-[var(--border-clover)]" />
+					<div className="h-28 rounded-xl bg-[var(--surface-clover-secondary)] border border-[var(--border-clover)]" />
+					<div className="h-28 rounded-xl bg-[var(--surface-clover-secondary)] border border-[var(--border-clover)]" />
+					<div className="h-28 rounded-xl bg-[var(--surface-clover-secondary)] border border-[var(--border-clover)]" />
+				</div>
+			</div>
+		);
+	}
+
+	return (
+		<div className="space-y-6">
+			{/* Hero Header & Primary Cutover Bar */}
+			<section className="bg-[var(--surface-clover-secondary)] border border-[var(--border-clover)] rounded-xl p-6">
+				<div className="flex flex-col xl:flex-row xl:items-end justify-between gap-5">
+					<div className="max-w-3xl">
+						<div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-[var(--accent-silver-muted)]">
+							<span className="text-[var(--accent-gold)] font-medium">
+								Dashboard Refactoring &amp; Migration
+							</span>
+							<span aria-hidden="true">·</span>
+							<span>
+								{state.deprecationDaysRemaining === 0
+									? "Legacy REST v1 retired"
+									: `REST v1 sunset in ${state.deprecationDaysRemaining} days`}
+							</span>
+							<span aria-hidden="true">·</span>
+							<span className="font-mono tabular-nums">
+								{state.elapsedHours.toFixed(1)} hrs elapsed
+							</span>
+							<span aria-hidden="true">·</span>
+							<span>0 broken workflows</span>
+						</div>
+
+						<h1 className="mt-2.5 font-editorial text-2xl sm:text-3xl font-semibold tracking-tight text-[var(--accent-gold)]">
+							Backend Data Source Migration &amp; Dashboard Refactor
+						</h1>
+
+						<p className="mt-2 text-sm text-[var(--accent-silver-muted)] leading-relaxed">
+							Update backend data pipelines and frontend dashboard components
+							together behind a unified contract, cutting over from deprecated
+							REST v1 to Unified Event Stream v2 while every existing dashboard
+							and user workflow stays intact.
+						</p>
+					</div>
+
+					<div className="flex flex-wrap items-center gap-3 shrink-0">
+						{isFullyMigrated ? (
+							<button
+								type="button"
+								disabled={isBusy}
+								onClick={() => resetMutation.mutate()}
+								className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium rounded-lg border border-[var(--border-clover-strong)] bg-[#141210] text-[var(--accent-silver)] hover:text-[var(--accent-gold)] transition-colors cursor-pointer whitespace-nowrap shrink-0 disabled:opacity-50"
+							>
+								<RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+								<span>Replay Cutover</span>
+							</button>
+						) : (
+							<button
+								type="button"
+								disabled={isBusy}
+								onClick={() => completeCutoverMutation.mutate()}
+								className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold rounded-lg bg-[var(--accent-gold)] text-[#050505] hover:bg-[#fae29e] transition-colors cursor-pointer whitespace-nowrap shrink-0 disabled:opacity-50"
+							>
+								<ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
+								<span>Complete Stream v2 Cutover</span>
+							</button>
+						)}
+
+						<button
+							type="button"
+							disabled={verifyParityMutation.isPending}
+							onClick={() => verifyParityMutation.mutate()}
+							className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium rounded-lg border border-[var(--border-clover-strong)] bg-[#0a0908] text-[var(--accent-silver)] hover:border-[var(--accent-gold)] hover:text-[var(--accent-gold)] transition-colors cursor-pointer whitespace-nowrap shrink-0 disabled:opacity-50"
+						>
+							<RefreshCw
+								className={`w-3.5 h-3.5 ${verifyParityMutation.isPending ? "animate-spin" : ""}`}
+								aria-hidden="true"
+							/>
+							<span>Run Parity Sweep</span>
+						</button>
+					</div>
+				</div>
+
+				{/* Live Backend Data Source Switcher */}
+				<div className="mt-5 pt-5 border-t border-[var(--border-clover)] flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+					<div className="flex flex-wrap items-center gap-3">
+						<span className="text-xs font-medium text-[var(--accent-silver)]">
+							Active Backend Data Source
+						</span>
+						<div
+							role="group"
+							aria-label="Active backend data source"
+							className="inline-flex flex-wrap items-center gap-1 p-1 rounded-lg bg-[#050505] border border-[var(--border-clover)]"
+						>
+							{STAGE_OPTIONS.map((opt) => {
+								const active = state.stage === opt.id;
+								return (
+									<button
+										key={opt.id}
+										type="button"
+										disabled={switchStageMutation.isPending}
+										onClick={() => switchStageMutation.mutate(opt.id)}
+										aria-pressed={active}
+										className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+											active
+												? "bg-[#1a1610] text-[var(--accent-gold)] border border-[var(--accent-gold-rich)]/55"
+												: "text-[var(--accent-silver-muted)] hover:text-[var(--accent-silver)] border border-transparent"
+										}`}
+									>
+										{opt.label}
+									</button>
+								);
+							})}
+						</div>
+					</div>
+
+					<p
+						aria-live="polite"
+						className="text-xs text-[var(--accent-silver-muted)]"
+					>
+						{actionFeedback ??
+							(isError
+								? "Server sync unavailable — showing local migration defaults."
+								: `Serving ${state.records.length} production widgets through ${formatStageDisplay(state.stage)}.`)}
+					</p>
+				</div>
+
+				{isError && (
+					<div
+						role="alert"
+						className="mt-3 flex items-center justify-between gap-4 text-xs text-[var(--accent-copper)]"
+					>
+						<span>Could not reach the migration backend.</span>
+						<button
+							type="button"
+							onClick={() => void refetch()}
+							className="text-[var(--accent-gold)] underline cursor-pointer"
+						>
+							Retry Sync
+						</button>
+					</div>
+				)}
+			</section>
+
+			{/* 4-Column Full-Width KPI Strip */}
+			<section
+				aria-label="Migration readiness metrics"
+				className="bg-[var(--surface-clover-secondary)] border border-[var(--border-clover)] rounded-xl grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-[var(--border-clover)]"
+			>
+				<div className="p-5">
+					<p className="text-xs text-[var(--accent-silver-muted)]">
+						Contract Field Parity
+					</p>
+					<p className="mt-2 text-2xl font-semibold font-mono tabular-nums text-[var(--accent-gold)]">
+						{summary.parityPct}%
+					</p>
+					<p className="mt-1 text-xs text-[var(--accent-silver-muted)] tabular-nums">
+						{state.records.length} of {state.records.length} widgets verified
+					</p>
+				</div>
+
+				<div className="p-5">
+					<p className="text-xs text-[var(--accent-silver-muted)]">
+						Existing Workflows Intact
+					</p>
+					<p className="mt-2 text-2xl font-semibold font-mono tabular-nums text-[var(--accent-silver)]">
+						{summary.intactWorkflows}/{summary.totalWorkflows}
+					</p>
+					<p className="mt-1 text-xs text-[var(--accent-silver-muted)]">
+						Zero remounts across cutover
+					</p>
+				</div>
+
+				<div className="p-5">
+					<p className="text-xs text-[var(--accent-silver-muted)]">
+						Paired BE + FE Tasks
+					</p>
+					<p className="mt-2 text-2xl font-semibold font-mono tabular-nums text-[var(--accent-gold)]">
+						{summary.verifiedTasks}/{summary.totalTasks}
+					</p>
+					<p className="mt-1 text-xs text-[var(--accent-silver-muted)] tabular-nums">
+						{summary.remainingMinutes === 0
+							? "Backlog cleared in 3.6 hrs"
+							: `${summary.remainingMinutes} min remaining`}
+					</p>
+				</div>
+
+				<div className="p-5">
+					<p className="text-xs text-[var(--accent-silver-muted)]">
+						Active Source p95 Latency
+					</p>
+					<p className="mt-2 text-2xl font-semibold font-mono tabular-nums text-[var(--accent-copper)]">
+						{summary.activeP95LatencyMs} ms
+					</p>
+					<p className="mt-1 text-xs text-[var(--accent-silver-muted)] tabular-nums">
+						{summary.latencyReductionPct > 0
+							? `${summary.latencyReductionPct}% faster than REST v1`
+							: "Baseline REST v1 polling"}
+					</p>
+				</div>
+			</section>
+
+			{/* Interactive D3 Pipeline Health Dashboard (replaces basic textual latency indicators) */}
+			<PipelineHealthD3Panel
+				samples={quickActions.resyncHistory}
+				syncStatus={quickActions.syncStatus}
+				lastSyncedAt={quickActions.lastSyncedAt}
+				resyncProgress={resyncProgress}
+				onTriggerResync={onTriggerResync}
+				onDiagnosePipeline={() => diagnosePipelineMutation.mutate()}
+				diagnosingPipeline={diagnosePipelineMutation.isPending}
+			/>
+
+			{(diagnosisError || diagnosisResult) && (
+				<section
+					aria-label="AI pipeline latency and cutover diagnosis"
+					className="bg-[var(--surface-clover-secondary)] border border-[var(--border-clover)] rounded-xl p-5 space-y-3"
+				>
+					<div className="flex flex-wrap items-center justify-between gap-2">
+						<div className="flex items-center gap-2">
+							<Sparkles
+								className="w-3.5 h-3.5 text-[var(--accent-gold)] shrink-0"
+								aria-hidden="true"
+							/>
+							<h2 className="text-sm font-semibold text-[var(--accent-gold)]">
+								AI Pipeline &amp; Cutover Diagnosis
+							</h2>
+						</div>
+						<button
+							type="button"
+							onClick={() => {
+								setDiagnosisResult(null);
+								setDiagnosisError(null);
+							}}
+							className="text-xs text-[var(--accent-silver-muted)] hover:text-[var(--accent-gold)] transition-colors cursor-pointer"
+						>
+							Dismiss
+						</button>
+					</div>
+
+					{diagnosisError && (
+						<div
+							role="alert"
+							className="p-3 rounded-lg border border-[var(--accent-copper)]/60 bg-[#1a110c] text-xs text-[var(--accent-copper)]"
+						>
+							{diagnosisError}
+						</div>
+					)}
+
+					{diagnosisResult && (
+						<div className="rounded-lg border border-[var(--accent-gold-rich)]/55 bg-[#0c0a08] p-4 space-y-3">
+							<div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-clover)] pb-2.5">
+								<div className="flex flex-wrap items-center gap-2.5 text-xs">
+									<span
+										className={`font-mono uppercase font-semibold ${
+											diagnosisResult.severity === "healthy"
+												? "text-[var(--accent-gold)]"
+												: diagnosisResult.severity === "watch"
+													? "text-[var(--accent-silver)]"
+													: "text-[var(--accent-copper)]"
+										}`}
+									>
+										Severity: {diagnosisResult.severity}
+									</span>
+									<span
+										aria-hidden="true"
+										className="text-[var(--accent-silver-muted)]"
+									>
+										·
+									</span>
+									<span
+										className={`font-medium ${
+											diagnosisResult.safeToCutover
+												? "text-[var(--accent-gold)]"
+												: "text-[var(--accent-copper)]"
+										}`}
+									>
+										{diagnosisResult.safeToCutover
+											? "Safe for Stream v2 Cutover"
+											: "Hold Cutover Until Resolved"}
+									</span>
+								</div>
+								<span className="text-[11px] font-mono text-[var(--accent-silver-muted)]">
+									{diagnosisResult.model}
+								</span>
+							</div>
+
+							<div>
+								<p className="text-sm font-medium text-[var(--accent-silver)]">
+									{diagnosisResult.headline}
+								</p>
+								<p className="mt-1 text-xs text-[var(--accent-silver-muted)] leading-relaxed">
+									{diagnosisResult.rootCause}
+								</p>
+							</div>
+
+							{diagnosisResult.recommendedActions.length > 0 && (
+								<div className="pt-2 border-t border-[var(--border-clover)]/65">
+									<p className="text-[11px] font-medium text-[var(--accent-gold)] mb-1.5">
+										Recommended Operational Actions
+									</p>
+									<ol className="space-y-1 text-xs text-[var(--accent-silver)] list-decimal list-inside">
+										{diagnosisResult.recommendedActions.map((step, i) => (
+											<li key={`${i}-${step.slice(0, 16)}`}>{step}</li>
+										))}
+									</ol>
+								</div>
+							)}
+						</div>
+					)}
+				</section>
+			)}
+
+			{/* Two-Column Split: Synchronized BE+FE Plan + Live Adapter Inspector */}
+			<div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-stretch">
+				{/* Left: Co-Evolved Backend + Frontend Refactoring Track */}
+				<section
+					aria-label="Synchronized backend and frontend migration tasks"
+					className="xl:col-span-7 bg-[var(--surface-clover-secondary)] border border-[var(--border-clover)] rounded-xl overflow-hidden flex flex-col"
+				>
+					<div className="px-5 py-4 border-b border-[var(--border-clover)] flex flex-wrap items-center justify-between gap-3">
+						<div>
+							<h2 className="text-sm font-semibold text-[var(--accent-silver)]">
+								Co-Evolved Backend &amp; Frontend Refactor Plan
+							</h2>
+							<p className="text-xs text-[var(--accent-silver-muted)] mt-0.5">
+								Update pipeline adapters and UI consumers in lockstep; click any
+								row to inspect its before/after contract diff
+							</p>
+						</div>
+
+						<div
+							role="group"
+							aria-label="Filter tasks by architecture layer"
+							className="inline-flex flex-wrap items-center gap-1 p-1 rounded-lg bg-[#050505] border border-[var(--border-clover)]"
+						>
+							{LAYER_FILTERS.map((opt) => {
+								const active = layerFilter === opt.id;
+								return (
+									<button
+										key={opt.id}
+										type="button"
+										onClick={() => setLayerFilter(opt.id)}
+										className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+											active
+												? "bg-[#1a1610] text-[var(--accent-gold)]"
+												: "text-[var(--accent-silver-muted)] hover:text-[var(--accent-silver)]"
+										}`}
+									>
+										{opt.label}
+									</button>
+								);
+							})}
+						</div>
+					</div>
+
+					<div className="divide-y divide-[var(--border-clover)]">
+						{filteredWorkItems.map((item) => {
+							const statusMeta = formatStatusLabel(item.status);
+							const isSelected = selectedWorkItem?.id === item.id;
+							return (
+								<div
+									key={item.id}
+									className={`px-5 py-3.5 transition-colors ${
+										isSelected ? "bg-[#15120e]" : "hover:bg-[#110f0c]"
+									}`}
+								>
+									<div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+										<button
+											type="button"
+											onClick={() => setSelectedWorkItemId(item.id)}
+											className="text-left flex-1 cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--accent-gold)] rounded"
+										>
+											<div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[var(--accent-silver-muted)]">
+												<span className="font-mono text-[var(--accent-gold)]">
+													{item.code}
+												</span>
+												<span aria-hidden="true">·</span>
+												<span className="capitalize">{item.layer}</span>
+												<span aria-hidden="true">·</span>
+												<span className="font-mono tabular-nums">
+													{item.estimatedMinutes} min
+												</span>
+												<span aria-hidden="true">·</span>
+												<span>Protects: {item.protectedWorkflow}</span>
+											</div>
+											<p className="mt-1 text-sm font-medium text-[var(--accent-silver)]">
+												{item.title}
+											</p>
+										</button>
+
+										<button
+											type="button"
+											disabled={updateWorkItemMutation.isPending}
+											onClick={() =>
+												updateWorkItemMutation.mutate({
+													id: item.id,
+													status: nextWorkItemStatus(item.status),
+												})
+											}
+											aria-label={`Cycle status for ${item.code} (${statusMeta.label})`}
+											className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md border border-[var(--border-clover)] bg-[#090807] hover:border-[var(--accent-gold-rich)] transition-colors cursor-pointer whitespace-nowrap shrink-0 ${statusMeta.textClass}`}
+										>
+											{item.status === "verified" && (
+												<Check className="w-3.5 h-3.5" aria-hidden="true" />
+											)}
+											<span>{statusMeta.label}</span>
+										</button>
+									</div>
+								</div>
+							);
+						})}
+					</div>
+
+					{/* Selected Task Contract Diff Preview */}
+					{selectedWorkItem && (
+						<div className="mt-auto border-t border-[var(--border-clover)] bg-[#080706] p-5 space-y-3">
+							<div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+								<span className="font-medium text-[var(--accent-gold)]">
+									{selectedWorkItem.code} Paired Contract Diff
+								</span>
+								<span className="text-[var(--accent-silver-muted)] font-mono truncate">
+									{selectedWorkItem.backendFiles[0]} +{" "}
+									{selectedWorkItem.frontendFiles[0]}
+								</span>
+							</div>
+							<p className="text-xs text-[var(--accent-silver-muted)]">
+								{selectedWorkItem.summary}
+							</p>
+							<div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+								<div className="rounded-lg border border-[var(--accent-copper)]/35 bg-[#0e0a08] p-3">
+									<p className="text-xs font-medium text-[var(--accent-copper)] mb-1.5">
+										Before (Deprecated REST v1)
+									</p>
+									<pre className="text-xs font-mono text-[var(--accent-silver-muted)] whitespace-pre-wrap break-words leading-5">
+										{selectedWorkItem.beforeSnippet}
+									</pre>
+								</div>
+								<div className="rounded-lg border border-[var(--accent-gold-rich)]/45 bg-[#100e09] p-3">
+									<p className="text-xs font-medium text-[var(--accent-gold)] mb-1.5">
+										After (Unified Stream v2)
+									</p>
+									<pre className="text-xs font-mono text-[var(--accent-silver)] whitespace-pre-wrap break-words leading-5">
+										{selectedWorkItem.afterSnippet}
+									</pre>
+								</div>
+							</div>
+						</div>
+					)}
+				</section>
+
+				{/* Right: Live Pipeline Adapter & Schema Contract Inspector */}
+				<section
+					aria-label="Live backend payload and schema contract inspector"
+					className="xl:col-span-5 bg-[var(--surface-clover-secondary)] border border-[var(--border-clover)] rounded-xl overflow-hidden flex flex-col"
+				>
+					<div className="px-5 py-4 border-b border-[var(--border-clover)] flex flex-wrap items-center justify-between gap-2">
+						<div>
+							<h2 className="text-sm font-semibold text-[var(--accent-silver)]">
+								Live Pipeline Adapter Inspector
+							</h2>
+							<p className="text-xs text-[var(--accent-silver-muted)] mt-0.5 font-mono truncate">
+								{inspectedWidget?.widgetName}
+							</p>
+						</div>
+
+						<div
+							role="group"
+							aria-label="Inspector view mode"
+							className="inline-flex items-center gap-1 p-1 rounded-lg bg-[#050505] border border-[var(--border-clover)]"
+						>
+							<button
+								type="button"
+								onClick={() => setInspectorTab("raw")}
+								className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
+									inspectorTab === "raw"
+										? "bg-[#1a1610] text-[var(--accent-gold)]"
+										: "text-[var(--accent-silver-muted)] hover:text-[var(--accent-silver)]"
+								}`}
+							>
+								Raw Source
+							</button>
+							<button
+								type="button"
+								onClick={() => setInspectorTab("normalized")}
+								className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
+									inspectorTab === "normalized"
+										? "bg-[#1a1610] text-[var(--accent-gold)]"
+										: "text-[var(--accent-silver-muted)] hover:text-[var(--accent-silver)]"
+								}`}
+							>
+								UI Contract
+							</button>
+							<button
+								type="button"
+								onClick={() => setInspectorTab("mapping")}
+								className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
+									inspectorTab === "mapping"
+										? "bg-[#1a1610] text-[var(--accent-gold)]"
+										: "text-[var(--accent-silver-muted)] hover:text-[var(--accent-silver)]"
+								}`}
+							>
+								Field Map
+							</button>
+						</div>
+					</div>
+
+					<div className="p-4 flex-1 overflow-auto bg-[#080706]">
+						{inspectorTab === "mapping" ? (
+							<div className="overflow-x-auto">
+								<table className="w-full text-left border-collapse text-xs">
+									<thead>
+										<tr className="border-b border-[var(--border-clover)] text-[var(--accent-silver-muted)]">
+											<th className="py-2 pr-3 font-medium">Legacy v1</th>
+											<th className="py-2 px-2 font-medium">Stream v2</th>
+											<th className="py-2 pl-2 font-medium">UI Prop</th>
+										</tr>
+									</thead>
+									<tbody className="divide-y divide-[var(--border-clover)]/60">
+										{SCHEMA_CONTRACT_ROWS.map((row) => (
+											<tr key={row.uiProp}>
+												<td className="py-2.5 pr-3 font-mono text-[var(--accent-copper)] whitespace-nowrap">
+													{row.legacyV1Path}
+												</td>
+												<td className="py-2.5 px-2 font-mono text-[var(--accent-silver)] whitespace-nowrap">
+													{row.streamV2Path}
+												</td>
+												<td className="py-2.5 pl-2 font-mono text-[var(--accent-gold)] whitespace-nowrap">
+													{row.uiProp}
+												</td>
+											</tr>
+										))}
+									</tbody>
+								</table>
+							</div>
+						) : (
+							<pre className="text-xs font-mono leading-5 text-[var(--accent-silver)] whitespace-pre-wrap break-words">
+								{JSON.stringify(inspectedJson, null, 2)}
+							</pre>
+						)}
+					</div>
+
+					{/* Recent Parity Verification Log */}
+					<div className="border-t border-[var(--border-clover)] px-5 py-3.5 bg-[#0a0908]">
+						<p className="text-xs font-medium text-[var(--accent-gold)] mb-2">
+							Recent Parity &amp; Cutover Verification
+						</p>
+						<ul className="space-y-2">
+							{state.parityLog.slice(0, 3).map((entry) => (
+								<li
+									key={entry.id}
+									className="text-xs text-[var(--accent-silver-muted)] flex items-start justify-between gap-3"
+								>
+									<span className="leading-relaxed">{entry.note}</span>
+									<span className="font-mono text-[var(--accent-silver)] whitespace-nowrap shrink-0 tabular-nums">
+										{entry.mismatches} diff
+									</span>
+								</li>
+							))}
+						</ul>
+					</div>
+				</section>
+			</div>
+
+			{/* Lower Workspace: Latency Chart + Existing User Workflow Preservation */}
+			<div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-stretch">
+				<div className="xl:col-span-7 flex flex-col">
+					<MigrationLatencyChart records={state.records} stage={state.stage} />
+				</div>
+
+				<section
+					aria-label="Existing user workflow verification"
+					className="xl:col-span-5 bg-[var(--surface-clover-secondary)] border border-[var(--border-clover)] rounded-xl overflow-hidden flex flex-col"
+				>
+					<div className="px-5 py-4 border-b border-[var(--border-clover)]">
+						<h2 className="text-sm font-semibold text-[var(--accent-silver)]">
+							Existing User Workflows Guard
+						</h2>
+						<p className="text-xs text-[var(--accent-silver-muted)] mt-0.5">
+							Execute any production workflow against the active backend source
+							to confirm zero regressions
+						</p>
+					</div>
+
+					<div className="divide-y divide-[var(--border-clover)] flex-1">
+						{state.workflows.map((wf) => (
+							<div
+								key={wf.id}
+								className="px-5 py-3 flex items-center justify-between gap-3 hover:bg-[#110f0c] transition-colors"
+							>
+								<div className="min-w-0">
+									<p className="text-sm font-medium text-[var(--accent-silver)] truncate">
+										{wf.name}
+									</p>
+									<p className="text-xs text-[var(--accent-silver-muted)] mt-0.5 font-mono tabular-nums">
+										{wf.runsPassed} passed · {wf.lastRunMs} ms ·{" "}
+										{formatStageDisplay(wf.lastVerifiedStage)}
+									</p>
+								</div>
+
+								<button
+									type="button"
+									disabled={triggerWorkflowMutation.isPending}
+									onClick={() => triggerWorkflowMutation.mutate(wf.id)}
+									aria-label={`Run workflow ${wf.name}`}
+									className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md border border-[var(--border-clover-strong)] bg-[#090807] text-[var(--accent-gold)] hover:bg-[#1a1610] transition-colors cursor-pointer whitespace-nowrap shrink-0 disabled:opacity-50"
+								>
+									<Play className="w-3 h-3" aria-hidden="true" />
+									<span>Run</span>
+								</button>
+							</div>
+						))}
+					</div>
+				</section>
+			</div>
+
+			{/* Intact Production Dashboard Grid */}
+			<section
+				aria-label="Production dashboard widget fleet"
+				className="bg-[var(--surface-clover-secondary)] border border-[var(--border-clover)] rounded-xl overflow-hidden"
+			>
+				<div className="px-5 py-4 border-b border-[var(--border-clover)] flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+					<div>
+						<h2 className="text-sm font-semibold text-[var(--accent-silver)]">
+							Live Production Dashboard Widgets
+						</h2>
+						<p className="text-xs text-[var(--accent-silver-muted)] mt-0.5">
+							Click any widget row to inspect its raw backend payload above;
+							active search and domain filters persist seamlessly across source
+							switches
+						</p>
+					</div>
+
+					<div className="flex flex-wrap items-center gap-2.5">
+						<div className="relative">
+							<Search
+								className="w-3.5 h-3.5 text-[var(--accent-silver-muted)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+								aria-hidden="true"
+							/>
+							<label htmlFor="migration-widget-search" className="sr-only">
+								Search production dashboard widgets
+							</label>
+							<input
+								id="migration-widget-search"
+								type="search"
+								value={searchQuery}
+								onChange={(e) => setSearchQuery(e.target.value)}
+								placeholder="Filter widget, team, domain..."
+								className="h-9 w-56 pl-8 pr-3 text-xs rounded-lg bg-[#050505] border border-[var(--border-clover)] text-[var(--accent-silver)] placeholder:text-[var(--accent-silver-muted)] focus:outline-none focus:border-[var(--accent-gold)]"
+							/>
+						</div>
+
+						<label htmlFor="migration-domain-filter" className="sr-only">
+							Filter widgets by domain
+						</label>
+						<select
+							id="migration-domain-filter"
+							value={domainFilter}
+							onChange={(e) =>
+								setDomainFilter(
+									e.target.value as "all" | DashboardWidgetRecord["domain"],
+								)
+							}
+							className="h-9 px-3 text-xs rounded-lg bg-[#050505] border border-[var(--border-clover)] text-[var(--accent-silver)] focus:outline-none focus:border-[var(--accent-gold)]"
+						>
+							{DOMAIN_OPTIONS.map((dom) => (
+								<option key={dom} value={dom}>
+									{dom === "all" ? "All Domains" : dom}
+								</option>
+							))}
+						</select>
+
+						<button
+							type="button"
+							onClick={handleDownloadCsv}
+							className="inline-flex items-center gap-1.5 h-9 px-3.5 text-xs font-medium rounded-lg border border-[var(--border-clover-strong)] bg-[#090807] text-[var(--accent-silver)] hover:text-[var(--accent-gold)] hover:border-[var(--accent-gold)] transition-colors cursor-pointer whitespace-nowrap shrink-0"
+						>
+							<Download className="w-3.5 h-3.5" aria-hidden="true" />
+							<span>Export CSV</span>
+						</button>
+					</div>
+				</div>
+
+				{filteredRecords.length === 0 ? (
+					<div className="px-5 py-10 text-center">
+						<p className="text-sm font-medium text-[var(--accent-silver)]">
+							No dashboard widgets match your current filter
+						</p>
+						<p className="text-xs text-[var(--accent-silver-muted)] mt-1">
+							Clear the search input or switch back to All Domains to inspect
+							all migrated widgets.
+						</p>
+						<button
+							type="button"
+							onClick={() => {
+								setSearchQuery("");
+								setDomainFilter("all");
+							}}
+							className="mt-4 px-4 py-2 text-xs font-medium rounded-lg border border-[var(--border-clover-strong)] text-[var(--accent-gold)] hover:bg-[#1a1610] cursor-pointer"
+						>
+							Reset Filters
+						</button>
+					</div>
+				) : (
+					<div className="overflow-x-auto">
+						<table className="w-full text-left border-collapse text-xs">
+							<thead>
+								<tr className="border-b border-[var(--border-clover)] bg-[#090807] text-[var(--accent-silver-muted)]">
+									<th className="py-2.5 px-5 font-medium">Widget &amp; Owner</th>
+									<th className="py-2.5 px-4 font-medium">Domain</th>
+									<th className="py-2.5 px-4 font-medium text-right">
+										Throughput
+									</th>
+									<th className="py-2.5 px-4 font-medium text-right">
+										Active p95
+									</th>
+									<th className="py-2.5 px-4 font-medium text-right">
+										Error Rate
+									</th>
+									<th className="py-2.5 px-4 font-medium text-right">
+										Active Users
+									</th>
+									<th className="py-2.5 px-5 font-medium text-right">Health</th>
+								</tr>
+							</thead>
+							<tbody className="divide-y divide-[var(--border-clover)]/60">
+								{filteredRecords.map((rec) => {
+									const isSelected = inspectedWidget?.id === rec.id;
+									const activeMs = getActiveLatencyMs(rec, state.stage);
+									const healthMeta = formatHealthLabel(rec.health);
+
+									return (
+										<tr
+											key={rec.id}
+											className={`transition-colors ${
+												isSelected ? "bg-[#17130e]" : "hover:bg-[#110f0c]"
+											}`}
+										>
+											<td className="py-3 px-5">
+												<button
+													type="button"
+													onClick={() => setInspectedWidgetId(rec.id)}
+													className="text-left group cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--accent-gold)] rounded"
+												>
+													<p className="text-sm font-medium text-[var(--accent-silver)] group-hover:text-[var(--accent-gold)] transition-colors">
+														{rec.widgetName}
+													</p>
+													<p className="text-xs text-[var(--accent-silver-muted)]">
+														{rec.ownerTeam}
+													</p>
+												</button>
+											</td>
+											<td className="py-3 px-4 text-[var(--accent-silver-muted)] whitespace-nowrap">
+												{rec.domain}
+											</td>
+											<td className="py-3 px-4 text-right font-mono tabular-nums text-[var(--accent-silver)] whitespace-nowrap">
+												{rec.requestsPerMin.toLocaleString()} rpm
+											</td>
+											<td className="py-3 px-4 text-right font-mono tabular-nums text-[var(--accent-gold)] whitespace-nowrap">
+												{activeMs} ms
+											</td>
+											<td className="py-3 px-4 text-right font-mono tabular-nums text-[var(--accent-silver-muted)] whitespace-nowrap">
+												{rec.errorRatePct.toFixed(2)}%
+											</td>
+											<td className="py-3 px-4 text-right font-mono tabular-nums text-[var(--accent-silver)] whitespace-nowrap">
+												{rec.activeUsers}
+											</td>
+											<td
+												className={`py-3 px-5 text-right font-medium whitespace-nowrap ${healthMeta.textClass}`}
+											>
+												{healthMeta.label}
+											</td>
+										</tr>
+									);
+								})}
+							</tbody>
+						</table>
+					</div>
+				)}
+			</section>
+		</div>
+	);
+}

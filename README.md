@@ -1,11 +1,39 @@
-<div align="center">
+# Cloudflare Workflows Starter Template
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/cloudflare/templates/tree/main/workflows-starter-template)
 
-  <h1>Built with AI Studio</h2>
+<!-- dash-content-start -->
 
-  <p>The fastest path from prompt to production with Gemini.</p>
+A real-time, interactive demonstration of [Cloudflare Workflows](https://developers.cloudflare.com/workflows) with live updates via WebSockets and Durable Objects. This template showcases durable multi-step workflows with time-based delays, event-driven pauses, and real-time status visualization.
 
-  <a href="https://aistudio.google.com/apps">Start building</a>
+<!-- dash-content-end -->
 
-</div>
+![Cloudflare Workflows Starter Template](assets/template-screenshot.png)
+
+## Getting Started
+
+### Installation
+
+```bash
+npm install
+```
+
+### Development
+
+```bash
+npm run dev
+```
+
+Visit `http://localhost:5173` to see the interactive demo.
+
+### Deployment
+
+```bash
+npm run deploy
+```
+
+## Learn More
+
+- [Cloudflare Workflows Documentation](https://developers.cloudflare.com/workflows)
+- [Durable Objects Documentation](https://developers.cloudflare.com/durable-objects)
+- [Workers Documentation](https://developers.cloudflare.com/workers)

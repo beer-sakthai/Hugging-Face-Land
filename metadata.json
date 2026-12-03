@@ -1,0 +1,8 @@
+{
+	"name": "Patchline",
+	"description": "Automated security patching state machine, live backend data pipeline migration console, accelerator RTL explorer, protobuf-grounded design docs, and production PR planner.",
+	"requestFramePermissions": [],
+	"majorCapabilities": [
+		"MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+	]
+}

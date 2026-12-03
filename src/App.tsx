@@ -1,0 +1,1815 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { ArrowUp, Command } from "lucide-react";
+import { HfOverviewView } from "./components/hf/HfOverviewView";
+import { HfBlueprintView } from "./components/hf/HfBlueprintView";
+import { HfDataTrainView } from "./components/hf/HfDataTrainView";
+import { HfInferenceLabView } from "./components/hf/HfInferenceLabView";
+import { FamilyLinkTreeView } from "./components/hf/FamilyLinkTreeView";
+import { SpatialBlenderStudioView } from "./components/hf/SpatialBlenderStudioView";
+import { HfDesignStudioView } from "./components/hf/HfDesignStudioView";
+import { DashboardMigrationView } from "./components/hf/DashboardMigrationView";
+import { DesignDocsStudioView } from "./components/hf/DesignDocsStudioView";
+import { HfEcosystemHubView } from "./components/hf/HfEcosystemHubView";
+import { PipelineStatusIndicator } from "./components/hf/PipelineStatusIndicator";
+import { PipelineResyncProgress } from "./components/hf/PipelineResyncProgress";
+import { FooterResyncSparkline } from "./components/hf/FooterResyncSparkline";
+import { FooterQuickActionsMenu } from "./components/hf/FooterQuickActionsMenu";
+import { CommandPaletteModal } from "./components/hf/CommandPaletteModal";
+import { UxToastRack, type UxToastItem } from "./components/hf/UxToastRack";
+import { QaAndShipView } from "./components/qa/QaAndShipView";
+import { HfLearnAcademyView } from "./components/course/HfLearnAcademyView";
+import {
+	DEFAULT_CHECKLIST_STATE,
+	DEFAULT_HF_IDENTITY,
+	DEFAULT_HF_TRAINING_CONFIG,
+	type HfCloudTarget,
+	type HfInferenceRun,
+	type HfLandSection,
+	type HfLandStatePayload,
+	type HfProjectIdentity,
+	type HfServingMode,
+	type HfTrainingConfig,
+} from "./lib/hfLandEngine";
+import {
+	INITIAL_COMBINATORIAL_REPORTS,
+	INITIAL_FLAKE_TICKETS,
+	INITIAL_MOBILE_RUNS,
+	type CombinatorialReport,
+	type FlakeRootCauseId,
+	type FlakeTicket,
+	type MobileRunRecord,
+	type QaLabStatePayload,
+} from "./lib/qaLabEngine";
+import {
+	INITIAL_BUG_AUDIT_TICKETS,
+	INITIAL_FEATURE_REMOVAL_PRS,
+	INITIAL_LEGACY_CALLER_REFS,
+	INITIAL_LEGACY_DECOMMISSION_PRS,
+	INITIAL_SCHEDULER_PRS,
+	type BugAuditTicket,
+	type CleanupPrStatus,
+	type CodebaseAuditStatePayload,
+	type FeatureRemovalPr,
+	type LegacyCallerRef,
+	type LegacyDecommissionPr,
+	type SchedulerPr,
+} from "./lib/codebaseAuditEngine";
+import {
+	INITIAL_DISCREPANCY_STATE,
+	INITIAL_DOC_LINT_ERRORS,
+	INITIAL_MCP_BRIEFS,
+	INITIAL_TERRITORY_RUNS,
+	type BizOpsStatePayload,
+	type DiscrepancyFixState,
+	type DocLintError,
+	type DocsPrStatus,
+	type McpAggregatedBrief,
+	type McpConnector,
+	type McpSkillTemplate,
+	type PaginationSyncMode,
+	type TerritorySyncRunRecord,
+} from "./lib/bizOpsEngine";
+import {
+	INITIAL_COURSE_STATE,
+	type CourseLessonId,
+	type LlmCourseStatePayload,
+	type PipelineTaskId,
+} from "./lib/llmCourseEngine";
+import {
+	INITIAL_LEARN_CATALOG_STATE,
+	type HfCourseId,
+	type HfLearnCatalogState,
+} from "./lib/hfLearnCatalog";
+import {
+	INITIAL_CONNECTIONS,
+	INITIAL_PLAN_TASKS,
+	SOURCE_CSV_PUBLIC_PATH,
+	type FamilyTreeStatePayload,
+	type LinkTreeConnection,
+	type PlanTaskNode,
+	type TaskStatus,
+} from "./lib/familyTreeEngine";
+import {
+	DEFAULT_SPATIAL_SPEC,
+	SPATIAL_PRESETS,
+	type SpatialLayoutStatePayload,
+	type SpatialPresetId,
+	type SpatialSceneObject,
+} from "./lib/spatialLayoutEngine";
+import {
+	DEFAULT_QUICK_ACTIONS_STATE,
+	ESTIMATED_RESYNC_MS,
+	MAX_RESYNC_RETRIES,
+	applyQuickActionUpdate,
+	computeInterpolatedResyncProgress,
+	computeResyncRetryDecision,
+	formatResyncDuration,
+	type PipelineSyncStatus,
+	type QuickActionsState,
+	type ResyncProgressState,
+} from "./lib/quickActionsEngine";
+import type { CommandPaletteItem } from "./lib/uxNavigationEngine";
+
+const DEFAULT_SPATIAL_STATE: SpatialLayoutStatePayload = {
+	presetId: "initial-overlaps",
+	spec: DEFAULT_SPATIAL_SPEC,
+	objects: SPATIAL_PRESETS["initial-overlaps"].objects,
+	iteration: 0,
+	history: [],
+};
+
+function App() {
+	const queryClient = useQueryClient();
+	const footerRef = useRef<HTMLElement | null>(null);
+	const [activeSection, setActiveSection] =
+		useState<HfLandSection>("dashboard-migration");
+	const [quickActionsOpen, setQuickActionsOpen] = useState(false);
+	const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
+	const [ecosystemProductId, setEcosystemProductId] = useState<string>("hub");
+	const [ecosystemInspectorMode, setEcosystemInspectorMode] = useState<
+		"tool" | "stack"
+	>("tool");
+	const [ecosystemFocusNonce, setEcosystemFocusNonce] = useState(0);
+	const [showBackToTop, setShowBackToTop] = useState(false);
+	const [toasts, setToasts] = useState<UxToastItem[]>([]);
+	const [resyncProgress, setResyncProgress] = useState<ResyncProgressState>({
+		phase: "idle",
+		stageId: null,
+		stageLabel: "Idle",
+		progressPct: 0,
+		elapsedMs: 0,
+		lastDurationMs: null,
+		retryAttempt: 0,
+		maxRetries: MAX_RESYNC_RETRIES,
+		nextRetryDelayMs: null,
+		errorMessage: null,
+	});
+	const resyncRunningRef = useRef(false);
+	const resyncReportedPctRef = useRef(0);
+	const resyncTimerRef = useRef<number | null>(null);
+	const resyncCompleteTimerRef = useRef<number | null>(null);
+	const resyncRetryTimerRef = useRef<number | null>(null);
+	const autoRetryOnFailureRef = useRef(
+		DEFAULT_QUICK_ACTIONS_STATE.autoRetryOnFailure,
+	);
+	const [activeCourseId, setActiveCourseId] = useState<HfCourseId | "catalog">(
+		"catalog",
+	);
+	const [activeLessonId, setActiveLessonId] =
+		useState<CourseLessonId>("ch1-1");
+	const [activeTaskId, setActiveTaskId] = useState<string>("task-1");
+	const [loading, setLoading] = useState(true);
+	const [errorBanner, setErrorBanner] = useState<string | null>(null);
+
+	const dismissToast = useCallback((id: string) => {
+		setToasts((prev) => prev.filter((item) => item.id !== id));
+	}, []);
+
+	const pushToast = useCallback((toast: Omit<UxToastItem, "id">) => {
+		const id = `toast-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+		setToasts((prev) => [...prev.slice(-1), { ...toast, id }]);
+		const durationMs = toast.onUndo ? 6500 : 3500;
+		window.setTimeout(() => {
+			setToasts((prev) => prev.filter((item) => item.id !== id));
+		}, durationMs);
+	}, []);
+
+	useEffect(() => {
+		const handleGlobalShortcut = (event: KeyboardEvent) => {
+			if (
+				(event.metaKey || event.ctrlKey) &&
+				event.key.toLowerCase() === "k"
+			) {
+				event.preventDefault();
+				setCommandPaletteOpen((prev) => !prev);
+			}
+		};
+		window.addEventListener("keydown", handleGlobalShortcut);
+		return () => window.removeEventListener("keydown", handleGlobalShortcut);
+	}, []);
+
+	useEffect(() => {
+		const handleScroll = () => {
+			const distanceFromBottom =
+				document.documentElement.scrollHeight -
+				(window.scrollY + window.innerHeight);
+			setShowBackToTop(window.scrollY > 420 && distanceFromBottom > 180);
+		};
+		handleScroll();
+		window.addEventListener("scroll", handleScroll, { passive: true });
+		window.addEventListener("resize", handleScroll, { passive: true });
+		return () => {
+			window.removeEventListener("scroll", handleScroll);
+			window.removeEventListener("resize", handleScroll);
+		};
+	}, []);
+
+	const { data: quickActionsData, isError: quickActionsError } =
+		useQuery<QuickActionsState>({
+			queryKey: ["quick-actions-state"],
+			queryFn: async () => {
+				const res = await fetch("/api/quick-actions/state");
+				if (!res.ok) throw new Error("Failed to fetch quick actions state");
+				return (await res.json()) as QuickActionsState;
+			},
+			placeholderData: DEFAULT_QUICK_ACTIONS_STATE,
+		});
+
+	const quickActionsState: QuickActionsState = quickActionsError
+		? { ...(quickActionsData ?? DEFAULT_QUICK_ACTIONS_STATE), syncStatus: "offline" }
+		: (quickActionsData ?? DEFAULT_QUICK_ACTIONS_STATE);
+
+	useEffect(() => {
+		autoRetryOnFailureRef.current = quickActionsState.autoRetryOnFailure;
+	}, [quickActionsState.autoRetryOnFailure]);
+
+	const quickActionsMutation = useMutation({
+		mutationFn: async (patch: {
+			maintenanceMode?: boolean;
+			syncStatus?: PipelineSyncStatus;
+			autoSyncEnabled?: boolean;
+			autoRetryOnFailure?: boolean;
+			resyncNow?: boolean;
+		}) => {
+			const res = await fetch("/api/quick-actions/state", {
+				method: "PATCH",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify(patch),
+			});
+			if (!res.ok) throw new Error("Failed to update quick actions state");
+			return (await res.json()) as QuickActionsState;
+		},
+		onSuccess: (next, variables) => {
+			queryClient.setQueryData(["quick-actions-state"], next);
+			if (variables.resyncNow) {
+				void queryClient.invalidateQueries({
+					queryKey: ["dashboard-migration-state"],
+				});
+				void queryClient.invalidateQueries({
+					queryKey: ["hf-ecosystem-stack"],
+				});
+				pushToast({
+					message: "Backend data pipelines resynced",
+					tone: "gold",
+				});
+				return;
+			}
+			if (typeof variables.maintenanceMode === "boolean") {
+				pushToast({
+					message: variables.maintenanceMode
+						? "Maintenance mode enabled"
+						: "Maintenance mode disabled",
+					tone: variables.maintenanceMode ? "copper" : "gold",
+				});
+				return;
+			}
+			if (variables.syncStatus) {
+				const statusLabel =
+					variables.syncStatus === "synced"
+						? "Synced"
+						: variables.syncStatus === "reconnecting"
+							? "Reconnecting"
+							: "Offline";
+				pushToast({
+					message: `Pipeline status set to ${statusLabel}`,
+					tone: variables.syncStatus === "synced" ? "gold" : "copper",
+				});
+				return;
+			}
+			if (typeof variables.autoSyncEnabled === "boolean") {
+				pushToast({
+					message: variables.autoSyncEnabled
+						? "Background auto-sync resumed"
+						: "Background auto-sync paused",
+					tone: "silver",
+				});
+				return;
+			}
+			if (typeof variables.autoRetryOnFailure === "boolean") {
+				pushToast({
+					message: variables.autoRetryOnFailure
+						? "Auto-retry on failure enabled"
+						: "Auto-retry on failure disabled",
+					tone: variables.autoRetryOnFailure ? "gold" : "silver",
+				});
+			}
+		},
+	});
+
+	useEffect(() => {
+		return () => {
+			if (resyncTimerRef.current !== null) {
+				window.clearInterval(resyncTimerRef.current);
+			}
+			if (resyncCompleteTimerRef.current !== null) {
+				window.clearTimeout(resyncCompleteTimerRef.current);
+			}
+			if (resyncRetryTimerRef.current !== null) {
+				window.clearTimeout(resyncRetryTimerRef.current);
+			}
+		};
+	}, []);
+
+	const executePipelineResyncRef = useRef<((attempt?: number) => Promise<void>) | null>(
+		null,
+	);
+	const pendingFailedResyncsRef = useRef<
+		Array<{ durationMs: number; timestamp: number }>
+	>([]);
+
+	const runPipelineResync = useCallback(
+		async (attempt = 0) => {
+			if (resyncRunningRef.current) return;
+			resyncRunningRef.current = true;
+			resyncReportedPctRef.current = 8;
+
+			if (resyncCompleteTimerRef.current !== null) {
+				window.clearTimeout(resyncCompleteTimerRef.current);
+				resyncCompleteTimerRef.current = null;
+			}
+			if (resyncRetryTimerRef.current !== null) {
+				window.clearTimeout(resyncRetryTimerRef.current);
+				resyncRetryTimerRef.current = null;
+			}
+			if (resyncTimerRef.current !== null) {
+				window.clearInterval(resyncTimerRef.current);
+			}
+
+			const startedAt = Date.now();
+			setResyncProgress((prev) => ({
+				phase: "running",
+				stageId: "checkpoint-cursor",
+				stageLabel: "Verifying stream cursors",
+				progressPct: 8,
+				elapsedMs: 0,
+				lastDurationMs: prev.lastDurationMs,
+				retryAttempt: attempt,
+				maxRetries: MAX_RESYNC_RETRIES,
+				nextRetryDelayMs: null,
+				errorMessage: null,
+			}));
+
+			resyncTimerRef.current = window.setInterval(() => {
+				const elapsed = Date.now() - startedAt;
+				setResyncProgress((prev) => {
+					if (prev.phase !== "running") return prev;
+					return {
+						...prev,
+						elapsedMs: elapsed,
+						progressPct: computeInterpolatedResyncProgress(
+							elapsed,
+							resyncReportedPctRef.current,
+							ESTIMATED_RESYNC_MS,
+						),
+					};
+				});
+			}, 50);
+
+			let scheduledAutoRetry = false;
+			try {
+				const priorFailures =
+					pendingFailedResyncsRef.current.length > 0
+						? [...pendingFailedResyncsRef.current]
+						: undefined;
+				const res = await fetch("/api/quick-actions/resync", {
+					method: "POST",
+					headers: { "Content-Type": "application/json" },
+					body: JSON.stringify(priorFailures ? { priorFailures } : {}),
+				});
+				if (!res.ok || !res.body) {
+					throw new Error("Pipeline re-sync stream failed");
+				}
+				pendingFailedResyncsRef.current = [];
+
+				const reader = res.body.getReader();
+				const decoder = new TextDecoder();
+				let buffer = "";
+				let finalDurationMs: number | null = null;
+				let finalState: QuickActionsState | null = null;
+				let sawDone = false;
+
+				while (true) {
+					const { done, value } = await reader.read();
+					if (done) break;
+					buffer += decoder.decode(value, { stream: true });
+					const parts = buffer.split("\n\n");
+					buffer = parts.pop() ?? "";
+
+					for (const part of parts) {
+						const dataLine = part
+							.split("\n")
+							.find((line) => line.startsWith("data: "));
+						if (!dataLine) continue;
+						try {
+							const evt = JSON.parse(dataLine.slice(6)) as {
+								type?: string;
+								stageId?: string;
+								stageLabel?: string;
+								progressPct?: number;
+								elapsedMs?: number;
+								durationMs?: number;
+								state?: QuickActionsState;
+							};
+							if (evt.state) {
+								queryClient.setQueryData(["quick-actions-state"], evt.state);
+								finalState = evt.state;
+							}
+							if (evt.type === "start" || evt.type === "stage") {
+								if (typeof evt.progressPct === "number") {
+									resyncReportedPctRef.current = Math.max(
+										resyncReportedPctRef.current,
+										evt.progressPct,
+									);
+								}
+								setResyncProgress((prev) => ({
+									...prev,
+									phase: "running",
+									stageId: evt.stageId ?? prev.stageId,
+									stageLabel: evt.stageLabel ?? prev.stageLabel,
+									elapsedMs: Date.now() - startedAt,
+									progressPct: computeInterpolatedResyncProgress(
+										Date.now() - startedAt,
+										resyncReportedPctRef.current,
+										ESTIMATED_RESYNC_MS,
+									),
+								}));
+							} else if (evt.type === "done") {
+								sawDone = true;
+								finalDurationMs =
+									typeof evt.durationMs === "number"
+										? evt.durationMs
+										: Date.now() - startedAt;
+							}
+						} catch {
+							// Ignore malformed SSE chunk
+						}
+					}
+				}
+
+				if (!sawDone) {
+					throw new Error("Pipeline re-sync stream disconnected early");
+				}
+
+				if (resyncTimerRef.current !== null) {
+					window.clearInterval(resyncTimerRef.current);
+					resyncTimerRef.current = null;
+				}
+
+				const completedMs =
+					finalDurationMs ?? Math.max(1, Date.now() - startedAt);
+				if (finalState) {
+					queryClient.setQueryData(["quick-actions-state"], finalState);
+				}
+				void queryClient.invalidateQueries({
+					queryKey: ["dashboard-migration-state"],
+				});
+				void queryClient.invalidateQueries({
+					queryKey: ["hf-ecosystem-stack"],
+				});
+				void queryClient.invalidateQueries({
+					queryKey: ["hf-live-hub"],
+				});
+				void queryClient.invalidateQueries({
+					queryKey: ["design-docs-studio"],
+				});
+
+				setResyncProgress({
+					phase: "complete",
+					stageId: "finalize-cache",
+					stageLabel: "Re-sync complete",
+					progressPct: 100,
+					elapsedMs: completedMs,
+					lastDurationMs: completedMs,
+					retryAttempt: attempt,
+					maxRetries: MAX_RESYNC_RETRIES,
+					nextRetryDelayMs: null,
+					errorMessage: null,
+				});
+
+				pushToast({
+					message:
+						attempt > 0
+							? `Re-sync recovered on retry ${attempt} in ${formatResyncDuration(completedMs)}`
+							: `Backend pipelines re-synced in ${formatResyncDuration(completedMs)}`,
+					tone: "gold",
+				});
+
+				resyncCompleteTimerRef.current = window.setTimeout(() => {
+					setResyncProgress((prev) =>
+						prev.phase === "complete" ? { ...prev, phase: "idle" } : prev,
+					);
+				}, 7000);
+			} catch {
+				if (resyncTimerRef.current !== null) {
+					window.clearInterval(resyncTimerRef.current);
+					resyncTimerRef.current = null;
+				}
+				const failedAt = Date.now();
+				const failedDurationMs = Math.max(1, failedAt - startedAt);
+				pendingFailedResyncsRef.current = [
+					...pendingFailedResyncsRef.current.slice(-4),
+					{ durationMs: failedDurationMs, timestamp: failedAt },
+				];
+				queryClient.setQueryData<QuickActionsState>(
+					["quick-actions-state"],
+					(prev) =>
+						applyQuickActionUpdate(
+							prev ?? DEFAULT_QUICK_ACTIONS_STATE,
+							{ failedResyncDurationMs: failedDurationMs },
+							failedAt,
+						),
+				);
+				const decision = computeResyncRetryDecision(
+					attempt,
+					autoRetryOnFailureRef.current,
+					MAX_RESYNC_RETRIES,
+				);
+				if (decision.shouldRetry) {
+					scheduledAutoRetry = true;
+					setResyncProgress((prev) => ({
+						...prev,
+						phase: "retrying",
+						retryAttempt: decision.nextAttempt,
+						maxRetries: MAX_RESYNC_RETRIES,
+						nextRetryDelayMs: decision.delayMs,
+						errorMessage: "Intermittent network error — retrying automatically.",
+					}));
+					pushToast({
+						message: `Intermittent network error — auto-retrying (${decision.nextAttempt}/${MAX_RESYNC_RETRIES})`,
+						tone: "copper",
+					});
+					resyncRetryTimerRef.current = window.setTimeout(() => {
+						resyncRunningRef.current = false;
+						void executePipelineResyncRef.current?.(decision.nextAttempt);
+					}, decision.delayMs);
+				} else {
+					setResyncProgress((prev) => ({
+						...prev,
+						phase: "error",
+						retryAttempt: attempt,
+						maxRetries: MAX_RESYNC_RETRIES,
+						nextRetryDelayMs: null,
+						errorMessage: "Unable to complete pipeline re-sync.",
+					}));
+					pushToast({
+						message: "Pipeline re-sync failed — click Retry to try again",
+						tone: "copper",
+					});
+				}
+			} finally {
+				if (!scheduledAutoRetry) {
+					resyncRunningRef.current = false;
+				}
+			}
+		},
+		[pushToast, queryClient],
+	);
+
+	useEffect(() => {
+		executePipelineResyncRef.current = runPipelineResync;
+	}, [runPipelineResync]);
+
+	const handleSelectCommandItem = useCallback(
+		(item: CommandPaletteItem) => {
+			if (item.kind === "tool" && item.toolId) {
+				setActiveSection("ecosystem-hub");
+				setEcosystemProductId(item.toolId);
+				setEcosystemInspectorMode("tool");
+				setEcosystemFocusNonce((prev) => prev + 1);
+				pushToast({
+					message: `Opened ${item.title} dossier`,
+					tone: "gold",
+				});
+				return;
+			}
+			if (item.kind === "workspace" && item.section) {
+				setActiveSection(item.section);
+				window.scrollTo({ top: 0, behavior: "smooth" });
+				pushToast({
+					message: `Switched to ${item.title}`,
+					tone: "silver",
+				});
+				return;
+			}
+			if (item.kind === "action" && item.actionId) {
+				switch (item.actionId) {
+					case "toggle-maintenance":
+						quickActionsMutation.mutate({
+							maintenanceMode: !quickActionsState.maintenanceMode,
+						});
+						break;
+					case "resync-pipelines":
+						void runPipelineResync();
+						break;
+					case "status-synced":
+						quickActionsMutation.mutate({ syncStatus: "synced" });
+						break;
+					case "status-reconnecting":
+						quickActionsMutation.mutate({ syncStatus: "reconnecting" });
+						break;
+					case "status-offline":
+						quickActionsMutation.mutate({ syncStatus: "offline" });
+						break;
+					case "open-quick-actions":
+						setQuickActionsOpen(true);
+						footerRef.current?.scrollIntoView({
+							behavior: "smooth",
+							block: "end",
+						});
+						break;
+					case "jump-live-hub":
+						setActiveSection("ecosystem-hub");
+						window.setTimeout(() => {
+							document
+								.getElementById("hf-live-hub-panel")
+								?.scrollIntoView({ behavior: "smooth", block: "start" });
+						}, 80);
+						break;
+				}
+			}
+		},
+		[
+			pushToast,
+			quickActionsMutation,
+			quickActionsState.maintenanceMode,
+			runPipelineResync,
+		],
+	);
+
+	const [identity, setIdentity] =
+		useState<HfProjectIdentity>(DEFAULT_HF_IDENTITY);
+	const [trainingConfig, setTrainingConfig] = useState<HfTrainingConfig>(
+		DEFAULT_HF_TRAINING_CONFIG,
+	);
+	const [servingMode, setServingMode] = useState<HfServingMode>(
+		"inference-providers",
+	);
+	const [checklistState, setChecklistState] = useState<Record<string, boolean>>(
+		DEFAULT_CHECKLIST_STATE,
+	);
+	const [inferenceRuns, setInferenceRuns] = useState<HfInferenceRun[]>([]);
+	const [hfTokenConfigured, setHfTokenConfigured] = useState(false);
+
+	const [flakeTickets, setFlakeTickets] = useState<FlakeTicket[]>(
+		INITIAL_FLAKE_TICKETS,
+	);
+	const [combinatorialReports, setCombinatorialReports] = useState<
+		CombinatorialReport[]
+	>(INITIAL_COMBINATORIAL_REPORTS);
+	const [mobileRuns, setMobileRuns] =
+		useState<MobileRunRecord[]>(INITIAL_MOBILE_RUNS);
+
+	const [bugTickets, setBugTickets] = useState<BugAuditTicket[]>(
+		INITIAL_BUG_AUDIT_TICKETS,
+	);
+	const [featurePrs, setFeaturePrs] = useState<FeatureRemovalPr[]>(
+		INITIAL_FEATURE_REMOVAL_PRS,
+	);
+	const [legacyRefs, setLegacyRefs] = useState<LegacyCallerRef[]>(
+		INITIAL_LEGACY_CALLER_REFS,
+	);
+	const [legacyPrs, setLegacyPrs] = useState<LegacyDecommissionPr[]>(
+		INITIAL_LEGACY_DECOMMISSION_PRS,
+	);
+	const [schedulerPrs, setSchedulerPrs] = useState<SchedulerPr[]>(
+		INITIAL_SCHEDULER_PRS,
+	);
+
+	const [docLintErrors, setDocLintErrors] = useState<DocLintError[]>(
+		INITIAL_DOC_LINT_ERRORS,
+	);
+	const [docsPrStatus, setDocsPrStatus] = useState<DocsPrStatus>("draft");
+	const [mcpBriefs, setMcpBriefs] =
+		useState<McpAggregatedBrief[]>(INITIAL_MCP_BRIEFS);
+	const [discrepancyState, setDiscrepancyState] = useState<DiscrepancyFixState>(
+		INITIAL_DISCREPANCY_STATE,
+	);
+	const [paginationMode, setPaginationMode] =
+		useState<PaginationSyncMode>("offset-bug");
+	const [territoryRuns, setTerritoryRuns] = useState<TerritorySyncRunRecord[]>(
+		INITIAL_TERRITORY_RUNS,
+	);
+	const [courseState, setCourseState] =
+		useState<LlmCourseStatePayload>(INITIAL_COURSE_STATE);
+	const [learnCatalogState, setLearnCatalogState] =
+		useState<HfLearnCatalogState>(INITIAL_LEARN_CATALOG_STATE);
+	const [familyTreeTasks, setFamilyTreeTasks] =
+		useState<PlanTaskNode[]>(INITIAL_PLAN_TASKS);
+	const [familyTreeConnections, setFamilyTreeConnections] =
+		useState<LinkTreeConnection[]>(INITIAL_CONNECTIONS);
+	const [familyTreeCsvPath, setFamilyTreeCsvPath] = useState<string>(
+		SOURCE_CSV_PUBLIC_PATH,
+	);
+	const [familyTreeLastRecheckedAt, setFamilyTreeLastRecheckedAt] = useState<
+		string | null
+	>(null);
+	const [recheckingConnections, setRecheckingConnections] = useState(false);
+	const [spatialState, setSpatialState] = useState<SpatialLayoutStatePayload>(
+		DEFAULT_SPATIAL_STATE,
+	);
+	const [spatialBusy, setSpatialBusy] = useState(false);
+
+	const loadState = useCallback(async () => {
+		try {
+			const [
+				hfRes,
+				qaRes,
+				auditRes,
+				bizRes,
+				courseRes,
+				learnRes,
+				familyRes,
+				spatialRes,
+			] = await Promise.all([
+				fetch("/api/hf/state"),
+				fetch("/api/qa/state"),
+				fetch("/api/audit/state"),
+				fetch("/api/bizops/state"),
+				fetch("/api/course/state"),
+				fetch("/api/learn/state"),
+				fetch("/api/hf/family-tree"),
+				fetch("/api/hf/spatial-layout"),
+			]);
+			if (
+				!hfRes.ok ||
+				!qaRes.ok ||
+				!auditRes.ok ||
+				!bizRes.ok ||
+				!courseRes.ok ||
+				!learnRes.ok ||
+				!familyRes.ok ||
+				!spatialRes.ok
+			) {
+				throw new Error("Failed to sync workspace state");
+			}
+			const hfData = (await hfRes.json()) as HfLandStatePayload;
+			const qaData = (await qaRes.json()) as QaLabStatePayload;
+			const auditData = (await auditRes.json()) as CodebaseAuditStatePayload;
+			const bizData = (await bizRes.json()) as BizOpsStatePayload;
+			const courseData = (await courseRes.json()) as LlmCourseStatePayload;
+			const learnData = (await learnRes.json()) as HfLearnCatalogState;
+			const familyData = (await familyRes.json()) as FamilyTreeStatePayload;
+			const spatialData = (await spatialRes.json()) as SpatialLayoutStatePayload;
+
+			setIdentity(hfData.identity);
+			setTrainingConfig(hfData.trainingConfig);
+			setServingMode(hfData.servingMode);
+			setChecklistState(hfData.checklistState);
+			setInferenceRuns(hfData.inferenceRuns);
+			setHfTokenConfigured(hfData.hfTokenConfigured);
+
+			setFlakeTickets(qaData.flakeTickets);
+			setCombinatorialReports(qaData.combinatorialReports);
+			setMobileRuns(qaData.mobileRuns);
+
+			setBugTickets(auditData.bugTickets);
+			setFeaturePrs(auditData.featurePrs);
+			setLegacyRefs(auditData.legacyRefs);
+			setLegacyPrs(auditData.legacyPrs);
+			setSchedulerPrs(auditData.schedulerPrs);
+
+			setDocLintErrors(bizData.docLintErrors);
+			setDocsPrStatus(bizData.docsPrStatus);
+			setMcpBriefs(bizData.mcpBriefs);
+			setDiscrepancyState(bizData.discrepancyState);
+			setPaginationMode(bizData.paginationMode);
+			setTerritoryRuns(bizData.territoryRuns);
+			setCourseState(courseData);
+			setLearnCatalogState(learnData);
+			setFamilyTreeCsvPath(familyData.sourceCsvPath);
+			setFamilyTreeTasks(familyData.tasks);
+			setFamilyTreeConnections(familyData.connections);
+			setFamilyTreeLastRecheckedAt(familyData.lastRecheckedAt);
+			setSpatialState(spatialData);
+			setErrorBanner(null);
+		} catch {
+			setErrorBanner(
+				"Could not reach the local server. Showing local defaults.",
+			);
+		} finally {
+			setLoading(false);
+		}
+	}, []);
+
+	useEffect(() => {
+		void loadState();
+	}, [loadState]);
+
+	const handleUpdateIdentity = async (next: Partial<HfProjectIdentity>) => {
+		const res = await fetch("/api/hf/identity", {
+			method: "PATCH",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify(next),
+		});
+		if (res.ok) {
+			const data = (await res.json()) as { identity: HfProjectIdentity };
+			setIdentity(data.identity);
+		}
+	};
+
+	const handleUpdateTraining = async (next: Partial<HfTrainingConfig>) => {
+		setTrainingConfig((prev) => ({ ...prev, ...next }));
+		const res = await fetch("/api/hf/training", {
+			method: "PATCH",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify(next),
+		});
+		if (res.ok) {
+			const data = (await res.json()) as { trainingConfig: HfTrainingConfig };
+			setTrainingConfig(data.trainingConfig);
+		}
+	};
+
+	const handleChangeServingMode = async (mode: HfServingMode) => {
+		setServingMode(mode);
+		const res = await fetch("/api/hf/serving-mode", {
+			method: "PATCH",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify({ servingMode: mode }),
+		});
+		if (res.ok) {
+			const data = (await res.json()) as { servingMode: HfServingMode };
+			setServingMode(data.servingMode);
+		}
+	};
+
+	const handleToggleChecklist = async (itemId: string, done: boolean) => {
+		setChecklistState((prev) => ({ ...prev, [itemId]: done }));
+		const res = await fetch("/api/hf/checklist", {
+			method: "PATCH",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify({ itemId, done }),
+		});
+		if (res.ok) {
+			const data = (await res.json()) as {
+				checklistState: Record<string, boolean>;
+			};
+			setChecklistState(data.checklistState);
+		}
+	};
+
+	const handleToggleFlakeTicket = async (
+		id: string,
+		status: "open" | "resolved",
+	) => {
+		setFlakeTickets((prev) =>
+			prev.map((t) => (t.id === id ? { ...t, status } : t)),
+		);
+		const res = await fetch(`/api/qa/flakes/${encodeURIComponent(id)}`, {
+			method: "PATCH",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify({ status }),
+		});
+		if (res.ok) {
+			const data = (await res.json()) as { flakeTickets: FlakeTicket[] };
+			setFlakeTickets(data.flakeTickets);
+		}
+	};
+
+	const handleBatchResolveFlakeCause = async (
+		rootCauseId: FlakeRootCauseId,
+		status: "open" | "resolved",
+	) => {
+		setFlakeTickets((prev) =>
+			prev.map((t) =>
+				t.rootCauseId === rootCauseId ? { ...t, status } : t,
+			),
+		);
+		const res = await fetch("/api/qa/flakes/resolve-cause", {
+			method: "POST",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify({ rootCauseId, status }),
+		});
+		if (res.ok) {
+			const data = (await res.json()) as { flakeTickets: FlakeTicket[] };
+			setFlakeTickets(data.flakeTickets);
+		}
+	};
+
+	const handleReviewCombinatorialReport = async (
+		id: string,
+		reviewStatus: "pending-review" | "approved" | "revision-requested",
+		reviewerNote: string,
+	) => {
+		const res = await fetch(`/api/qa/reports/${encodeURIComponent(id)}`, {
+			method: "PATCH",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify({ reviewStatus, reviewerNote }),
+		});
+		if (res.ok) {
+			const data = (await res.json()) as {
+				combinatorialReports: CombinatorialReport[];
+			};
+			setCombinatorialReports(data.combinatorialReports);
+		}
+	};
+
+	const handleRecordMobileRun = async (payload: {
+		leaseExpired: boolean;
+		recoveredAutomatically: boolean;
+		durationSec: number;
+	}) => {
+		const res = await fetch("/api/qa/mobile/run", {
+			method: "POST",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify(payload),
+		});
+		if (res.ok) {
+			const data = (await res.json()) as { mobileRuns: MobileRunRecord[] };
+			setMobileRuns(data.mobileRuns);
+		}
+	};
+
+	const handleToggleBugTicket = async (
+		id: string,
+		status: "open" | "closed",
+	) => {
+		setBugTickets((prev) =>
+			prev.map((t) => (t.id === id ? { ...t, status } : t)),
+		);
+		const res = await fetch(`/api/audit/bugs/${encodeURIComponent(id)}`, {
+			method: "PATCH",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify({ status }),
+		});
+		if (res.ok) {
+			const data = (await res.json()) as { bugTickets: BugAuditTicket[] };
+			setBugTickets(data.bugTickets);
+		}
+	};
+
+	const handleBulkCloseVerifiedBugs = async (action: "close" | "reopen") => {
+		const res = await fetch("/api/audit/bugs/bulk-close", {
+			method: "POST",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify({ action }),
+		});
+		if (res.ok) {
+			const data = (await res.json()) as { bugTickets: BugAuditTicket[] };
+			setBugTickets(data.bugTickets);
+		}
+	};
+
+	const handleUpdateFeaturePrStatus = async (
+		id: string,
+		status: CleanupPrStatus,
+	) => {
+		const res = await fetch(`/api/audit/feature-prs/${encodeURIComponent(id)}`, {
+			method: "PATCH",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify({ status }),
+		});
+		if (res.ok) {
+			const data = (await res.json()) as { featurePrs: FeatureRemovalPr[] };
+			setFeaturePrs(data.featurePrs);
+		}
+	};
+
+	const handleToggleLegacyRef = async (id: string, decoupled: boolean) => {
+		const res = await fetch(
+			`/api/audit/decommission/refs/${encodeURIComponent(id)}`,
+			{
+				method: "PATCH",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({ decoupled }),
+			},
+		);
+		if (res.ok) {
+			const data = (await res.json()) as {
+				legacyRefs: LegacyCallerRef[];
+				legacyPrs: LegacyDecommissionPr[];
+			};
+			setLegacyRefs(data.legacyRefs);
+			setLegacyPrs(data.legacyPrs);
+		}
+	};
+
+	const handleUpdateLegacyPrStatus = async (
+		id: string,
+		status: CleanupPrStatus,
+	) => {
+		const res = await fetch(
+			`/api/audit/decommission/prs/${encodeURIComponent(id)}`,
+			{
+				method: "PATCH",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({ status }),
+			},
+		);
+		if (!res.ok) {
+			const errData = (await res.json().catch(() => ({}))) as {
+				error?: string;
+			};
+			throw new Error(
+				errData.error || "Unable to update decommissioning PR status.",
+			);
+		}
+		const data = (await res.json()) as { legacyPrs: LegacyDecommissionPr[] };
+		setLegacyPrs(data.legacyPrs);
+	};
+
+	const handleUpdateSchedulerPrStatus = async (
+		id: string,
+		status: CleanupPrStatus,
+	) => {
+		const res = await fetch(
+			`/api/audit/scheduler/prs/${encodeURIComponent(id)}`,
+			{
+				method: "PATCH",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({ status }),
+			},
+		);
+		if (res.ok) {
+			const data = (await res.json()) as { schedulerPrs: SchedulerPr[] };
+			setSchedulerPrs(data.schedulerPrs);
+		}
+	};
+
+	const handleToggleDocLintError = async (id: string, resolved: boolean) => {
+		const res = await fetch(
+			`/api/bizops/docs/lint/${encodeURIComponent(id)}`,
+			{
+				method: "PATCH",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({ resolved }),
+			},
+		);
+		if (res.ok) {
+			const data = (await res.json()) as {
+				docLintErrors: DocLintError[];
+				docsPrStatus: DocsPrStatus;
+			};
+			setDocLintErrors(data.docLintErrors);
+			setDocsPrStatus(data.docsPrStatus);
+		}
+	};
+
+	const handleFixAllDocLintErrors = async (resolved: boolean) => {
+		const res = await fetch("/api/bizops/docs/fix-all", {
+			method: "POST",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify({ resolved }),
+		});
+		if (res.ok) {
+			const data = (await res.json()) as {
+				docLintErrors: DocLintError[];
+				docsPrStatus: DocsPrStatus;
+			};
+			setDocLintErrors(data.docLintErrors);
+			setDocsPrStatus(data.docsPrStatus);
+		}
+	};
+
+	const handleUpdateDocsPrStatus = async (status: DocsPrStatus) => {
+		const res = await fetch("/api/bizops/docs/pr", {
+			method: "PATCH",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify({ status }),
+		});
+		if (!res.ok) {
+			const errData = (await res.json().catch(() => ({}))) as {
+				error?: string;
+			};
+			throw new Error(errData.error || "Unable to update documentation PR.");
+		}
+		const data = (await res.json()) as { docsPrStatus: DocsPrStatus };
+		setDocsPrStatus(data.docsPrStatus);
+	};
+
+	const handleAggregateMcp = async (payload: {
+		skillId: McpSkillTemplate["id"];
+		connectors: Array<McpConnector["id"]>;
+		topicQuery: string;
+	}) => {
+		const res = await fetch("/api/bizops/mcp/aggregate", {
+			method: "POST",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify(payload),
+		});
+		if (res.ok) {
+			const data = (await res.json()) as { mcpBriefs: McpAggregatedBrief[] };
+			setMcpBriefs(data.mcpBriefs);
+		}
+	};
+
+	const handleUpdateDiscrepancyState = async (
+		patch: Partial<DiscrepancyFixState>,
+	) => {
+		const res = await fetch("/api/bizops/discrepancy", {
+			method: "PATCH",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify(patch),
+		});
+		if (!res.ok) {
+			const errData = (await res.json().catch(() => ({}))) as {
+				error?: string;
+			};
+			throw new Error(errData.error || "Unable to update discrepancy fix.");
+		}
+		const data = (await res.json()) as {
+			discrepancyState: DiscrepancyFixState;
+		};
+		setDiscrepancyState(data.discrepancyState);
+	};
+
+	const handleChangePaginationMode = async (mode: PaginationSyncMode) => {
+		setPaginationMode(mode);
+		const res = await fetch("/api/bizops/capacity/pagination", {
+			method: "PATCH",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify({ mode }),
+		});
+		if (res.ok) {
+			const data = (await res.json()) as { paginationMode: PaginationSyncMode };
+			setPaginationMode(data.paginationMode);
+		}
+	};
+
+	const handleRunWeeklyTerritoryPrep = async (mode: PaginationSyncMode) => {
+		const res = await fetch("/api/bizops/capacity/run", {
+			method: "POST",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify({ mode }),
+		});
+		if (res.ok) {
+			const data = (await res.json()) as {
+				territoryRuns: TerritorySyncRunRecord[];
+			};
+			setTerritoryRuns(data.territoryRuns);
+		}
+	};
+
+	const handleToggleCourseLesson = async (
+		lessonId: CourseLessonId,
+		completed: boolean,
+	) => {
+		const res = await fetch(
+			`/api/course/lessons/${encodeURIComponent(lessonId)}`,
+			{
+				method: "PATCH",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({ completed }),
+			},
+		);
+		if (res.ok) {
+			const data = (await res.json()) as { courseState: LlmCourseStatePayload };
+			setCourseState(data.courseState);
+		}
+	};
+
+	const handleSubmitCourseAssessment = async (
+		assessment: "quick-quiz" | "cert-exam",
+		answers: Record<string, number>,
+		submitted: boolean,
+	) => {
+		const res = await fetch("/api/course/quiz", {
+			method: "POST",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify({ assessment, answers, submitted }),
+		});
+		if (res.ok) {
+			const data = (await res.json()) as { courseState: LlmCourseStatePayload };
+			setCourseState(data.courseState);
+		}
+	};
+
+	const handleToggleBiasCheck = async (id: string, checked: boolean) => {
+		const res = await fetch("/api/course/bias-checklist", {
+			method: "PATCH",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify({ id, checked }),
+		});
+		if (res.ok) {
+			const data = (await res.json()) as { courseState: LlmCourseStatePayload };
+			setCourseState(data.courseState);
+		}
+	};
+
+	const handleRecordPipelineRun = async (payload: {
+		task: PipelineTaskId;
+		modelId: string;
+		inputPreview: string;
+		topResult: string;
+		latencyMs: number;
+	}) => {
+		const res = await fetch("/api/course/pipeline-run", {
+			method: "POST",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify(payload),
+		});
+		if (res.ok) {
+			const data = (await res.json()) as { courseState: LlmCourseStatePayload };
+			setCourseState(data.courseState);
+		}
+	};
+
+	const handleToggleCatalogUnit = async (
+		unitKey: string,
+		completed: boolean,
+	) => {
+		const res = await fetch("/api/learn/units", {
+			method: "PATCH",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify({ unitKey, completed }),
+		});
+		if (res.ok) {
+			const data = (await res.json()) as {
+				learnCatalogState: HfLearnCatalogState;
+			};
+			setLearnCatalogState(data.learnCatalogState);
+		}
+	};
+
+	const handleToggleBookmarkCourse = async (courseId: HfCourseId) => {
+		const res = await fetch("/api/learn/bookmark", {
+			method: "POST",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify({ courseId }),
+		});
+		if (res.ok) {
+			const data = (await res.json()) as {
+				learnCatalogState: HfLearnCatalogState;
+			};
+			setLearnCatalogState(data.learnCatalogState);
+		}
+	};
+
+	const handleOpenTask = (taskId: string) => {
+		setActiveTaskId(taskId);
+		setActiveSection("blueprint");
+		window.scrollTo({ top: 0, behavior: "smooth" });
+	};
+
+	const handleJumpToChapterQuiz = () => {
+		setActiveCourseId("llm-course");
+		setActiveLessonId("ch1-7");
+		setActiveSection("llm-course");
+		window.scrollTo({ top: 0, behavior: "smooth" });
+	};
+
+	const handleUpdateCloudTarget = async (cloudTarget: HfCloudTarget) => {
+		await handleUpdateIdentity({ cloudTarget });
+	};
+
+	const handleUpdateFamilyTaskStatus = async (
+		taskId: string,
+		status: TaskStatus,
+	) => {
+		setFamilyTreeTasks((prev) =>
+			prev.map((t) => (t.id === taskId ? { ...t, status } : t)),
+		);
+		const res = await fetch("/api/hf/family-tree/task", {
+			method: "PATCH",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify({ id: taskId, status }),
+		});
+		if (res.ok) {
+			const data = (await res.json()) as { tasks: PlanTaskNode[] };
+			setFamilyTreeTasks(data.tasks);
+		}
+	};
+
+	const handleRecheckFamilyConnections = async () => {
+		setRecheckingConnections(true);
+		try {
+			const res = await fetch("/api/hf/family-tree/recheck", {
+				method: "POST",
+			});
+			if (res.ok) {
+				const data = (await res.json()) as FamilyTreeStatePayload;
+				setFamilyTreeTasks(data.tasks);
+				setFamilyTreeConnections(data.connections);
+				setFamilyTreeLastRecheckedAt(data.lastRecheckedAt);
+			}
+		} finally {
+			setRecheckingConnections(false);
+		}
+	};
+
+	const handleIterateSpatial = async (mode: "step" | "converge") => {
+		setSpatialBusy(true);
+		try {
+			const res = await fetch("/api/hf/spatial-layout/iterate", {
+				method: "POST",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({ mode }),
+			});
+			if (res.ok) {
+				const data = (await res.json()) as SpatialLayoutStatePayload;
+				setSpatialState(data);
+			}
+		} finally {
+			setSpatialBusy(false);
+		}
+	};
+
+	const handleLoadSpatialPreset = async (presetId: SpatialPresetId) => {
+		setSpatialBusy(true);
+		try {
+			const res = await fetch("/api/hf/spatial-layout", {
+				method: "PUT",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({ presetId }),
+			});
+			if (res.ok) {
+				const data = (await res.json()) as SpatialLayoutStatePayload;
+				setSpatialState(data);
+			}
+		} finally {
+			setSpatialBusy(false);
+		}
+	};
+
+	const handleSaveSpatialObjects = async (
+		objects: SpatialSceneObject[],
+		summary?: string,
+	) => {
+		setSpatialState((prev) => ({ ...prev, objects }));
+		const res = await fetch("/api/hf/spatial-layout", {
+			method: "PUT",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify({ objects, summary }),
+		});
+		if (res.ok) {
+			const data = (await res.json()) as SpatialLayoutStatePayload;
+			setSpatialState(data);
+		}
+	};
+
+	return (
+		<div className="min-h-screen bg-[var(--surface-obsidian)] text-[var(--accent-silver)] flex flex-col">
+			<main className="flex-1 w-full max-w-[1440px] mx-auto px-4 sm:px-6 py-8 sm:py-10">
+				{quickActionsState.maintenanceMode && (
+					<div
+						role="status"
+						aria-live="polite"
+						className="mb-6 px-4 py-2.5 rounded-xl bg-[#1a110c] border border-[var(--accent-copper)]/55 text-xs text-[var(--accent-silver)] flex flex-wrap items-center justify-between gap-3"
+					>
+						<span>
+							<strong className="font-semibold text-[var(--accent-copper)]">
+								Maintenance Mode Active
+							</strong>{" "}
+							· {quickActionsState.maintenanceNote}
+						</span>
+						<button
+							type="button"
+							onClick={() =>
+								quickActionsMutation.mutate({ maintenanceMode: false })
+							}
+							className="text-[var(--accent-gold)] hover:underline font-medium cursor-pointer whitespace-nowrap shrink-0"
+						>
+							Exit Maintenance Mode
+						</button>
+					</div>
+				)}
+
+				{errorBanner && (
+					<div
+						role="alert"
+						className="mb-6 px-4 py-3 rounded-xl bg-[#221510] border border-[var(--accent-copper)]/55 text-xs font-medium text-[#FAD4BE] flex items-center justify-between gap-4"
+					>
+						<span>{errorBanner}</span>
+						<button
+							type="button"
+							onClick={() => setErrorBanner(null)}
+							className="text-[var(--accent-gold)] hover:text-white underline cursor-pointer shrink-0"
+						>
+							Dismiss
+						</button>
+					</div>
+				)}
+
+				{loading ? (
+					<div aria-busy="true" className="space-y-6 animate-pulse">
+						<div className="h-10 w-80 bg-[var(--surface-clover-elevated)] rounded-lg" />
+						<div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+							<div className="lg:col-span-6 h-80 surface-clover-secondary border rounded-2xl" />
+							<div className="lg:col-span-6 h-80 surface-clover-secondary border rounded-2xl" />
+						</div>
+					</div>
+				) : activeSection === "design-docs" ? (
+					<DesignDocsStudioView onToast={pushToast} />
+				) : activeSection === "ecosystem-hub" ? (
+					<HfEcosystemHubView
+						selectedProductId={ecosystemProductId}
+						onSelectProductId={setEcosystemProductId}
+						inspectorMode={ecosystemInspectorMode}
+						onInspectorModeChange={setEcosystemInspectorMode}
+						focusScrollNonce={ecosystemFocusNonce}
+						onOpenCommandPalette={() => setCommandPaletteOpen(true)}
+						onToast={pushToast}
+						onNavigateSection={(section) => {
+							setActiveSection(section);
+							window.scrollTo({ top: 0, behavior: "smooth" });
+						}}
+					/>
+				) : activeSection === "dashboard-migration" ? (
+					<DashboardMigrationView
+						resyncProgress={resyncProgress}
+						onTriggerResync={() => void runPipelineResync(0)}
+					/>
+				) : activeSection === "hf-design" ? (
+					<HfDesignStudioView />
+				) : activeSection === "spatial-studio" ? (
+					<SpatialBlenderStudioView
+						state={spatialState}
+						busy={spatialBusy}
+						onIterateStep={() => handleIterateSpatial("step")}
+						onAutoConverge={() => handleIterateSpatial("converge")}
+						onLoadPreset={handleLoadSpatialPreset}
+						onSaveObjects={handleSaveSpatialObjects}
+					/>
+				) : activeSection === "family-tree" ? (
+					<FamilyLinkTreeView
+						sourceCsvPath={familyTreeCsvPath}
+						tasks={familyTreeTasks}
+						connections={familyTreeConnections}
+						lastRecheckedAt={familyTreeLastRecheckedAt}
+						rechecking={recheckingConnections}
+						onUpdateTaskStatus={handleUpdateFamilyTaskStatus}
+						onRecheckConnections={handleRecheckFamilyConnections}
+					/>
+				) : activeSection === "llm-course" ? (
+					<HfLearnAcademyView
+						activeCourseId={activeCourseId}
+						onSelectCourse={setActiveCourseId}
+						activeLlmLessonId={activeLessonId}
+						onSelectLlmLesson={setActiveLessonId}
+						llmCourseState={courseState}
+						onToggleLlmLessonComplete={handleToggleCourseLesson}
+						onSubmitLlmAssessment={handleSubmitCourseAssessment}
+						onToggleLlmBiasCheck={handleToggleBiasCheck}
+						onRecordLlmPipelineRun={handleRecordPipelineRun}
+						learnCatalogState={learnCatalogState}
+						onToggleCatalogUnit={handleToggleCatalogUnit}
+						onToggleBookmarkCourse={handleToggleBookmarkCourse}
+					/>
+				) : (
+					<div className="surface-clover-secondary border rounded-2xl p-2 sm:p-3">
+						<div className="bg-[#FAF9F6] text-slate-950 rounded-xl border border-[var(--border-clover)] p-5 sm:p-7">
+							{activeSection === "overview" ? (
+								<HfOverviewView
+									identity={identity}
+									trainingConfig={trainingConfig}
+									servingMode={servingMode}
+									checklistState={checklistState}
+									onUpdateIdentity={handleUpdateIdentity}
+									onOpenTask={handleOpenTask}
+									onNavigate={(sec) => {
+										setActiveSection(sec);
+										window.scrollTo({ top: 0, behavior: "smooth" });
+									}}
+								/>
+							) : activeSection === "blueprint" ? (
+								<HfBlueprintView
+									activeTaskId={activeTaskId}
+									identity={identity}
+									trainingConfig={trainingConfig}
+									servingMode={servingMode}
+									checklistState={checklistState}
+									onSelectTask={setActiveTaskId}
+									onToggleChecklist={handleToggleChecklist}
+								/>
+							) : activeSection === "data-train" ? (
+								<HfDataTrainView
+									identity={identity}
+									trainingConfig={trainingConfig}
+									onUpdateTraining={handleUpdateTraining}
+								/>
+							) : activeSection === "inference-lab" ? (
+								<HfInferenceLabView
+									identity={identity}
+									servingMode={servingMode}
+									inferenceRuns={inferenceRuns}
+									hfTokenConfigured={hfTokenConfigured}
+									onChangeServingMode={handleChangeServingMode}
+									onUpdateRuns={setInferenceRuns}
+								/>
+							) : (
+								<QaAndShipView
+									docLintErrors={docLintErrors}
+									docsPrStatus={docsPrStatus}
+									mcpBriefs={mcpBriefs}
+									discrepancyState={discrepancyState}
+									paginationMode={paginationMode}
+									territoryRuns={territoryRuns}
+									onToggleDocLintError={handleToggleDocLintError}
+									onFixAllDocLintErrors={handleFixAllDocLintErrors}
+									onUpdateDocsPrStatus={handleUpdateDocsPrStatus}
+									onAggregateMcp={handleAggregateMcp}
+									onUpdateDiscrepancyState={handleUpdateDiscrepancyState}
+									onChangePaginationMode={handleChangePaginationMode}
+									onRunWeeklyTerritoryPrep={handleRunWeeklyTerritoryPrep}
+									bugTickets={bugTickets}
+									featurePrs={featurePrs}
+									legacyRefs={legacyRefs}
+									legacyPrs={legacyPrs}
+									schedulerPrs={schedulerPrs}
+									onToggleBugTicket={handleToggleBugTicket}
+									onBulkCloseVerifiedBugs={handleBulkCloseVerifiedBugs}
+									onUpdateFeaturePrStatus={handleUpdateFeaturePrStatus}
+									onToggleLegacyRef={handleToggleLegacyRef}
+									onUpdateLegacyPrStatus={handleUpdateLegacyPrStatus}
+									onUpdateSchedulerPrStatus={handleUpdateSchedulerPrStatus}
+									flakeTickets={flakeTickets}
+									combinatorialReports={combinatorialReports}
+									mobileRuns={mobileRuns}
+									onToggleFlakeTicket={handleToggleFlakeTicket}
+									onBatchResolveFlakeCause={handleBatchResolveFlakeCause}
+									onReviewCombinatorialReport={handleReviewCombinatorialReport}
+									onRecordMobileRun={handleRecordMobileRun}
+									identity={identity}
+									trainingConfig={trainingConfig}
+									servingMode={servingMode}
+									checklistState={checklistState}
+									inferenceRuns={inferenceRuns}
+									onUpdateCloudTarget={handleUpdateCloudTarget}
+									onToggleChecklist={handleToggleChecklist}
+								/>
+							)}
+						</div>
+					</div>
+				)}
+			</main>
+
+			<footer
+				ref={footerRef}
+				className="border-t border-[var(--border-clover)] bg-[var(--surface-clover-dark)] mt-12"
+			>
+				<div className="h-px w-full metallic-hairline" aria-hidden="true" />
+				<div className="max-w-[1440px] mx-auto px-4 sm:px-6 py-5 space-y-4 text-xs">
+					<div className="flex flex-wrap items-center justify-between gap-3">
+						<div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
+							<span className="font-editorial text-base font-semibold tracking-tight text-[var(--accent-gold)] whitespace-nowrap shrink-0">
+								Hugging Face Land
+							</span>
+							<PipelineStatusIndicator
+								status={quickActionsState.syncStatus}
+								lastSyncedAt={quickActionsState.lastSyncedAt}
+								maintenanceMode={quickActionsState.maintenanceMode}
+								onClick={() => setQuickActionsOpen((prev) => !prev)}
+							/>
+							<PipelineResyncProgress
+								resync={resyncProgress}
+								lastResyncDurationMs={quickActionsState.lastResyncDurationMs}
+								onTriggerResync={() => void runPipelineResync()}
+							/>
+							<FooterResyncSparkline
+								samples={quickActionsState.resyncHistory}
+								resyncing={
+									resyncProgress.phase === "running" ||
+									resyncProgress.phase === "retrying"
+								}
+							/>
+						</div>
+
+						<div className="flex flex-wrap items-center gap-2.5">
+							<button
+								type="button"
+								onClick={() => setCommandPaletteOpen(true)}
+								aria-label="Open Command Palette"
+								className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--border-clover)] bg-[#070707] text-xs font-medium text-[var(--accent-silver-muted)] hover:text-[var(--accent-gold)] hover:border-[var(--accent-gold)] transition-colors cursor-pointer whitespace-nowrap shrink-0"
+							>
+								<Command
+									className="w-3.5 h-3.5 text-[var(--accent-gold)]"
+									aria-hidden="true"
+								/>
+								<span>Jump</span>
+								<span className="font-mono text-[11px] text-[var(--accent-silver-muted)]">
+									⌘K
+								</span>
+							</button>
+
+							<FooterQuickActionsMenu
+								open={quickActionsOpen}
+								onOpenChange={setQuickActionsOpen}
+								state={quickActionsState}
+								pending={quickActionsMutation.isPending}
+								resyncing={
+									resyncProgress.phase === "running" ||
+									resyncProgress.phase === "retrying"
+								}
+								onResyncNow={() => void runPipelineResync(0)}
+								onUpdateState={(patch) => quickActionsMutation.mutate(patch)}
+							/>
+						</div>
+					</div>
+
+					<nav
+						aria-label="Workspace navigation"
+						className="flex flex-wrap items-center gap-1.5 rounded-xl border border-[var(--border-clover-strong)] bg-[#070707] px-2.5 py-1.5 shadow-[0_0_24px_-12px_rgba(217,167,62,0.3)]"
+					>
+						<button
+							type="button"
+							onClick={() => {
+								setActiveSection("design-docs");
+								window.scrollTo({ top: 0, behavior: "smooth" });
+							}}
+							className={`px-3 py-1 rounded-full transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+								activeSection === "design-docs"
+									? "bg-[#1A1610] text-[var(--accent-gold)] border border-[var(--accent-gold-rich)]/55 font-medium"
+									: "text-[var(--accent-silver-muted)] hover:bg-[#141210] hover:text-[var(--accent-silver)] border border-transparent"
+							}`}
+						>
+							Design Docs
+						</button>
+						<button
+							type="button"
+							onClick={() => {
+								setActiveSection("ecosystem-hub");
+								window.scrollTo({ top: 0, behavior: "smooth" });
+							}}
+							className={`px-3 py-1 rounded-full transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+								activeSection === "ecosystem-hub"
+									? "bg-[#1A1610] text-[var(--accent-gold)] border border-[var(--accent-gold-rich)]/55 font-medium"
+									: "text-[var(--accent-silver-muted)] hover:bg-[#141210] hover:text-[var(--accent-silver)] border border-transparent"
+							}`}
+						>
+							HF Ecosystem (38)
+						</button>
+						<button
+							type="button"
+							onClick={() => {
+								setActiveSection("dashboard-migration");
+								window.scrollTo({ top: 0, behavior: "smooth" });
+							}}
+							className={`px-3 py-1 rounded-full transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+								activeSection === "dashboard-migration"
+									? "bg-[#1A1610] text-[var(--accent-gold)] border border-[var(--accent-gold-rich)]/55 font-medium"
+									: "text-[var(--accent-silver-muted)] hover:bg-[#141210] hover:text-[var(--accent-silver)] border border-transparent"
+							}`}
+						>
+							Pipeline Health &amp; Migration
+						</button>
+						<button
+							type="button"
+							onClick={() => {
+								setActiveSection("hf-design");
+								window.scrollTo({ top: 0, behavior: "smooth" });
+							}}
+							className={`px-3 py-1 rounded-full transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+								activeSection === "hf-design"
+									? "bg-[#1A1610] text-[var(--accent-gold)] border border-[var(--accent-gold-rich)]/55 font-medium"
+									: "text-[var(--accent-silver-muted)] hover:bg-[#141210] hover:text-[var(--accent-silver)] border border-transparent"
+							}`}
+						>
+							HF Design Studio
+						</button>
+						<button
+							type="button"
+							onClick={() => {
+								setActiveSection("spatial-studio");
+								window.scrollTo({ top: 0, behavior: "smooth" });
+							}}
+							className={`px-3 py-1 rounded-full transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+								activeSection === "spatial-studio"
+									? "bg-[#1A1610] text-[var(--accent-gold)] border border-[var(--accent-gold-rich)]/55 font-medium"
+									: "text-[var(--accent-silver-muted)] hover:bg-[#141210] hover:text-[var(--accent-silver)] border border-transparent"
+							}`}
+						>
+							3D Spatial Studio
+						</button>
+						<button
+							type="button"
+							onClick={() => {
+								setActiveSection("family-tree");
+								window.scrollTo({ top: 0, behavior: "smooth" });
+							}}
+							className={`px-3 py-1 rounded-full transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+								activeSection === "family-tree"
+									? "bg-[#1A1610] text-[var(--accent-gold)] border border-[var(--accent-gold-rich)]/55 font-medium"
+									: "text-[var(--accent-silver-muted)] hover:bg-[#141210] hover:text-[var(--accent-silver)] border border-transparent"
+							}`}
+						>
+							Family &amp; Link Tree
+						</button>
+						<button
+							type="button"
+							onClick={() => {
+								setActiveCourseId("catalog");
+								setActiveSection("llm-course");
+								window.scrollTo({ top: 0, behavior: "smooth" });
+							}}
+							className={`px-3 py-1 rounded-full transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+								activeSection === "llm-course" && activeCourseId === "catalog"
+									? "bg-[#1A1610] text-[var(--accent-gold)] border border-[var(--accent-gold-rich)]/55 font-medium"
+									: "text-[var(--accent-silver-muted)] hover:bg-[#141210] hover:text-[var(--accent-silver)] border border-transparent"
+							}`}
+						>
+							Learn Hub (12 Courses)
+						</button>
+						<button
+							type="button"
+							onClick={handleJumpToChapterQuiz}
+							className={`px-3 py-1 rounded-full transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+								activeSection === "llm-course" &&
+								activeCourseId === "llm-course" &&
+								activeLessonId === "ch1-7"
+									? "bg-[#1A1610] text-[var(--accent-copper)] border border-[var(--accent-copper)]/55 font-medium"
+									: "text-[var(--accent-silver-muted)] hover:bg-[#141210] hover:text-[var(--accent-copper)] border border-transparent"
+							}`}
+						>
+							Chapter 1 Quiz
+						</button>
+						<button
+							type="button"
+							onClick={() => {
+								setActiveSection("overview");
+								window.scrollTo({ top: 0, behavior: "smooth" });
+							}}
+							className={`px-3 py-1 rounded-full transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+								activeSection === "overview"
+									? "bg-[#1A1610] text-[var(--accent-gold)] border border-[var(--accent-gold-rich)]/55 font-medium"
+									: "text-[var(--accent-silver-muted)] hover:bg-[#141210] hover:text-[var(--accent-silver)] border border-transparent"
+							}`}
+						>
+							Overview
+						</button>
+						<button
+							type="button"
+							onClick={() => {
+								setActiveSection("blueprint");
+								window.scrollTo({ top: 0, behavior: "smooth" });
+							}}
+							className={`px-3 py-1 rounded-full transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+								activeSection === "blueprint"
+									? "bg-[#1A1610] text-[var(--accent-gold)] border border-[var(--accent-gold-rich)]/55 font-medium"
+									: "text-[var(--accent-silver-muted)] hover:bg-[#141210] hover:text-[var(--accent-silver)] border border-transparent"
+							}`}
+						>
+							Six-Phase Blueprint
+						</button>
+						<button
+							type="button"
+							onClick={() => {
+								setActiveSection("data-train");
+								window.scrollTo({ top: 0, behavior: "smooth" });
+							}}
+							className={`px-3 py-1 rounded-full transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+								activeSection === "data-train"
+									? "bg-[#1A1610] text-[var(--accent-gold)] border border-[var(--accent-gold-rich)]/55 font-medium"
+									: "text-[var(--accent-silver-muted)] hover:bg-[#141210] hover:text-[var(--accent-silver)] border border-transparent"
+							}`}
+						>
+							Dataset & Train
+						</button>
+						<button
+							type="button"
+							onClick={() => {
+								setActiveSection("inference-lab");
+								window.scrollTo({ top: 0, behavior: "smooth" });
+							}}
+							className={`px-3 py-1 rounded-full transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+								activeSection === "inference-lab"
+									? "bg-[#1A1610] text-[var(--accent-gold)] border border-[var(--accent-gold-rich)]/55 font-medium"
+									: "text-[var(--accent-silver-muted)] hover:bg-[#141210] hover:text-[var(--accent-silver)] border border-transparent"
+							}`}
+						>
+							Inference Lab
+						</button>
+						<button
+							type="button"
+							onClick={() => {
+								setActiveSection("ship-scale");
+								window.scrollTo({ top: 0, behavior: "smooth" });
+							}}
+							className={`px-3 py-1 rounded-full transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+								activeSection === "ship-scale"
+									? "bg-[#1A1610] text-[var(--accent-gold)] border border-[var(--accent-gold-rich)]/55 font-medium"
+									: "text-[var(--accent-silver-muted)] hover:bg-[#141210] hover:text-[var(--accent-silver)] border border-transparent"
+							}`}
+						>
+							Ops & QA
+						</button>
+					</nav>
+				</div>
+			</footer>
+
+			{showBackToTop && (
+				<button
+					type="button"
+					onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+					aria-label="Back to top"
+					className={`fixed right-5 sm:right-6 z-30 inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[var(--border-clover-strong)] bg-[#0c0b09]/95 text-xs font-medium text-[var(--accent-silver)] hover:text-[var(--accent-gold)] hover:border-[var(--accent-gold)] shadow-[0_14px_30px_-10px_rgba(0,0,0,0.9)] transition-all cursor-pointer ${
+						toasts.length > 0 ? "bottom-24" : "bottom-5"
+					}`}
+				>
+					<ArrowUp className="w-3.5 h-3.5 text-[var(--accent-gold)]" aria-hidden="true" />
+					<span>Top</span>
+				</button>
+			)}
+
+			<CommandPaletteModal
+				open={commandPaletteOpen}
+				onClose={() => setCommandPaletteOpen(false)}
+				onSelectItem={handleSelectCommandItem}
+			/>
+
+			<UxToastRack toasts={toasts} onDismiss={dismissToast} />
+		</div>
+	);
+}
+
+export default App;
