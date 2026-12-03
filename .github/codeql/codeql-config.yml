@@ -1,0 +1,14 @@
+name: "Patchline CodeQL Configuration"
+
+queries:
+  - uses: security-extended
+  - uses: security-and-quality
+
+paths-ignore:
+  - dist
+  - node_modules
+  - worker
+  - worker-configuration.d.ts
+  - assets
+  - public/assets
+  - .data

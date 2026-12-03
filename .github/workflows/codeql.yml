@@ -1,0 +1,79 @@
+name: CodeQL
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+  schedule:
+    # Run every Monday at 04:23 UTC to catch newly published CodeQL queries
+    - cron: "23 4 * * 1"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  analyze:
+    name: Analyze (${{ matrix.language }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    permissions:
+      actions: read
+      contents: read
+      security-events: write
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - language: javascript-typescript
+            build-mode: none
+            config-file: ./.github/codeql/codeql-config.yml
+            queries: ""
+          - language: actions
+            build-mode: none
+            config-file: ""
+            queries: security-extended
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Initialize CodeQL (with custom config)
+        if: matrix.config-file != ''
+        uses: github/codeql-action/init@v3
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: ${{ matrix.build-mode }}
+          config-file: ${{ matrix.config-file }}
+
+      - name: Initialize CodeQL (workflow queries)
+        if: matrix.config-file == ''
+        uses: github/codeql-action/init@v3
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: ${{ matrix.build-mode }}
+          queries: ${{ matrix.queries }}
+
+      - name: Perform CodeQL Analysis
+        uses: github/codeql-action/analyze@v3
+        with:
+          category: "/language:${{ matrix.language }}"
+
+      - name: Write CodeQL step summary
+        if: always()
+        run: |
+          {
+            echo "### CodeQL Static Analysis (${{ matrix.language }})"
+            echo ""
+            echo "- **Build mode**: \`${{ matrix.build-mode }}\`"
+            echo "- **Status**: \`${{ job.status }}\`"
+            echo "- **Results**: Published to **Security → Code scanning**"
+          } >> "$GITHUB_STEP_SUMMARY"

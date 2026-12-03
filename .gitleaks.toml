@@ -1,0 +1,12 @@
+title = "Patchline Gitleaks Secret Scanning Policy"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Exclude lockfile integrity hashes and empty schema template examples"
+paths = [
+  '''^bun\.lock$''',
+  '''^\.env\.example$''',
+  '''^firebase-applet-config\.example\.json$''',
+]

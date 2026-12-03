@@ -7,7 +7,9 @@
 ### *Where live data pipelines, D3 telemetry, protobuf RFCs, 3D spatial layouts, and 38 Hugging Face tools live under one obsidian roof.* ✨
 
 <p>
-  <img src="https://img.shields.io/badge/CI-Lint%20%7C%2095%20Tests%20%7C%20Build-d9a73e?style=for-the-badge&logo=githubactions&logoColor=050505" alt="CI Status" />
+  <a href="https://github.com/beer-sakthai/Hugging-Face-Land/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/beer-sakthai/Hugging-Face-Land/ci.yml?branch=main&style=for-the-badge&logo=githubactions&logoColor=050505&label=CI&color=d9a73e" alt="CI Workflow Status" /></a>
+  <a href="https://github.com/beer-sakthai/Hugging-Face-Land/actions/workflows/codeql.yml"><img src="https://img.shields.io/github/actions/workflow/status/beer-sakthai/Hugging-Face-Land/codeql.yml?branch=main&style=for-the-badge&logo=github&logoColor=f5d887&label=CodeQL&color=151310" alt="CodeQL Analysis Status" /></a>
+  <a href="https://github.com/beer-sakthai/Hugging-Face-Land/actions/workflows/security.yml"><img src="https://img.shields.io/github/actions/workflow/status/beer-sakthai/Hugging-Face-Land/security.yml?branch=main&style=for-the-badge&logo=dependabot&logoColor=e59363&label=Security&color=151310" alt="Security & Supply Chain Status" /></a>
   <img src="https://img.shields.io/badge/Node.js-22%20LTS-151310?style=for-the-badge&logo=nodedotjs&logoColor=f5d887" alt="Node 22" />
   <img src="https://img.shields.io/badge/Bun-Lockfile%20Ready-151310?style=for-the-badge&logo=bun&logoColor=f5d887" alt="Bun Ready" />
   <img src="https://img.shields.io/badge/React-19-151310?style=for-the-badge&logo=react&logoColor=e8ecf2" alt="React 19" />
@@ -32,7 +34,8 @@
 | 🤗 **HF Ecosystem & Design Studio** | 🟢 Live | `██████████` 100% | 38-tool stack builder, live Hub proxy & YAML Model Cards |
 | 🧊 **3D Spatial & Link Tree** | 🟢 Live | `██████████` 100% | Three.js overlap solver + CSV dependency explorer |
 | 🛡️ **Full-Stack Persistence & Hardening** | 🟢 Live | `██████████` 100% | Atomic `.data/` store, rate limits, `X-Request-Id`, health check |
-| 🧪 **Automated Quality Gate** | 🟢 Passing | `██████████` 95/95 | Unit tests (`tsx --test`), ESLint, TypeScript & Vite build |
+| 🧪 **Automated Quality Gate** | 🟢 Passing | `██████████` 95/95 | Parallel ESLint, strict `tsc -b`, 95 tests, Vite build & live server smoke check |
+| 🔐 **CodeQL & Security Suite** | 🟢 Active | `██████████` 100% | CodeQL (`JS/TS` + `Actions`), Gitleaks, PR Dependency Review, OpenSSF Scorecard & Dependabot |
 
 ---
 
@@ -130,18 +133,30 @@ npm run preview
 
 ---
 
-## 🧪 Testing & CI Verification
+## 🧪 Testing, CodeQL & GitHub Actions Automation
 
-The GitHub Actions CI workflow (`.github/workflows/ci.yml`) installs cleanly from `bun.lock` and runs the exact checks below on every push and pull request:
+Three hardened GitHub Actions workflows (each using deny-by-default `permissions: {}` and per-job least privilege) guard every push, pull request, and weekly schedule:
+
+| Workflow | File | What It Verifies |
+| --- | --- | --- |
+| ⚡ **CI Quality Gate** | `.github/workflows/ci.yml` | Parallel Secret & Config Guard + `bun audit`, ESLint + `tsc -b`, 95 `node:test` unit tests, Vite build, bundle secret hygiene, and a live Express production smoke probe (`GET /api/system/health` + `GET /`) |
+| 🔬 **CodeQL Analysis** | `.github/workflows/codeql.yml` | Static security & code-quality scanning for both `javascript-typescript` (`security-extended` + `security-and-quality` via `.github/codeql/codeql-config.yml`) and `actions` workflows, publishing SARIF to GitHub Code Scanning |
+| 🛡️ **Security & Supply Chain** | `.github/workflows/security.yml` | Gitleaks secret scanning (`.gitleaks.toml`), PR Dependency & License Review (`fail-on-severity: moderate`), and weekly OpenSSF Scorecard SARIF publishing |
+| 🤖 **Dependabot** | `.github/dependabot.yml` | Grouped weekly updates for `npm` dependencies and `github-actions` |
+
+Run the exact CI quality checks locally before opening a pull request:
 
 ```bash
-# 🔍 Lint TypeScript & React
-npm run lint
+# 🛡️ Frozen lockfile install & dependency vulnerability audit
+bun install --frozen-lockfile && bun audit
+
+# 🔍 Lint TypeScript & React + strict project type-check
+npm run lint && npx tsc -b
 
 # 🧪 Run all 95 unit tests (Node test runner via tsx)
 npm test
 
-# 🏗️ Type-check and compile production bundle
+# 🏗️ Compile production bundle
 npm run build
 ```
 
