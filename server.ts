@@ -119,6 +119,7 @@ import { createHfLiveHubRouter } from "./src/server/controllers/hfLiveHubControl
 import { createQuickActionsRouter } from "./src/server/controllers/quickActionsController.ts";
 import { createDesignDocsRouter } from "./src/server/controllers/designDocsController.ts";
 import { createAiAssistantRouter } from "./src/server/controllers/aiAssistantController.ts";
+import { createBlueprintAnalysisRouter } from "./src/server/controllers/blueprintAnalysisController.ts";
 import {
 	apiErrorHandler,
 	apiNotFoundHandler,
@@ -2394,6 +2395,7 @@ async function startServer() {
 
 	app.use("/api/quick-actions/resync", resyncRateLimiter);
 	app.use("/api/ai", aiRateLimiter);
+	app.use("/api/blueprint", aiRateLimiter);
 
 	app.use("/api/dashboard-migration", createDashboardMigrationRouter());
 	app.use("/api/hf/ecosystem", createHfEcosystemRouter());
@@ -2401,6 +2403,7 @@ async function startServer() {
 	app.use("/api/quick-actions", createQuickActionsRouter());
 	app.use("/api/design-docs-studio", createDesignDocsRouter());
 	app.use("/api/ai", createAiAssistantRouter());
+	app.use("/api/blueprint", createBlueprintAnalysisRouter());
 
 	// Return structured 404 JSON for unmatched /api/* endpoints instead of falling through to SPA HTML.
 	app.use("/api", apiNotFoundHandler);

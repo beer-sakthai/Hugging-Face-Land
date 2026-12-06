@@ -121,3 +121,17 @@ test("formatDesignDocMarkdown outputs YAML frontmatter, bound schemas, and revie
 	assert.ok(md.includes("## 3. Verified Protobuf & Service Contracts"));
 	assert.ok(md.includes("Marcus Chen"));
 });
+
+test("formatDesignDocMarkdown safely escapes backslashes and quotes in YAML frontmatter", () => {
+	const docs = createInitialStudioDocs();
+	const rfc = {
+		...docs[0],
+		title: 'Path C:\\tmp\\"quoted" RFC',
+		author: 'Jane "Ops" \\ Lead',
+	};
+	const report = analyzeSpecAlignment(rfc);
+	const md = formatDesignDocMarkdown(rfc, report);
+
+	assert.ok(md.includes(`title: ${JSON.stringify(rfc.title)}`));
+	assert.ok(md.includes(`author: ${JSON.stringify(rfc.author)}`));
+});

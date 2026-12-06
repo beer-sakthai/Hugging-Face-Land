@@ -4,14 +4,17 @@ import {
 	DEFAULT_QUICK_ACTIONS_STATE,
 	DEGRADED_LATENCY_THRESHOLD_MS,
 	ESTIMATED_RESYNC_MS,
+	MAX_RESYNC_ERROR_LOG,
 	MAX_RESYNC_HISTORY,
 	MAX_RESYNC_RETRIES,
 	RECENT_AVG_ALERT_THRESHOLD_MS,
 	RECENT_WINDOW_RUNS,
+	RESYNC_ERROR_LOG_AUTOSCROLL_STORAGE_KEY,
 	RESYNC_PIPELINE_STAGES,
 	STABILITY_CRITICAL_FAILURE_THRESHOLD,
 	STABILITY_WARNING_FAILURE_THRESHOLD,
 	analyzeResyncLatencyTrend,
+	appendResyncErrorLog,
 	appendResyncSample,
 	applyQuickActionUpdate,
 	classifyResyncSampleStatus,
@@ -20,30 +23,52 @@ import {
 	computeQuantile,
 	computeResyncRetryDecision,
 	computeStageLatencyDistributions,
+	createSeedCiTestRun,
 	createSeedResyncHistory,
 	deriveStageDurationsMs,
 	evaluateRecentResyncAlert,
 	evaluateResyncFailureStability,
+	formatCiRunClipboardSummary,
+	formatErrorLogClipboardText,
+	formatErrorLogTimestamp,
 	formatRelativeSyncAge,
 	formatResyncDuration,
 	getPipelineStatusMeta,
+	mergeResyncErrorLogs,
+	normalizeCiTestRun,
+	normalizeResyncErrorLog,
+	parseAutoScrollPreference,
+	refreshCiRunOnPipelineSync,
+	sanitizeResyncErrorMessage,
+	shouldAutoScrollToLatestLog,
+	summarizeCiTestRun,
 } from "./quickActionsEngine";
 
-test("getPipelineStatusMeta maps Synced, Reconnecting, and Offline to metallic tokens with explicit labels", () => {
+test("getPipelineStatusMeta maps Synced, Reconnecting, and Offline to metallic tokens, distinct icons, and accessible labels", () => {
 	const synced = getPipelineStatusMeta("synced");
 	assert.equal(synced.label, "Synced");
 	assert.equal(synced.tone, "gold");
+	assert.equal(synced.icon, "check-circle");
+	assert.match(synced.a11ySummary, /Synced/i);
 	assert.equal(synced.animate, false);
 
 	const reconnecting = getPipelineStatusMeta("reconnecting");
 	assert.equal(reconnecting.label, "Reconnecting");
 	assert.equal(reconnecting.tone, "copper");
+	assert.equal(reconnecting.icon, "refresh-cw");
+	assert.match(reconnecting.a11ySummary, /Reconnecting/i);
 	assert.equal(reconnecting.animate, true);
 
 	const offline = getPipelineStatusMeta("offline");
 	assert.equal(offline.label, "Offline");
 	assert.equal(offline.tone, "silver");
+	assert.equal(offline.icon, "wifi-off");
+	assert.match(offline.a11ySummary, /Offline/i);
 	assert.equal(offline.animate, false);
+
+	// Ensure every sync status has a strictly unique icon identifier for non-color visual identification
+	const icons = new Set([synced.icon, reconnecting.icon, offline.icon]);
+	assert.equal(icons.size, 3);
 });
 
 test("applyQuickActionUpdate handles maintenance toggle, sync cycling, and immediate resync with bounded 10-sample history", () => {
@@ -403,3 +428,313 @@ test("evaluateResyncFailureStability maps resync failure counts to silver/gold/c
 	assert.equal(customCrit.tier, "critical");
 	assert.equal(customCrit.filledSegments, 3);
 });
+
+test("resync error history log captures newest 5 failures with sanitized messages, UTC timestamps, deduplication, and clearing", () => {
+	assert.equal(MAX_RESYNC_ERROR_LOG, 5);
+	assert.deepEqual(DEFAULT_QUICK_ACTIONS_STATE.errorLog, []);
+
+	// Message sanitization collapses whitespace, defaults empty input, and truncates overly long messages
+	assert.equal(
+		sanitizeResyncErrorMessage("  Stream   timed\nout\t "),
+		"Stream timed out",
+	);
+	assert.equal(
+		sanitizeResyncErrorMessage("   "),
+		"Pipeline re-sync failed due to an unexpected stream error.",
+	);
+	const longMsg = "X".repeat(300);
+	assert.equal(sanitizeResyncErrorMessage(longMsg).length, 240);
+	assert.ok(sanitizeResyncErrorMessage(longMsg).endsWith("..."));
+
+	// Timestamp formatter returns deterministic UTC timestamps
+	assert.equal(
+		formatErrorLogTimestamp(Date.parse("2026-12-04T09:05:07.000Z")),
+		"2026-12-04 09:05:07 UTC",
+	);
+	assert.equal(formatErrorLogTimestamp(Number.NaN), "—");
+
+	// Appending 7 failures caps strictly at 5 newest entries in newest-first order
+	const baseTime = Date.parse("2026-12-04T10:00:00.000Z");
+	let state = DEFAULT_QUICK_ACTIONS_STATE;
+	for (let i = 1; i <= 7; i++) {
+		state = applyQuickActionUpdate(
+			state,
+			{
+				failedResyncDurationMs: 900 + i * 100,
+				failedResyncMessage: `Failure #${i}: Upstream shard timeout`,
+				failedStageId: "hf-hub-sync",
+				failedStageLabel: "Refreshing HF Hub & ecosystem",
+				failedAttempt: i % 3,
+			},
+			baseTime + i * 15_000,
+		);
+	}
+
+	assert.equal(state.errorLog.length, MAX_RESYNC_ERROR_LOG);
+	assert.equal(
+		state.errorLog[0].message,
+		"Failure #7: Upstream shard timeout",
+	);
+	assert.equal(
+		state.errorLog[4].message,
+		"Failure #3: Upstream shard timeout",
+	);
+	assert.equal(state.errorLog[0].stageLabel, "Refreshing HF Hub & ecosystem");
+	assert.equal(state.errorLog[0].durationMs, 1600);
+	assert.ok(state.errorLog[0].timestamp > state.errorLog[1].timestamp);
+
+	// Subsequent healthy resync preserves the persistent error log for debugging
+	const afterRecovery = applyQuickActionUpdate(
+		state,
+		{ resyncNow: true, lastResyncDurationMs: 980 },
+		baseTime + 200_000,
+	);
+	assert.equal(afterRecovery.syncStatus, "synced");
+	assert.equal(afterRecovery.errorLog.length, MAX_RESYNC_ERROR_LOG);
+
+	// Merge deduplicates identical entries across server and local fallback logs
+	const extraLocal = appendResyncErrorLog([], {
+		id: state.errorLog[0].id,
+		timestamp: state.errorLog[0].timestamp,
+		message: state.errorLog[0].message,
+	});
+	const merged = mergeResyncErrorLogs(afterRecovery.errorLog, extraLocal);
+	assert.equal(merged.length, MAX_RESYNC_ERROR_LOG);
+	assert.equal(
+		merged.filter((e) => e.id === state.errorLog[0].id).length,
+		1,
+	);
+
+	// Normalization safely filters invalid persisted JSON entries
+	const normalized = normalizeResyncErrorLog([
+		null,
+		{ bad: true },
+		{ timestamp: baseTime + 5_000, message: "Valid failure" },
+	]);
+	assert.equal(normalized.length, 1);
+	assert.equal(normalized[0].message, "Valid failure");
+
+	// Clearing resets errorLog to empty while preserving latency history
+	const cleared = applyQuickActionUpdate(afterRecovery, {
+		clearErrorLog: true,
+	});
+	assert.deepEqual(cleared.errorLog, []);
+	assert.equal(cleared.resyncHistory.length, MAX_RESYNC_HISTORY);
+});
+
+test("parseAutoScrollPreference and shouldAutoScrollToLatestLog govern error log auto-scroll locking", () => {
+	assert.equal(
+		RESYNC_ERROR_LOG_AUTOSCROLL_STORAGE_KEY,
+		"hfl-pipeline-error-log-autoscroll",
+	);
+
+	assert.equal(parseAutoScrollPreference("true"), true);
+	assert.equal(parseAutoScrollPreference("false"), false);
+	assert.equal(parseAutoScrollPreference("1", false), true);
+	assert.equal(parseAutoScrollPreference("0", true), false);
+	assert.equal(parseAutoScrollPreference(true, false), true);
+	assert.equal(parseAutoScrollPreference(false, true), false);
+	assert.equal(parseAutoScrollPreference(null, true), true);
+	assert.equal(parseAutoScrollPreference("unexpected", false), false);
+
+	// Does not auto-scroll when modal is closed, toggle is disabled, or list is empty
+	assert.equal(
+		shouldAutoScrollToLatestLog({
+			enabled: true,
+			wasEnabled: true,
+			modalOpen: false,
+			previousLatestId: "err-1",
+			nextLatestId: "err-2",
+		}),
+		false,
+	);
+	assert.equal(
+		shouldAutoScrollToLatestLog({
+			enabled: false,
+			wasEnabled: false,
+			modalOpen: true,
+			previousLatestId: "err-1",
+			nextLatestId: "err-2",
+		}),
+		false,
+	);
+	assert.equal(
+		shouldAutoScrollToLatestLog({
+			enabled: true,
+			wasEnabled: false,
+			modalOpen: true,
+			previousLatestId: null,
+			nextLatestId: null,
+		}),
+		false,
+	);
+
+	// Auto-scrolls when enabled and a new latest entry arrives
+	assert.equal(
+		shouldAutoScrollToLatestLog({
+			enabled: true,
+			wasEnabled: true,
+			modalOpen: true,
+			previousLatestId: "err-1",
+			nextLatestId: "err-2",
+		}),
+		true,
+	);
+
+	// Does not re-scroll on unrelated re-renders when latest entry is unchanged
+	assert.equal(
+		shouldAutoScrollToLatestLog({
+			enabled: true,
+			wasEnabled: true,
+			modalOpen: true,
+			previousLatestId: "err-2",
+			nextLatestId: "err-2",
+		}),
+		false,
+	);
+
+	// Immediately locks back to latest entry when user toggles auto-scroll from OFF to ON
+	assert.equal(
+		shouldAutoScrollToLatestLog({
+			enabled: true,
+			wasEnabled: false,
+			modalOpen: true,
+			previousLatestId: "err-2",
+			nextLatestId: "err-2",
+		}),
+		true,
+	);
+
+	// Clipboard formatter produces clean diagnostic line with optional metadata
+	assert.equal(
+		formatErrorLogClipboardText({
+			id: "e1",
+			timestamp: Date.parse("2026-12-04T14:15:30.000Z"),
+			stageLabel: "HF Hub Sync",
+			durationMs: 1420,
+			attempt: 2,
+			message: "Upstream shard timed out",
+		}),
+		"[2026-12-04 14:15:30 UTC] [HF Hub Sync] (1.4s) [Retry #2] Upstream shard timed out",
+	);
+	assert.equal(
+		formatErrorLogClipboardText({
+			id: "e2",
+			timestamp: Date.parse("2026-12-04T14:16:00.000Z"),
+			message: "Connection reset",
+		}),
+		"[2026-12-04 14:16:00 UTC] Connection reset",
+	);
+});
+
+test("CI test run metrics normalize safely, summarize pass/fail states, and synchronize with pipeline resyncs", () => {
+	const baseTime = Date.parse("2026-12-04T10:30:00.000Z");
+	const seeded = createSeedCiTestRun(baseTime);
+	assert.equal(seeded.status, "passed");
+	assert.equal(seeded.failed, 0);
+	assert.equal(seeded.passed, seeded.total);
+	assert.equal(seeded.passRatePct, 100);
+	assert.equal(seeded.suites.length, 5);
+
+	const seededSummary = summarizeCiTestRun(seeded);
+	assert.equal(seededSummary.statusLabel, "Passing");
+	assert.equal(seededSummary.tone, "gold");
+	assert.equal(seededSummary.compactReadout, `${seeded.passed}/${seeded.total}`);
+	assert.equal(seededSummary.passRateLabel, "100.0%");
+	assert.equal(seededSummary.isSynced, true);
+
+	// Normalization handles failing and skipped suites accurately and ignores corrupt data
+	const failingRun = normalizeCiTestRun(
+		{
+			runNumber: 4900,
+			branch: "feat/ci-sync",
+			commitSha: "f12ab89",
+			completedAt: baseTime,
+			syncedWithPipelineAt: baseTime,
+			suites: [
+				{
+					id: "s-1",
+					name: "Controllers",
+					passed: 18,
+					failed: 2,
+					skipped: 0,
+					durationMs: 2100,
+				},
+				{
+					id: "s-2",
+					name: "Domain",
+					passed: 30,
+					failed: 0,
+					skipped: 1,
+					durationMs: 1200,
+				},
+			],
+		},
+		baseTime,
+	);
+	assert.equal(failingRun.status, "failed");
+	assert.equal(failingRun.passed, 48);
+	assert.equal(failingRun.failed, 2);
+	assert.equal(failingRun.skipped, 1);
+	assert.equal(failingRun.total, 51);
+	assert.equal(failingRun.passRatePct, 94.1);
+
+	const failingSummary = summarizeCiTestRun(failingRun);
+	assert.equal(failingSummary.statusLabel, "Failing");
+	assert.equal(failingSummary.tone, "copper");
+	assert.equal(failingSummary.compactReadout, "48/51 · 2 fail");
+
+	// Corrupt input gracefully falls back to seeded defaults
+	const fallbackRun = normalizeCiTestRun("not-an-object", baseTime);
+	assert.equal(fallbackRun.runNumber, seeded.runNumber);
+	assert.equal(fallbackRun.total, seeded.total);
+
+	// Pipeline resync refreshes CI run number & syncedWithPipelineAt timestamp
+	const syncedAt = baseTime + 90_000;
+	const refreshed = refreshCiRunOnPipelineSync(seeded, syncedAt, 1080);
+	assert.equal(refreshed.runNumber, seeded.runNumber + 1);
+	assert.equal(refreshed.runId, `ci-run-${seeded.runNumber + 1}`);
+	assert.equal(refreshed.syncedWithPipelineAt, syncedAt);
+
+	// applyQuickActionUpdate integrates resyncNow and ciRunUpdate cleanly
+	const afterResync = applyQuickActionUpdate(
+		DEFAULT_QUICK_ACTIONS_STATE,
+		{ resyncNow: true, lastResyncDurationMs: 1050 },
+		syncedAt,
+	);
+	assert.equal(
+		afterResync.latestCiRun.runNumber,
+		DEFAULT_QUICK_ACTIONS_STATE.latestCiRun.runNumber + 1,
+	);
+	assert.equal(afterResync.latestCiRun.syncedWithPipelineAt, syncedAt);
+
+	const afterCiPatch = applyQuickActionUpdate(
+		afterResync,
+		{
+			ciRunUpdate: {
+				runNumber: 5001,
+				branch: "release/v2",
+				commitSha: "9d8e7f6",
+				suites: [
+					{
+						id: "smoke",
+						name: "Release Smoke",
+						passed: 9,
+						failed: 1,
+						skipped: 0,
+						durationMs: 850,
+					},
+				],
+			},
+		},
+		syncedAt + 5_000,
+	);
+	assert.equal(afterCiPatch.latestCiRun.runNumber, 5001);
+	assert.equal(afterCiPatch.latestCiRun.status, "failed");
+	assert.equal(afterCiPatch.latestCiRun.failed, 1);
+
+	const report = formatCiRunClipboardSummary(afterCiPatch.latestCiRun);
+	assert.match(report, /\[CI #5001 · release\/v2@9d8e7f6\] Failing: 9 passed, 1 failed/);
+	assert.match(report, /Release Smoke: 9 passed, 1 failed/);
+});
+

@@ -244,6 +244,7 @@ const TOOL_COMMAND_ITEMS: CommandPaletteItem[] = HF_ECOSYSTEM_PRODUCTS.map(
 export function searchCommandPaletteItems(
 	query: string,
 	limit = 14,
+	kindFilter: "all" | CommandItemKind = "all",
 ): CommandPaletteItem[] {
 	const q = query.trim().toLowerCase();
 	const allItems: CommandPaletteItem[] = [
@@ -251,8 +252,15 @@ export function searchCommandPaletteItems(
 		...ACTION_COMMAND_ITEMS,
 		...TOOL_COMMAND_ITEMS,
 	];
+	const filteredPool =
+		kindFilter === "all"
+			? allItems
+			: allItems.filter((item) => item.kind === kindFilter);
 
 	if (!q) {
+		if (kindFilter !== "all") {
+			return filteredPool.slice(0, limit);
+		}
 		return [
 			...WORKSPACE_COMMAND_ITEMS.slice(0, 4),
 			...ACTION_COMMAND_ITEMS.slice(0, 3),
@@ -261,7 +269,7 @@ export function searchCommandPaletteItems(
 	}
 
 	const scored: Array<{ item: CommandPaletteItem; score: number }> = [];
-	for (const item of allItems) {
+	for (const item of filteredPool) {
 		const titleLower = item.title.toLowerCase();
 		const subtitleLower = item.subtitle.toLowerCase();
 		let score = 0;
@@ -278,6 +286,8 @@ export function searchCommandPaletteItems(
 		}
 	}
 
-	scored.sort((a, b) => b.score - a.score || a.item.title.localeCompare(b.item.title));
+	scored.sort(
+		(a, b) => b.score - a.score || a.item.title.localeCompare(b.item.title),
+	);
 	return scored.slice(0, limit).map((entry) => entry.item);
 }

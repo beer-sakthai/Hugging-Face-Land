@@ -9,53 +9,67 @@ export interface AuthRequest extends Request {
 	authUser?: AuthUserProfile;
 }
 
-export const requireAuth = async (
-	req: AuthRequest,
-	res: Response,
-	next: NextFunction,
-): Promise<void> => {
-	const authHeader = req.headers.authorization;
-	if (!authHeader || !authHeader.startsWith("Bearer ")) {
-		res.status(401).json({
-			error: {
-				code: "UNAUTHORIZED",
-				message: "Sign in with Google to access your Hugging Face Design workspace.",
-			},
-		});
-		return;
-	}
+export interface RequireAuthDeps {
+	verifyIdToken: (token: string) => Promise<DecodedIdToken>;
+	getOrCreateUser: typeof getOrCreateUser;
+}
 
-	const token = authHeader.slice("Bearer ".length).trim();
-	if (!token) {
-		res.status(401).json({
-			error: {
-				code: "UNAUTHORIZED",
-				message: "Missing authentication bearer token.",
-			},
-		});
-		return;
-	}
+export const createRequireAuth =
+	(deps: RequireAuthDeps) =>
+	async (
+		req: AuthRequest,
+		res: Response,
+		next: NextFunction,
+	): Promise<void> => {
+		const authHeader = req.headers.authorization;
+		if (!authHeader || !authHeader.startsWith("Bearer ")) {
+			res.status(401).json({
+				error: {
+					code: "UNAUTHORIZED",
+					message:
+						"Sign in with Google to access your Hugging Face Design workspace.",
+				},
+			});
+			return;
+		}
 
-	try {
-		const decoded = await adminAuth.verifyIdToken(token);
-		req.firebaseToken = decoded;
-		const profile = await getOrCreateUser({
-			uid: decoded.uid,
-			email: decoded.email ?? `${decoded.uid}@users.hf-land.local`,
-			displayName: decoded.name ?? decoded.email?.split("@")[0] ?? "HF Architect",
-		});
-		req.authUser = profile;
-		next();
-	} catch (error) {
-		console.error("Auth verification failed:", error);
-		res.status(401).json({
-			error: {
-				code: "INVALID_TOKEN",
-				message: "Your session expired or is invalid. Please sign in again.",
-			},
-		});
-	}
-};
+		const token = authHeader.slice("Bearer ".length).trim();
+		if (!token) {
+			res.status(401).json({
+				error: {
+					code: "UNAUTHORIZED",
+					message: "Missing authentication bearer token.",
+				},
+			});
+			return;
+		}
+
+		try {
+			const decoded = await deps.verifyIdToken(token);
+			req.firebaseToken = decoded;
+			const profile = await deps.getOrCreateUser({
+				uid: decoded.uid,
+				email: decoded.email ?? `${decoded.uid}@users.hf-land.local`,
+				displayName:
+					decoded.name ?? decoded.email?.split("@")[0] ?? "HF Architect",
+			});
+			req.authUser = profile;
+			next();
+		} catch (error) {
+			console.error("Auth verification failed:", error);
+			res.status(401).json({
+				error: {
+					code: "INVALID_TOKEN",
+					message: "Your session expired or is invalid. Please sign in again.",
+				},
+			});
+		}
+	};
+
+export const requireAuth = createRequireAuth({
+	verifyIdToken: (token) => adminAuth.verifyIdToken(token),
+	getOrCreateUser,
+});
 
 export const requireRole =
 	(allowedRoles: UserRole[]) =>

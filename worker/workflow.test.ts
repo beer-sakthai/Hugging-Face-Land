@@ -8,6 +8,7 @@ import {
 	GEMINI_WORKER_DEFAULT_MODEL,
 	GEMINI_WORKFLOW_STEPS,
 	GeminiWorkflowRunner,
+	isGeminiWorkerConfigured,
 	isGeminiWorkerModel,
 } from "./index.ts";
 import type {
@@ -120,6 +121,9 @@ describe("Gemini worker client and error handling", () => {
 		assert.equal(isGeminiWorkerModel("gemini-2.0-flash"), false);
 		assert.equal(isGeminiWorkerModel("gemini-1.5-pro"), false);
 
+		assert.equal(isGeminiWorkerConfigured({ GEMINI_API_KEY: "  " }), false);
+		assert.equal(isGeminiWorkerConfigured({ GEMINI_API_KEY: "abc" }), true);
+
 		const generator = createGeminiWorkerGenerator({ apiKey: "test-key" });
 		await assert.rejects(
 			() =>
@@ -127,6 +131,16 @@ describe("Gemini worker client and error handling", () => {
 					model: "gemini-2.0-flash" as unknown as "gemini-3.1-flash-lite",
 					systemInstruction: "Test",
 					prompt: "Test",
+				}),
+			/Unsupported Gemini worker model/,
+		);
+		await assert.rejects(
+			() =>
+				generator.generateJson({
+					model: "gemini-1.5-pro" as unknown as "gemini-3.1-flash-lite",
+					systemInstruction: "Test",
+					prompt: "Test",
+					responseSchema: {},
 				}),
 			/Unsupported Gemini worker model/,
 		);
@@ -139,12 +153,41 @@ describe("Gemini worker client and error handling", () => {
 		assert.equal(missingKey.status, 503);
 		assert.equal(missingKey.code, "GEMINI_NOT_CONFIGURED");
 
+		const badReq = classifyWorkerGeminiError(new Error("API_KEY_INVALID"));
+		assert.equal(badReq.status, 400);
+		assert.equal(badReq.code, "GEMINI_BAD_REQUEST");
+
+		const forbidden = classifyWorkerGeminiError({
+			status: 403,
+			message: "PERMISSION_DENIED",
+		});
+		assert.equal(forbidden.status, 403);
+		assert.equal(forbidden.code, "GEMINI_PERMISSION_DENIED");
+
 		const quotaErr = classifyWorkerGeminiError({
 			status: 429,
 			message: "RESOURCE_EXHAUSTED",
 		});
 		assert.equal(quotaErr.status, 429);
 		assert.equal(quotaErr.code, "GEMINI_RATE_LIMITED");
+
+		const notFound = classifyWorkerGeminiError({
+			status: 404,
+			message: "Model NOT_FOUND",
+		});
+		assert.equal(notFound.status, 404);
+		assert.equal(notFound.code, "GEMINI_MODEL_NOT_FOUND");
+
+		const upstream503 = classifyWorkerGeminiError({
+			status: 503,
+			message: "Service overloaded",
+		});
+		assert.equal(upstream503.status, 503);
+		assert.equal(upstream503.code, "GEMINI_UPSTREAM_ERROR");
+
+		const fallbackErr = classifyWorkerGeminiError("unexpected string failure");
+		assert.equal(fallbackErr.status, 502);
+		assert.equal(fallbackErr.code, "GEMINI_UPSTREAM_ERROR");
 	});
 });
 
@@ -157,7 +200,7 @@ describe("GeminiWorkflowRunner", () => {
 		});
 
 		const { instanceId, completion } = runner.start({
-			task: "Switch worker folder from Cloudflare to Gemini",
+			task: "Run multi-step Gemini release verification workflow",
 		});
 
 		const waitingSnap = await waitUntilWaiting(runner, instanceId);
@@ -350,5 +393,128 @@ describe("createGeminiWorker HTTP & SSE handler", () => {
 			}),
 		);
 		assert.equal(badModelRes.status, 400);
+	});
+
+	it("returns proper HTTP errors for invalid routes, missing IDs, malformed JSON, and cleans up canceled SSE streams", async () => {
+		const { generator } = createMockGenerator();
+		const worker = createGeminiWorker({
+			generator,
+			defaultApprovalTimeoutMs: 5000,
+		});
+
+		// Malformed JSON on start
+		const badStart = await worker.fetch(
+			new Request("http://localhost/api/workflow/start", {
+				method: "POST",
+				headers: { "Content-Type": "application/json" },
+				body: "{not-json",
+			}),
+		);
+		assert.equal(badStart.status, 502);
+
+		// Empty and unknown status IDs
+		assert.equal(
+			(await worker.fetch(new Request("http://localhost/api/workflow/status/")))
+				.status,
+			400,
+		);
+		assert.equal(
+			(
+				await worker.fetch(
+					new Request("http://localhost/api/workflow/status/missing-id"),
+				)
+			).status,
+			404,
+		);
+
+		// Event validation errors: empty ID, invalid JSON, non-boolean approved, unknown workflow (409)
+		assert.equal(
+			(
+				await worker.fetch(
+					new Request("http://localhost/api/workflow/event/", {
+						method: "POST",
+					}),
+				)
+			).status,
+			400,
+		);
+		assert.equal(
+			(
+				await worker.fetch(
+					new Request("http://localhost/api/workflow/event/wf-x", {
+						method: "POST",
+						body: "not-json",
+					}),
+				)
+			).status,
+			400,
+		);
+		assert.equal(
+			(
+				await worker.fetch(
+					new Request("http://localhost/api/workflow/event/wf-x", {
+						method: "POST",
+						body: JSON.stringify({ approved: "yes" }),
+					}),
+				)
+			).status,
+			400,
+		);
+		assert.equal(
+			(
+				await worker.fetch(
+					new Request("http://localhost/api/workflow/event/wf-x", {
+						method: "POST",
+						body: JSON.stringify({ approved: true }),
+					}),
+				)
+			).status,
+			409,
+		);
+
+		// Stream empty ID -> 400, unknown ID -> 404, unknown route -> 404
+		assert.equal(
+			(await worker.fetch(new Request("http://localhost/api/workflow/stream/")))
+				.status,
+			400,
+		);
+		assert.equal(
+			(
+				await worker.fetch(
+					new Request("http://localhost/api/workflow/stream/missing-id"),
+				)
+			).status,
+			404,
+		);
+		assert.equal(
+			(await worker.fetch(new Request("http://localhost/api/unknown"))).status,
+			404,
+		);
+
+		// Open SSE stream and cancel reader early to exercise cleanup branch
+		const startRes = await worker.fetch(
+			new Request("http://localhost/api/workflow/start", {
+				method: "POST",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({ task: "Cancel stream early" }),
+			}),
+		);
+		const { instanceId } = (await startRes.json()) as { instanceId: string };
+		await waitUntilWaiting(worker.runner, instanceId);
+
+		const streamRes = await worker.fetch(
+			new Request(
+				`http://localhost/api/workflow/stream/${encodeURIComponent(instanceId)}`,
+			),
+		);
+		const reader = streamRes.body?.getReader();
+		assert.ok(reader);
+		const firstChunk = await reader.read();
+		assert.equal(firstChunk.done, false);
+		await reader.cancel();
+
+		// Cleanly complete workflow so no pending approval timer lingers
+		worker.runner.sendApproval(instanceId, { approved: true });
+		await worker.runner.waitForCompletion(instanceId);
 	});
 });

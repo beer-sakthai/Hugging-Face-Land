@@ -68,7 +68,7 @@ function getRelationAccentClasses(relation: WorkflowRelation): {
 	if (accent === "gold") {
 		return {
 			badge:
-				"bg-[#1B160D] border border-[var(--accent-gold-rich)]/55 text-[var(--accent-gold)]",
+				"bg-[var(--surface-active)] border border-[var(--accent-gold-rich)]/55 text-[var(--accent-gold)]",
 			border: "border-[var(--accent-gold-rich)]/40",
 			text: "text-[var(--accent-gold)]",
 		};
@@ -76,14 +76,14 @@ function getRelationAccentClasses(relation: WorkflowRelation): {
 	if (accent === "copper") {
 		return {
 			badge:
-				"bg-[#1C120C] border border-[var(--accent-copper)]/55 text-[var(--accent-copper)]",
+				"bg-[var(--surface-active)] border border-[var(--accent-copper)]/55 text-[var(--accent-copper)]",
 			border: "border-[var(--accent-copper)]/45",
 			text: "text-[var(--accent-copper)]",
 		};
 	}
 	return {
 		badge:
-			"bg-[#14161A] border border-[var(--accent-silver-muted)]/45 text-[var(--accent-silver)]",
+			"bg-[var(--surface-clover-secondary)] border border-[var(--accent-silver-muted)]/45 text-[var(--accent-silver)]",
 		border: "border-[var(--accent-silver-muted)]/35",
 		text: "text-[var(--accent-silver)]",
 	};
@@ -91,12 +91,12 @@ function getRelationAccentClasses(relation: WorkflowRelation): {
 
 function getStatusBadgeClasses(status: TaskStatus): string {
 	if (status === "Done") {
-		return "bg-[#1C170C] border border-[var(--accent-gold-rich)]/65 text-[var(--accent-gold)]";
+		return "bg-[var(--surface-active)] border border-[var(--accent-gold-rich)]/65 text-[var(--accent-gold)]";
 	}
 	if (status === "In progress") {
-		return "bg-[#1E130C] border border-[var(--accent-copper)]/60 text-[var(--accent-copper)]";
+		return "bg-[var(--surface-active)] border border-[var(--accent-copper)]/60 text-[var(--accent-copper)]";
 	}
-	return "bg-[#121212] border border-[#2C2A26] text-[var(--accent-silver-muted)]";
+	return "bg-[var(--surface-clover-secondary)] border border-[var(--border-clover)] text-[var(--accent-silver-muted)]";
 }
 
 function formatCheckedTimestamp(iso: string | null): string {
@@ -253,13 +253,13 @@ export function FamilyLinkTreeView({
 				aria-pressed={isSelected}
 				className={`w-full text-left rounded-xl p-4 border card-clover-interactive cursor-pointer transition-all ${
 					isSelected
-						? "bg-[#18140D] border-[var(--accent-gold-rich)] shadow-[0_0_0_1px_rgba(217,167,62,0.5),0_10px_28px_-12px_rgba(217,167,62,0.35)]"
+						? "bg-[var(--surface-active)] border-[var(--accent-gold-rich)] shadow-[0_0_0_1px_rgba(217,167,62,0.5),0_10px_28px_-12px_rgba(217,167,62,0.35)]"
 						: "surface-clover-elevated"
 				} ${isDimmed ? "opacity-40" : "opacity-100"}`}
 			>
 				<div className="flex items-center justify-between gap-2 mb-2">
 					<div className="flex items-center gap-2 min-w-0">
-						<span className="font-mono text-xs font-semibold px-2 py-0.5 rounded bg-[#070707] border border-[var(--accent-gold-rich)]/45 text-[var(--accent-gold)]">
+						<span className="font-mono text-xs font-semibold px-2 py-0.5 rounded bg-[var(--surface-control)] border border-[var(--accent-gold-rich)]/45 text-[var(--accent-gold)]">
 							{task.id}
 						</span>
 						<span
@@ -268,7 +268,7 @@ export function FamilyLinkTreeView({
 							{RELATION_METADATA[task.relation].shortLabel}
 						</span>
 						{isFork && (
-							<span className="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded bg-[#20150B] border border-[var(--accent-copper)]/60 text-[var(--accent-copper)]">
+							<span className="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded bg-[var(--surface-critical)] border border-[var(--accent-copper)]/60 text-[var(--accent-copper)]">
 								<GitFork className="w-3 h-3" aria-hidden="true" />
 								Fork
 							</span>
@@ -287,7 +287,7 @@ export function FamilyLinkTreeView({
 					{task.toolsRaw}
 				</p>
 
-				<div className="flex items-center justify-between gap-2 pt-2 border-t border-[#24211C] text-[11px]">
+				<div className="flex items-center justify-between gap-2 pt-2 border-t border-[var(--border-clover)] text-[11px]">
 					<span className="text-[var(--accent-silver-muted)] truncate">
 						{task.bucket}
 					</span>
@@ -425,7 +425,7 @@ export function FamilyLinkTreeView({
 					</div>
 
 					{/* Microsoft Planning & Handover Output Bar */}
-					<div className="rounded-xl border border-[var(--border-clover)] bg-[#080706] p-4 space-y-3">
+					<div className="rounded-xl border border-[var(--border-clover)] bg-[var(--surface-control)] p-4 space-y-3">
 						<div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
 							<div className="flex items-center gap-2">
 								<Sparkles
@@ -483,7 +483,7 @@ export function FamilyLinkTreeView({
 							<div
 								role="status"
 								aria-live="polite"
-								className="rounded-lg border border-[var(--accent-gold-rich)]/45 bg-[#16120B] px-3.5 py-2 text-xs text-[var(--accent-gold)] flex items-center justify-between gap-3"
+								className="rounded-lg border border-[var(--accent-gold-rich)]/45 bg-[var(--surface-active)] px-3.5 py-2 text-xs text-[var(--accent-gold)] flex items-center justify-between gap-3"
 							>
 								<span>{exportFeedback}</span>
 								<button
@@ -513,7 +513,7 @@ export function FamilyLinkTreeView({
 						onClick={() => setActiveTab("family-tree")}
 						className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition-colors cursor-pointer ${
 							activeTab === "family-tree"
-								? "bg-[#1A150D] text-[var(--accent-gold)] border border-[var(--accent-gold-rich)]/55"
+								? "bg-[var(--surface-active)] text-[var(--accent-gold)] border border-[var(--accent-gold-rich)]/55"
 								: "text-[var(--accent-silver-muted)] hover:text-[var(--accent-silver)] border border-transparent"
 						}`}
 					>
@@ -528,7 +528,7 @@ export function FamilyLinkTreeView({
 						onClick={() => setActiveTab("link-tree")}
 						className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition-colors cursor-pointer ${
 							activeTab === "link-tree"
-								? "bg-[#1A150D] text-[var(--accent-gold)] border border-[var(--accent-gold-rich)]/55"
+								? "bg-[var(--surface-active)] text-[var(--accent-gold)] border border-[var(--accent-gold-rich)]/55"
 								: "text-[var(--accent-silver-muted)] hover:text-[var(--accent-silver)] border border-transparent"
 						}`}
 					>
@@ -543,7 +543,7 @@ export function FamilyLinkTreeView({
 						onClick={() => setActiveTab("connections-audit")}
 						className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition-colors cursor-pointer ${
 							activeTab === "connections-audit"
-								? "bg-[#1A150D] text-[var(--accent-gold)] border border-[var(--accent-gold-rich)]/55"
+								? "bg-[var(--surface-active)] text-[var(--accent-gold)] border border-[var(--accent-gold-rich)]/55"
 								: "text-[var(--accent-silver-muted)] hover:text-[var(--accent-silver)] border border-transparent"
 						}`}
 					>
@@ -563,8 +563,8 @@ export function FamilyLinkTreeView({
 						onClick={() => setRelationFilter("all")}
 						className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors cursor-pointer ${
 							relationFilter === "all"
-								? "bg-[#1B160D] border-[var(--accent-gold-rich)]/65 text-[var(--accent-gold)]"
-								: "bg-[var(--surface-clover-dark)] border-[#26231E] text-[var(--accent-silver-muted)] hover:text-[var(--accent-silver)]"
+								? "bg-[var(--surface-active)] border-[var(--accent-gold-rich)]/65 text-[var(--accent-gold)]"
+								: "bg-[var(--surface-clover-dark)] border-[var(--border-clover)] text-[var(--accent-silver-muted)] hover:text-[var(--accent-silver)]"
 						}`}
 					>
 						All Relations
@@ -576,8 +576,8 @@ export function FamilyLinkTreeView({
 							onClick={() => setRelationFilter(rel)}
 							className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors cursor-pointer ${
 								relationFilter === rel
-									? "bg-[#1B160D] border-[var(--accent-gold-rich)]/65 text-[var(--accent-gold)]"
-									: "bg-[var(--surface-clover-dark)] border-[#26231E] text-[var(--accent-silver-muted)] hover:text-[var(--accent-silver)]"
+									? "bg-[var(--surface-active)] border-[var(--accent-gold-rich)]/65 text-[var(--accent-gold)]"
+									: "bg-[var(--surface-clover-dark)] border-[var(--border-clover)] text-[var(--accent-silver-muted)] hover:text-[var(--accent-silver)]"
 							}`}
 						>
 							{RELATION_METADATA[rel].shortLabel}
@@ -593,7 +593,7 @@ export function FamilyLinkTreeView({
 					<div className="xl:col-span-8 space-y-6">
 						{/* Core Trunk P01 -> P06 */}
 						<div className="rounded-2xl border border-[var(--border-clover)] bg-[var(--surface-clover-dark)] p-5 sm:p-6 space-y-4">
-							<div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#24211C]">
+							<div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[var(--border-clover)]">
 								<div>
 									<h2 className="text-base font-semibold text-[var(--accent-gold)]">
 										Core Lineage Trunk (P01 &rarr; P06)
@@ -603,7 +603,7 @@ export function FamilyLinkTreeView({
 										baseline, Gradio demo, and evaluation decision gate
 									</p>
 								</div>
-								<span className="font-mono text-xs px-2.5 py-1 rounded bg-[#141210] border border-[var(--border-clover)] text-[var(--accent-silver)]">
+								<span className="font-mono text-xs px-2.5 py-1 rounded bg-[var(--surface-clover-elevated)] border border-[var(--border-clover)] text-[var(--accent-silver)]">
 									9h Trunk Path
 								</span>
 							</div>
@@ -618,7 +618,7 @@ export function FamilyLinkTreeView({
 						{/* Visual Fork Connector Banner */}
 						<div className="relative flex flex-col items-center">
 							<div className="w-px h-6 bg-[var(--accent-gold-rich)]/60" aria-hidden="true" />
-							<div className="px-4 py-1.5 rounded-full border border-[var(--accent-copper)]/60 bg-[#1B130B] text-xs font-medium text-[var(--accent-copper)] flex items-center gap-2">
+							<div className="px-4 py-1.5 rounded-full border border-[var(--accent-copper)]/60 bg-[var(--surface-active)] text-xs font-medium text-[var(--accent-copper)] flex items-center gap-2">
 								<GitFork className="w-3.5 h-3.5" aria-hidden="true" />
 								Decision Fork at {graph.forkNodeId}: Branch into Optional Train OR Direct Deploy &amp; Microsoft Handover
 							</div>
@@ -636,7 +636,7 @@ export function FamilyLinkTreeView({
 						<div className="grid grid-cols-1 md:grid-cols-2 gap-5">
 							{/* Branch A: Optional Train */}
 							<div className="rounded-2xl border border-[var(--accent-copper)]/40 bg-[var(--surface-clover-dark)] p-5 space-y-3.5">
-								<div className="flex items-center justify-between gap-2 pb-3 border-b border-[#2A1D15]">
+								<div className="flex items-center justify-between gap-2 pb-3 border-b border-[var(--border-clover)]">
 									<div>
 										<span className="text-[11px] font-mono uppercase tracking-wider text-[var(--accent-copper)]">
 											Branch A &middot; Optional Train
@@ -645,7 +645,7 @@ export function FamilyLinkTreeView({
 											Fine-Tuning &amp; Compute Gate (P07 &rarr; P08)
 										</h3>
 									</div>
-									<span className="font-mono text-xs px-2 py-0.5 rounded bg-[#1E130C] border border-[var(--accent-copper)]/50 text-[var(--accent-copper)]">
+									<span className="font-mono text-xs px-2 py-0.5 rounded bg-[var(--surface-active)] border border-[var(--accent-copper)]/50 text-[var(--accent-copper)]">
 										4h
 									</span>
 								</div>
@@ -667,7 +667,7 @@ export function FamilyLinkTreeView({
 
 							{/* Branch B: Deploy, Microsoft Handover & Review */}
 							<div className="rounded-2xl border border-[var(--accent-gold-rich)]/45 bg-[var(--surface-clover-dark)] p-5 space-y-3.5">
-								<div className="flex items-center justify-between gap-2 pb-3 border-b border-[#292214]">
+								<div className="flex items-center justify-between gap-2 pb-3 border-b border-[var(--border-clover)]">
 									<div>
 										<span className="text-[11px] font-mono uppercase tracking-wider text-[var(--accent-gold)]">
 											Branch B &middot; Involve &amp; Review
@@ -676,7 +676,7 @@ export function FamilyLinkTreeView({
 											Deploy, Microsoft Handover &amp; Audit (P09 &rarr; P11)
 										</h3>
 									</div>
-									<span className="font-mono text-xs px-2 py-0.5 rounded bg-[#1B160D] border border-[var(--accent-gold-rich)]/55 text-[var(--accent-gold)]">
+									<span className="font-mono text-xs px-2 py-0.5 rounded bg-[var(--surface-active)] border border-[var(--accent-gold-rich)]/55 text-[var(--accent-gold)]">
 										3h
 									</span>
 								</div>
@@ -705,10 +705,10 @@ export function FamilyLinkTreeView({
 					>
 						{selectedTask ? (
 							<>
-								<div className="flex items-start justify-between gap-3 pb-4 border-b border-[#24211C]">
+								<div className="flex items-start justify-between gap-3 pb-4 border-b border-[var(--border-clover)]">
 									<div className="space-y-1.5">
 										<div className="flex items-center gap-2">
-											<span className="font-mono text-sm font-semibold px-2.5 py-0.5 rounded bg-[#1A150D] border border-[var(--accent-gold-rich)]/60 text-[var(--accent-gold)]">
+											<span className="font-mono text-sm font-semibold px-2.5 py-0.5 rounded bg-[var(--surface-active)] border border-[var(--accent-gold-rich)]/60 text-[var(--accent-gold)]">
 												{selectedTask.id}
 											</span>
 											<span className="text-xs text-[var(--accent-silver-muted)]">
@@ -747,8 +747,8 @@ export function FamilyLinkTreeView({
 													}
 													className={`px-2.5 py-2 rounded-lg text-xs font-medium border transition-colors cursor-pointer ${
 														active
-															? "bg-[#1C160C] border-[var(--accent-gold-rich)] text-[var(--accent-gold)]"
-															: "bg-[#090908] border-[#26231E] text-[var(--accent-silver-muted)] hover:text-[var(--accent-silver)]"
+															? "bg-[var(--surface-active)] border-[var(--accent-gold-rich)] text-[var(--accent-gold)]"
+															: "bg-[var(--surface-control)] border-[var(--border-clover)] text-[var(--accent-silver-muted)] hover:text-[var(--accent-silver)]"
 													}`}
 												>
 													{statusOption}
@@ -759,7 +759,7 @@ export function FamilyLinkTreeView({
 								</div>
 
 								{/* Definition of Done */}
-								<div className="rounded-xl border border-[var(--border-clover)] bg-[#090807] p-4 space-y-1.5">
+								<div className="rounded-xl border border-[var(--border-clover)] bg-[var(--surface-clover-secondary)] p-4 space-y-1.5">
 									<div className="flex items-center gap-1.5 text-xs font-semibold text-[var(--accent-gold)]">
 										<CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
 										Definition of Done
@@ -771,7 +771,7 @@ export function FamilyLinkTreeView({
 
 								{/* Lineage & Metadata */}
 								<div className="grid grid-cols-2 gap-3 text-xs">
-									<div className="rounded-lg border border-[#24211C] bg-[#0C0B0A] p-3">
+									<div className="rounded-lg border border-[var(--border-clover)] bg-[var(--surface-control)] p-3">
 										<p className="text-[var(--accent-silver-muted)] mb-1">
 											Predecessor
 										</p>
@@ -779,7 +779,7 @@ export function FamilyLinkTreeView({
 											{selectedTask.predecessorId ?? "Root (Start)"}
 										</p>
 									</div>
-									<div className="rounded-lg border border-[#24211C] bg-[#0C0B0A] p-3">
+									<div className="rounded-lg border border-[var(--border-clover)] bg-[var(--surface-control)] p-3">
 										<p className="text-[var(--accent-silver-muted)] mb-1">
 											Relation Group
 										</p>
@@ -798,7 +798,7 @@ export function FamilyLinkTreeView({
 										{selectedTask.tools.map((tool) => (
 											<span
 												key={tool}
-												className="px-2.5 py-1 rounded-md text-xs bg-[#141210] border border-[#2C271E] text-[var(--accent-silver)]"
+												className="px-2.5 py-1 rounded-md text-xs bg-[var(--surface-clover-elevated)] border border-[var(--border-clover)] text-[var(--accent-silver)]"
 											>
 												{tool}
 											</span>
@@ -807,7 +807,7 @@ export function FamilyLinkTreeView({
 								</div>
 
 								{/* Connected Links for This Task */}
-								<div className="space-y-2.5 pt-2 border-t border-[#24211C]">
+								<div className="space-y-2.5 pt-2 border-t border-[var(--border-clover)]">
 									<h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--accent-silver-muted)]">
 										Connected Services &amp; Links ({selectedTaskConnections.length})
 									</h3>
@@ -824,7 +824,7 @@ export function FamilyLinkTreeView({
 														? "noopener noreferrer"
 														: undefined
 												}
-												className="block rounded-lg border border-[#25221C] bg-[#0D0C0B] hover:border-[var(--accent-gold-rich)]/60 p-3 transition-colors"
+												className="block rounded-lg border border-[var(--border-clover)] bg-[var(--surface-control)] hover:border-[var(--accent-gold-rich)]/60 p-3 transition-colors"
 											>
 												<div className="flex items-center justify-between gap-2">
 													<span className="text-xs font-semibold text-[var(--accent-silver)] flex items-center gap-1.5">
@@ -837,8 +837,8 @@ export function FamilyLinkTreeView({
 													<span
 														className={`text-[10px] font-mono uppercase px-2 py-0.5 rounded shrink-0 ${
 															conn.status === "tested"
-																? "bg-[#1C170C] border border-[var(--accent-gold-rich)]/60 text-[var(--accent-gold)]"
-																: "bg-[#1B130D] border border-[var(--accent-copper)]/55 text-[var(--accent-copper)]"
+																? "bg-[var(--surface-active)] border border-[var(--accent-gold-rich)]/60 text-[var(--accent-gold)]"
+																: "bg-[var(--surface-active)] border border-[var(--accent-copper)]/55 text-[var(--accent-copper)]"
 														}`}
 													>
 														{conn.status}
@@ -867,7 +867,7 @@ export function FamilyLinkTreeView({
 								key={group.relation}
 								className={`rounded-2xl border ${accent.border} bg-[var(--surface-clover-dark)] p-5 flex flex-col gap-4 card-clover-interactive`}
 							>
-								<div className="flex items-start justify-between gap-3 pb-3 border-b border-[#24211C]">
+								<div className="flex items-start justify-between gap-3 pb-3 border-b border-[var(--border-clover)]">
 									<div>
 										<span
 											className={`inline-block text-[11px] font-mono uppercase px-2 py-0.5 rounded mb-1.5 ${accent.badge}`}
@@ -901,7 +901,7 @@ export function FamilyLinkTreeView({
 													setSelectedTaskId(task.id);
 													setActiveTab("family-tree");
 												}}
-												className="w-full text-left rounded-lg border border-[#24211C] bg-[#0D0C0A] hover:border-[var(--accent-gold-rich)]/55 p-3 transition-colors cursor-pointer"
+												className="w-full text-left rounded-lg border border-[var(--border-clover)] bg-[var(--surface-control)] hover:border-[var(--accent-gold-rich)]/55 p-3 transition-colors cursor-pointer"
 											>
 												<div className="flex items-center justify-between gap-2">
 													<span className="font-mono text-xs font-semibold text-[var(--accent-gold)]">
@@ -920,7 +920,7 @@ export function FamilyLinkTreeView({
 								</div>
 
 								{/* Connected Links Tree */}
-								<div className="space-y-2 pt-2 border-t border-[#24211C] mt-auto">
+								<div className="space-y-2 pt-2 border-t border-[var(--border-clover)] mt-auto">
 									<p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--accent-silver-muted)] flex items-center gap-1.5">
 										<Link2 className="w-3.5 h-3.5" aria-hidden="true" />
 										Connected Tools &amp; Links ({group.connections.length})
@@ -938,7 +938,7 @@ export function FamilyLinkTreeView({
 														? "noopener noreferrer"
 														: undefined
 												}
-												className="block rounded-lg border border-[#24211C] bg-[#0B0A09] hover:border-[var(--accent-gold-rich)]/60 p-3 transition-colors"
+												className="block rounded-lg border border-[var(--border-clover)] bg-[var(--surface-control)] hover:border-[var(--accent-gold-rich)]/60 p-3 transition-colors"
 											>
 												<div className="flex items-center justify-between gap-2">
 													<span className="text-xs font-semibold text-[var(--accent-silver)] flex items-center gap-1.5">
@@ -951,8 +951,8 @@ export function FamilyLinkTreeView({
 													<span
 														className={`text-[10px] font-mono uppercase px-2 py-0.5 rounded shrink-0 ${
 															conn.status === "tested"
-																? "bg-[#1C170C] border border-[var(--accent-gold-rich)]/60 text-[var(--accent-gold)]"
-																: "bg-[#1D130C] border border-[var(--accent-copper)]/55 text-[var(--accent-copper)]"
+																? "bg-[var(--surface-active)] border border-[var(--accent-gold-rich)]/60 text-[var(--accent-gold)]"
+																: "bg-[var(--surface-active)] border border-[var(--accent-copper)]/55 text-[var(--accent-copper)]"
 														}`}
 													>
 														{conn.status}
@@ -962,7 +962,7 @@ export function FamilyLinkTreeView({
 													{conn.taskIds.slice(0, 5).map((tid) => (
 														<span
 															key={tid}
-															className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-[#141210] text-[var(--accent-silver-muted)]"
+															className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-[var(--surface-clover-elevated)] text-[var(--accent-silver-muted)]"
 														>
 															{tid}
 														</span>
@@ -986,7 +986,7 @@ export function FamilyLinkTreeView({
 			{/* TAB 3: CONNECTIONS & RECHECK AUDIT (P11) */}
 			{activeTab === "connections-audit" && (
 				<section className="rounded-2xl border border-[var(--border-clover-strong)] bg-[var(--surface-clover-dark)] p-5 sm:p-6 space-y-5">
-					<div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-[#24211C]">
+					<div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-[var(--border-clover)]">
 						<div>
 							<h2 className="text-lg font-semibold text-[var(--accent-gold)]">
 								P11 Connection Audit: Tested vs. Listed Status
@@ -1027,7 +1027,7 @@ export function FamilyLinkTreeView({
 					<div className="overflow-x-auto">
 						<table className="w-full text-left border-collapse text-xs">
 							<thead>
-								<tr className="border-b border-[#2A251D] text-[var(--accent-gold)] font-mono uppercase text-[11px]">
+								<tr className="border-b border-[var(--border-clover)] text-[var(--accent-gold)] font-mono uppercase text-[11px]">
 									<th className="py-3 pr-4">Connection / Tool</th>
 									<th className="py-3 pr-4">Relation</th>
 									<th className="py-3 pr-4">Tasks</th>
@@ -1041,7 +1041,7 @@ export function FamilyLinkTreeView({
 								{visibleAuditConnections.map((conn) => (
 									<tr
 										key={conn.id}
-										className="hover:bg-[#13110E] transition-colors"
+										className="hover:bg-[var(--surface-clover-secondary)] transition-colors"
 									>
 										<td className="py-3.5 pr-4 align-top">
 											<a
@@ -1080,10 +1080,10 @@ export function FamilyLinkTreeView({
 											<span
 												className={`inline-flex items-center gap-1 px-2.5 py-1 rounded font-mono text-[11px] font-semibold uppercase ${
 													conn.status === "tested"
-														? "bg-[#1C170C] border border-[var(--accent-gold-rich)]/65 text-[var(--accent-gold)]"
+														? "bg-[var(--surface-active)] border border-[var(--accent-gold-rich)]/65 text-[var(--accent-gold)]"
 														: conn.status === "unreachable"
-															? "bg-[#23140D] border border-[var(--accent-copper)] text-[var(--accent-copper)]"
-															: "bg-[#141414] border border-[var(--accent-silver-muted)]/40 text-[var(--accent-silver)]"
+															? "bg-[var(--surface-critical)] border border-[var(--accent-copper)] text-[var(--accent-copper)]"
+															: "bg-[var(--surface-clover-secondary)] border border-[var(--accent-silver-muted)]/40 text-[var(--accent-silver)]"
 												}`}
 											>
 												{conn.status === "tested"

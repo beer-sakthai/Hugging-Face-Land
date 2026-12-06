@@ -15,6 +15,7 @@ import { PipelineStatusIndicator } from "./components/hf/PipelineStatusIndicator
 import { PipelineResyncProgress } from "./components/hf/PipelineResyncProgress";
 import { FooterResyncSparkline } from "./components/hf/FooterResyncSparkline";
 import { FooterQuickActionsMenu } from "./components/hf/FooterQuickActionsMenu";
+import { ThemeSwitcher } from "./components/hf/ThemeSwitcher";
 import { CommandPaletteModal } from "./components/hf/CommandPaletteModal";
 import { UxToastRack, type UxToastItem } from "./components/hf/UxToastRack";
 import { QaAndShipView } from "./components/qa/QaAndShipView";
@@ -101,15 +102,26 @@ import {
 	DEFAULT_QUICK_ACTIONS_STATE,
 	ESTIMATED_RESYNC_MS,
 	MAX_RESYNC_RETRIES,
+	RESYNC_ERROR_LOG_STORAGE_KEY,
+	appendResyncErrorLog,
 	applyQuickActionUpdate,
 	computeInterpolatedResyncProgress,
 	computeResyncRetryDecision,
 	formatResyncDuration,
+	mergeResyncErrorLogs,
+	normalizeResyncErrorLog,
 	type PipelineSyncStatus,
 	type QuickActionsState,
+	type ResyncErrorLogEntry,
 	type ResyncProgressState,
 } from "./lib/quickActionsEngine";
 import type { CommandPaletteItem } from "./lib/uxNavigationEngine";
+import {
+	applyThemeToRoot,
+	persistTheme,
+	readPersistedTheme,
+	type ThemeVariant,
+} from "./lib/themeEngine";
 
 const DEFAULT_SPATIAL_STATE: SpatialLayoutStatePayload = {
 	presetId: "initial-overlaps",
@@ -124,6 +136,7 @@ function App() {
 	const footerRef = useRef<HTMLElement | null>(null);
 	const [activeSection, setActiveSection] =
 		useState<HfLandSection>("dashboard-migration");
+	const [theme, setTheme] = useState<ThemeVariant>(() => readPersistedTheme());
 	const [quickActionsOpen, setQuickActionsOpen] = useState(false);
 	const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
 	const [ecosystemProductId, setEcosystemProductId] = useState<string>("hub");
@@ -162,18 +175,112 @@ function App() {
 	const [loading, setLoading] = useState(true);
 	const [errorBanner, setErrorBanner] = useState<string | null>(null);
 
+	const toastTimersRef = useRef<
+		Map<string, { timerId: number; remainingMs: number; startedAt: number }>
+	>(new Map());
+
 	const dismissToast = useCallback((id: string) => {
+		const entry = toastTimersRef.current.get(id);
+		if (entry) {
+			window.clearTimeout(entry.timerId);
+			toastTimersRef.current.delete(id);
+		}
 		setToasts((prev) => prev.filter((item) => item.id !== id));
 	}, []);
 
-	const pushToast = useCallback((toast: Omit<UxToastItem, "id">) => {
-		const id = `toast-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
-		setToasts((prev) => [...prev.slice(-1), { ...toast, id }]);
-		const durationMs = toast.onUndo ? 6500 : 3500;
-		window.setTimeout(() => {
-			setToasts((prev) => prev.filter((item) => item.id !== id));
-		}, durationMs);
+	const scheduleToastDismiss = useCallback(
+		(id: string, durationMs: number) => {
+			const existing = toastTimersRef.current.get(id);
+			if (existing) {
+				window.clearTimeout(existing.timerId);
+			}
+			const timerId = window.setTimeout(() => {
+				toastTimersRef.current.delete(id);
+				setToasts((prev) => prev.filter((item) => item.id !== id));
+			}, durationMs);
+			toastTimersRef.current.set(id, {
+				timerId,
+				remainingMs: durationMs,
+				startedAt: Date.now(),
+			});
+		},
+		[],
+	);
+
+	const pauseToastTimer = useCallback((id: string) => {
+		const entry = toastTimersRef.current.get(id);
+		if (!entry) return;
+		window.clearTimeout(entry.timerId);
+		const elapsed = Date.now() - entry.startedAt;
+		const remaining = Math.max(1200, entry.remainingMs - elapsed);
+		toastTimersRef.current.set(id, {
+			timerId: -1,
+			remainingMs: remaining,
+			startedAt: Date.now(),
+		});
 	}, []);
+
+	const resumeToastTimer = useCallback(
+		(id: string) => {
+			const entry = toastTimersRef.current.get(id);
+			if (!entry || entry.timerId !== -1) return;
+			scheduleToastDismiss(id, entry.remainingMs);
+		},
+		[scheduleToastDismiss],
+	);
+
+	const pushToast = useCallback(
+		(toast: Omit<UxToastItem, "id">) => {
+			const id = `toast-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+			setToasts((prev) => {
+				const kept = prev.slice(-2);
+				const keptIds = new Set(kept.map((item) => item.id));
+				for (const [existingId, timerEntry] of toastTimersRef.current.entries()) {
+					if (!keptIds.has(existingId)) {
+						window.clearTimeout(timerEntry.timerId);
+						toastTimersRef.current.delete(existingId);
+					}
+				}
+				return [...kept, { ...toast, id }];
+			});
+			const durationMs =
+				toast.durationMs ??
+				(toast.onAction ? 11000 : toast.onUndo ? 6500 : 3800);
+			scheduleToastDismiss(id, durationMs);
+		},
+		[scheduleToastDismiss],
+	);
+
+	useEffect(() => {
+		const timers = toastTimersRef.current;
+		return () => {
+			for (const entry of timers.values()) {
+				window.clearTimeout(entry.timerId);
+			}
+			timers.clear();
+		};
+	}, []);
+
+	useEffect(() => {
+		applyThemeToRoot(theme, undefined, { animate: false });
+	}, [theme]);
+
+	const handleChangeTheme = useCallback(
+		(next: ThemeVariant) => {
+			if (next === theme) return;
+			setTheme(next);
+			applyThemeToRoot(next, undefined, { animate: true });
+			persistTheme(next);
+			pushToast({
+				message:
+					next === "light-neutral"
+						? "Switched to Light Neutral theme"
+						: "Switched to Obsidian theme",
+				tone: "gold",
+			});
+		},
+		[theme, pushToast],
+	);
 
 	useEffect(() => {
 		const handleGlobalShortcut = (event: KeyboardEvent) => {
@@ -183,6 +290,25 @@ function App() {
 			) {
 				event.preventDefault();
 				setCommandPaletteOpen((prev) => !prev);
+				return;
+			}
+			if (
+				event.key === "/" &&
+				!event.metaKey &&
+				!event.ctrlKey &&
+				!event.altKey
+			) {
+				const target = event.target as HTMLElement | null;
+				const tag = target?.tagName?.toLowerCase();
+				const isEditable =
+					tag === "input" ||
+					tag === "textarea" ||
+					tag === "select" ||
+					Boolean(target?.isContentEditable);
+				if (!isEditable) {
+					event.preventDefault();
+					setCommandPaletteOpen(true);
+				}
 			}
 		};
 		window.addEventListener("keydown", handleGlobalShortcut);
@@ -220,6 +346,51 @@ function App() {
 		? { ...(quickActionsData ?? DEFAULT_QUICK_ACTIONS_STATE), syncStatus: "offline" }
 		: (quickActionsData ?? DEFAULT_QUICK_ACTIONS_STATE);
 
+	const [localErrorLog, setLocalErrorLog] = useState<ResyncErrorLogEntry[]>(() => {
+		try {
+			const raw = window.localStorage.getItem(RESYNC_ERROR_LOG_STORAGE_KEY);
+			if (!raw) return [];
+			return normalizeResyncErrorLog(JSON.parse(raw));
+		} catch {
+			return [];
+		}
+	});
+
+	const persistLocalErrorLog = useCallback(
+		(
+			nextOrUpdater:
+				| ResyncErrorLogEntry[]
+				| ((prev: ResyncErrorLogEntry[]) => ResyncErrorLogEntry[]),
+		) => {
+			setLocalErrorLog((prev) => {
+				const rawNext =
+					typeof nextOrUpdater === "function"
+						? nextOrUpdater(prev)
+						: nextOrUpdater;
+				const normalized = normalizeResyncErrorLog(rawNext);
+				try {
+					if (normalized.length === 0) {
+						window.localStorage.removeItem(RESYNC_ERROR_LOG_STORAGE_KEY);
+					} else {
+						window.localStorage.setItem(
+							RESYNC_ERROR_LOG_STORAGE_KEY,
+							JSON.stringify(normalized),
+						);
+					}
+				} catch {
+					// Ignore storage quota or private-mode restrictions
+				}
+				return normalized;
+			});
+		},
+		[],
+	);
+
+	const effectiveErrorLog = mergeResyncErrorLogs(
+		quickActionsState.errorLog ?? [],
+		localErrorLog,
+	);
+
 	useEffect(() => {
 		autoRetryOnFailureRef.current = quickActionsState.autoRetryOnFailure;
 	}, [quickActionsState.autoRetryOnFailure]);
@@ -231,6 +402,7 @@ function App() {
 			autoSyncEnabled?: boolean;
 			autoRetryOnFailure?: boolean;
 			resyncNow?: boolean;
+			clearErrorLog?: boolean;
 		}) => {
 			const res = await fetch("/api/quick-actions/state", {
 				method: "PATCH",
@@ -242,6 +414,15 @@ function App() {
 		},
 		onSuccess: (next, variables) => {
 			queryClient.setQueryData(["quick-actions-state"], next);
+			if (variables.clearErrorLog) {
+				persistLocalErrorLog([]);
+				pendingFailedResyncsRef.current = [];
+				pushToast({
+					message: "Pipeline error history cleared",
+					tone: "silver",
+				});
+				return;
+			}
 			if (variables.resyncNow) {
 				void queryClient.invalidateQueries({
 					queryKey: ["dashboard-migration-state"],
@@ -295,7 +476,26 @@ function App() {
 				});
 			}
 		},
+		onError: () => {
+			pushToast({
+				message: "Unable to save pipeline setting — check server connection",
+				tone: "copper",
+			});
+		},
 	});
+
+	const handleClearErrorLog = useCallback(() => {
+		persistLocalErrorLog([]);
+		pendingFailedResyncsRef.current = [];
+		queryClient.setQueryData<QuickActionsState>(
+			["quick-actions-state"],
+			(prev) =>
+				applyQuickActionUpdate(prev ?? DEFAULT_QUICK_ACTIONS_STATE, {
+					clearErrorLog: true,
+				}),
+		);
+		quickActionsMutation.mutate({ clearErrorLog: true });
+	}, [persistLocalErrorLog, queryClient, quickActionsMutation]);
 
 	useEffect(() => {
 		return () => {
@@ -315,7 +515,14 @@ function App() {
 		null,
 	);
 	const pendingFailedResyncsRef = useRef<
-		Array<{ durationMs: number; timestamp: number }>
+		Array<{
+			durationMs: number;
+			timestamp: number;
+			message: string;
+			stageId?: string;
+			stageLabel?: string;
+			attempt?: number;
+		}>
 	>([]);
 
 	const runPipelineResync = useCallback(
@@ -367,6 +574,10 @@ function App() {
 			}, 50);
 
 			let scheduledAutoRetry = false;
+			let activeStage = {
+				stageId: "checkpoint-cursor",
+				stageLabel: "Verifying stream cursors",
+			};
 			try {
 				const priorFailures =
 					pendingFailedResyncsRef.current.length > 0
@@ -378,9 +589,14 @@ function App() {
 					body: JSON.stringify(priorFailures ? { priorFailures } : {}),
 				});
 				if (!res.ok || !res.body) {
-					throw new Error("Pipeline re-sync stream failed");
+					throw new Error(
+						res.status >= 400
+							? `Pipeline re-sync stream failed (HTTP ${res.status})`
+							: "Pipeline re-sync stream failed",
+					);
 				}
 				pendingFailedResyncsRef.current = [];
+				persistLocalErrorLog([]);
 
 				const reader = res.body.getReader();
 				const decoder = new TextDecoder();
@@ -416,6 +632,12 @@ function App() {
 								finalState = evt.state;
 							}
 							if (evt.type === "start" || evt.type === "stage") {
+								if (evt.stageId || evt.stageLabel) {
+									activeStage = {
+										stageId: evt.stageId ?? activeStage.stageId,
+										stageLabel: evt.stageLabel ?? activeStage.stageLabel,
+									};
+								}
 								if (typeof evt.progressPct === "number") {
 									resyncReportedPctRef.current = Math.max(
 										resyncReportedPctRef.current,
@@ -448,7 +670,9 @@ function App() {
 				}
 
 				if (!sawDone) {
-					throw new Error("Pipeline re-sync stream disconnected early");
+					throw new Error(
+						`Pipeline re-sync stream disconnected early during ${activeStage.stageLabel}`,
+					);
 				}
 
 				if (resyncTimerRef.current !== null) {
@@ -500,26 +724,82 @@ function App() {
 						prev.phase === "complete" ? { ...prev, phase: "idle" } : prev,
 					);
 				}, 7000);
-			} catch {
+			} catch (err) {
 				if (resyncTimerRef.current !== null) {
 					window.clearInterval(resyncTimerRef.current);
 					resyncTimerRef.current = null;
 				}
 				const failedAt = Date.now();
 				const failedDurationMs = Math.max(1, failedAt - startedAt);
+				const failureMessage =
+					err instanceof Error && err.message.trim().length > 0
+						? err.message.trim()
+						: "Pipeline re-sync stream failed";
+				const failureRecord = {
+					durationMs: failedDurationMs,
+					timestamp: failedAt,
+					message: failureMessage,
+					stageId: activeStage.stageId,
+					stageLabel: activeStage.stageLabel,
+					attempt,
+				};
+				const entryId = `resync-err-${failedAt}`;
 				pendingFailedResyncsRef.current = [
 					...pendingFailedResyncsRef.current.slice(-4),
-					{ durationMs: failedDurationMs, timestamp: failedAt },
+					failureRecord,
 				];
+				persistLocalErrorLog((prev) =>
+					appendResyncErrorLog(prev, {
+						id: entryId,
+						timestamp: failedAt,
+						message: failureMessage,
+						stageId: activeStage.stageId,
+						stageLabel: activeStage.stageLabel,
+						durationMs: failedDurationMs,
+						attempt,
+					}),
+				);
 				queryClient.setQueryData<QuickActionsState>(
 					["quick-actions-state"],
 					(prev) =>
 						applyQuickActionUpdate(
 							prev ?? DEFAULT_QUICK_ACTIONS_STATE,
-							{ failedResyncDurationMs: failedDurationMs },
+							{
+								failedResyncDurationMs: failedDurationMs,
+								failedResyncMessage: failureMessage,
+								failedStageId: activeStage.stageId,
+								failedStageLabel: activeStage.stageLabel,
+								failedAttempt: attempt,
+							},
 							failedAt,
 						),
 				);
+				void fetch("/api/quick-actions/state", {
+					method: "PATCH",
+					headers: { "Content-Type": "application/json" },
+					body: JSON.stringify({
+						failedResyncDurationMs: failedDurationMs,
+						failedResyncMessage: failureMessage,
+						failedStageId: activeStage.stageId,
+						failedStageLabel: activeStage.stageLabel,
+						failedAttempt: attempt,
+					}),
+				})
+					.then(async (patchRes) => {
+						if (!patchRes.ok) return;
+						const persisted = (await patchRes.json()) as QuickActionsState;
+						queryClient.setQueryData(["quick-actions-state"], persisted);
+						pendingFailedResyncsRef.current =
+							pendingFailedResyncsRef.current.filter(
+								(item) => item.timestamp !== failedAt,
+							);
+						persistLocalErrorLog((prev) =>
+							prev.filter((item) => item.id !== entryId),
+						);
+					})
+					.catch(() => {
+						// Backend unreachable; failure stays persisted in localStorage fallback until reconnected
+					});
 				const decision = computeResyncRetryDecision(
 					attempt,
 					autoRetryOnFailureRef.current,
@@ -533,7 +813,7 @@ function App() {
 						retryAttempt: decision.nextAttempt,
 						maxRetries: MAX_RESYNC_RETRIES,
 						nextRetryDelayMs: decision.delayMs,
-						errorMessage: "Intermittent network error — retrying automatically.",
+						errorMessage: `${failureMessage} — retrying automatically.`,
 					}));
 					pushToast({
 						message: `Intermittent network error — auto-retrying (${decision.nextAttempt}/${MAX_RESYNC_RETRIES})`,
@@ -550,7 +830,7 @@ function App() {
 						retryAttempt: attempt,
 						maxRetries: MAX_RESYNC_RETRIES,
 						nextRetryDelayMs: null,
-						errorMessage: "Unable to complete pipeline re-sync.",
+						errorMessage: failureMessage,
 					}));
 					pushToast({
 						message: "Pipeline re-sync failed — click Retry to try again",
@@ -563,7 +843,7 @@ function App() {
 				}
 			}
 		},
-		[pushToast, queryClient],
+		[persistLocalErrorLog, pushToast, queryClient],
 	);
 
 	useEffect(() => {
@@ -1338,14 +1618,144 @@ function App() {
 		}
 	};
 
+	const primaryTopNav: Array<{ id: HfLandSection; label: string }> = [
+		{ id: "dashboard-migration", label: "Pipelines" },
+		{ id: "design-docs", label: "Design Docs" },
+		{ id: "ecosystem-hub", label: "Ecosystem" },
+		{ id: "hf-design", label: "Design Studio" },
+		{ id: "llm-course", label: "Learn Hub" },
+	];
+
 	return (
 		<div className="min-h-screen bg-[var(--surface-obsidian)] text-[var(--accent-silver)] flex flex-col">
-			<main className="flex-1 w-full max-w-[1440px] mx-auto px-4 sm:px-6 py-8 sm:py-10">
+			<a
+				href="#main-content"
+				className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[60] focus:px-3 focus:py-1.5 focus:rounded-lg focus:bg-[var(--cta-bg)] focus:text-[var(--cta-ink)] focus:text-xs focus:font-semibold focus:shadow-lg"
+			>
+				Skip to main content
+			</a>
+			<header className="sticky top-0 z-40 border-b border-[var(--border-silver)] bg-[var(--surface-clover-dark)]/95 backdrop-blur-md">
+				<div className="max-w-[1440px] mx-auto px-3 sm:px-6 h-14 flex items-center justify-between gap-2 sm:gap-4 md:gap-8">
+					<button
+						type="button"
+						onClick={() => {
+							setActiveSection("dashboard-migration");
+							window.scrollTo({ top: 0, behavior: "smooth" });
+						}}
+						className="font-editorial text-base sm:text-lg font-semibold tracking-tight metallic-gold whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent-gold)] rounded"
+					>
+						Hugging Face Land
+					</button>
+
+					<nav
+						aria-label="Primary workspaces"
+						className="hidden md:flex items-center gap-6 h-full"
+					>
+						{primaryTopNav.map((item) => {
+							const active = activeSection === item.id;
+							return (
+								<button
+									key={item.id}
+									type="button"
+									aria-current={active ? "page" : undefined}
+									onClick={() => {
+										if (item.id === "llm-course") {
+											setActiveCourseId("catalog");
+										}
+										setActiveSection(item.id);
+										window.scrollTo({ top: 0, behavior: "smooth" });
+									}}
+									className={`relative h-full inline-flex items-center text-xs tracking-[0.01em] transition-colors cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-gold)] ${
+										active
+											? "text-[var(--accent-silver-brighter)] font-semibold"
+											: "font-medium text-[var(--accent-silver-muted)] hover:text-[var(--accent-silver)]"
+									}`}
+								>
+									<span>{item.label}</span>
+									{active && (
+										<span
+											aria-hidden="true"
+											className="absolute inset-x-0 bottom-0 h-[2px] bg-gradient-to-r from-[var(--accent-gold)] via-[var(--accent-gold-rich)] to-[var(--accent-copper)]"
+										/>
+									)}
+								</button>
+							);
+						})}
+					</nav>
+
+					<div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+						<ThemeSwitcher theme={theme} onChangeTheme={handleChangeTheme} />
+						<button
+							type="button"
+							onClick={() => setCommandPaletteOpen(true)}
+							aria-label="Open Command Palette"
+							data-testid="open-command-palette-btn"
+							className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg border border-[var(--border-silver)] bg-[var(--surface-control)] text-xs font-medium text-[var(--accent-silver)] hover:text-[var(--accent-gold)] hover:border-[var(--accent-gold)] transition-colors cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-gold)]"
+						>
+							<Command
+								className="w-3.5 h-3.5 text-[var(--accent-gold)]"
+								aria-hidden="true"
+							/>
+							<span className="hidden sm:inline">Jump</span>
+							<span className="font-mono text-[11px] text-[var(--accent-silver-muted)]">
+								⌘K
+							</span>
+						</button>
+					</div>
+				</div>
+
+				{/* Compact 1-tap mobile workspace navigation */}
+				<nav
+					aria-label="Mobile workspaces"
+					data-testid="mobile-workspace-nav"
+					className="md:hidden border-t border-[var(--border-silver)]/70 px-3 overflow-x-auto"
+				>
+					<div className="flex items-center gap-4 h-9 min-w-max">
+						{primaryTopNav.map((item) => {
+							const active = activeSection === item.id;
+							return (
+								<button
+									key={item.id}
+									type="button"
+									aria-current={active ? "page" : undefined}
+									onClick={() => {
+										if (item.id === "llm-course") {
+											setActiveCourseId("catalog");
+										}
+										setActiveSection(item.id);
+										window.scrollTo({ top: 0, behavior: "smooth" });
+									}}
+									className={`relative h-full inline-flex items-center text-xs tracking-[0.01em] transition-colors cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-gold)] ${
+										active
+											? "text-[var(--accent-silver-brighter)] font-semibold"
+											: "font-medium text-[var(--accent-silver-muted)] hover:text-[var(--accent-silver)]"
+									}`}
+								>
+									<span>{item.label}</span>
+									{active && (
+										<span
+											aria-hidden="true"
+											className="absolute inset-x-0 bottom-0 h-[2px] bg-gradient-to-r from-[var(--accent-gold)] via-[var(--accent-gold-rich)] to-[var(--accent-copper)]"
+										/>
+									)}
+								</button>
+							);
+						})}
+					</div>
+				</nav>
+				<div className="h-px w-full metallic-hairline" aria-hidden="true" />
+			</header>
+
+			<main
+				id="main-content"
+				tabIndex={-1}
+				className="flex-1 w-full max-w-[1440px] mx-auto px-4 sm:px-6 py-6 sm:py-10 focus:outline-none"
+			>
 				{quickActionsState.maintenanceMode && (
 					<div
 						role="status"
 						aria-live="polite"
-						className="mb-6 px-4 py-2.5 rounded-xl bg-[#1a110c] border border-[var(--accent-copper)]/55 text-xs text-[var(--accent-silver)] flex flex-wrap items-center justify-between gap-3"
+						className="mb-6 px-4 py-2.5 rounded-xl bg-[var(--surface-critical)] border border-[var(--accent-copper)]/55 text-xs text-[var(--accent-silver)] flex flex-wrap items-center justify-between gap-3"
 					>
 						<span>
 							<strong className="font-semibold text-[var(--accent-copper)]">
@@ -1368,13 +1778,13 @@ function App() {
 				{errorBanner && (
 					<div
 						role="alert"
-						className="mb-6 px-4 py-3 rounded-xl bg-[#221510] border border-[var(--accent-copper)]/55 text-xs font-medium text-[#FAD4BE] flex items-center justify-between gap-4"
+						className="mb-6 px-4 py-3 rounded-xl bg-[var(--surface-critical)] border border-[var(--accent-copper)]/55 text-xs font-medium text-[var(--accent-copper)] flex items-center justify-between gap-4"
 					>
 						<span>{errorBanner}</span>
 						<button
 							type="button"
 							onClick={() => setErrorBanner(null)}
-							className="text-[var(--accent-gold)] hover:text-white underline cursor-pointer shrink-0"
+							className="text-[var(--accent-gold)] hover:text-[var(--accent-silver)] underline cursor-pointer shrink-0"
 						>
 							Dismiss
 						</button>
@@ -1446,6 +1856,17 @@ function App() {
 						onToggleCatalogUnit={handleToggleCatalogUnit}
 						onToggleBookmarkCourse={handleToggleBookmarkCourse}
 					/>
+				) : activeSection === "blueprint" ? (
+					<HfBlueprintView
+						activeTaskId={activeTaskId}
+						identity={identity}
+						trainingConfig={trainingConfig}
+						servingMode={servingMode}
+						checklistState={checklistState}
+						onSelectTask={setActiveTaskId}
+						onToggleChecklist={handleToggleChecklist}
+						onToast={pushToast}
+					/>
 				) : (
 					<div className="surface-clover-secondary border rounded-2xl p-2 sm:p-3">
 						<div className="bg-[#FAF9F6] text-slate-950 rounded-xl border border-[var(--border-clover)] p-5 sm:p-7">
@@ -1461,16 +1882,6 @@ function App() {
 										setActiveSection(sec);
 										window.scrollTo({ top: 0, behavior: "smooth" });
 									}}
-								/>
-							) : activeSection === "blueprint" ? (
-								<HfBlueprintView
-									activeTaskId={activeTaskId}
-									identity={identity}
-									trainingConfig={trainingConfig}
-									servingMode={servingMode}
-									checklistState={checklistState}
-									onSelectTask={setActiveTaskId}
-									onToggleChecklist={handleToggleChecklist}
 								/>
 							) : activeSection === "data-train" ? (
 								<HfDataTrainView
@@ -1550,7 +1961,19 @@ function App() {
 								lastSyncedAt={quickActionsState.lastSyncedAt}
 								maintenanceMode={quickActionsState.maintenanceMode}
 								resyncHistory={quickActionsState.resyncHistory}
-								onClick={() => setQuickActionsOpen((prev) => !prev)}
+								errorLog={effectiveErrorLog}
+								latestCiRun={quickActionsState.latestCiRun}
+								resyncing={
+									resyncProgress.phase === "running" ||
+									resyncProgress.phase === "retrying"
+								}
+								clearingErrorLog={
+									quickActionsMutation.isPending &&
+									quickActionsMutation.variables?.clearErrorLog === true
+								}
+								onTriggerResync={() => void runPipelineResync(0)}
+								onClearErrorLog={handleClearErrorLog}
+								onOpenQuickActions={() => setQuickActionsOpen(true)}
 							/>
 							<PipelineResyncProgress
 								resync={resyncProgress}
@@ -1567,22 +1990,6 @@ function App() {
 						</div>
 
 						<div className="flex flex-wrap items-center gap-2.5">
-							<button
-								type="button"
-								onClick={() => setCommandPaletteOpen(true)}
-								aria-label="Open Command Palette"
-								className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--border-clover)] bg-[#070707] text-xs font-medium text-[var(--accent-silver-muted)] hover:text-[var(--accent-gold)] hover:border-[var(--accent-gold)] transition-colors cursor-pointer whitespace-nowrap shrink-0"
-							>
-								<Command
-									className="w-3.5 h-3.5 text-[var(--accent-gold)]"
-									aria-hidden="true"
-								/>
-								<span>Jump</span>
-								<span className="font-mono text-[11px] text-[var(--accent-silver-muted)]">
-									⌘K
-								</span>
-							</button>
-
 							<FooterQuickActionsMenu
 								open={quickActionsOpen}
 								onOpenChange={setQuickActionsOpen}
@@ -1600,7 +2007,7 @@ function App() {
 
 					<nav
 						aria-label="Workspace navigation"
-						className="flex flex-wrap items-center gap-1.5 rounded-xl border border-[var(--border-clover-strong)] bg-[#070707] px-2.5 py-1.5 shadow-[0_0_24px_-12px_rgba(217,167,62,0.3)]"
+						className="flex flex-wrap items-center gap-x-1 gap-y-1.5 pt-3 border-t border-[var(--border-silver)]"
 					>
 						<button
 							type="button"
@@ -1608,10 +2015,10 @@ function App() {
 								setActiveSection("design-docs");
 								window.scrollTo({ top: 0, behavior: "smooth" });
 							}}
-							className={`px-3 py-1 rounded-full transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+							className={`px-2.5 py-1 rounded-md transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
 								activeSection === "design-docs"
-									? "bg-[#1A1610] text-[var(--accent-gold)] border border-[var(--accent-gold-rich)]/55 font-medium"
-									: "text-[var(--accent-silver-muted)] hover:bg-[#141210] hover:text-[var(--accent-silver)] border border-transparent"
+									? "bg-[var(--surface-active)] text-[var(--accent-silver-brighter)] font-semibold"
+									: "text-[var(--accent-silver-muted)] hover:bg-[var(--surface-clover-hover)] hover:text-[var(--accent-silver)]"
 							}`}
 						>
 							Design Docs
@@ -1622,10 +2029,10 @@ function App() {
 								setActiveSection("ecosystem-hub");
 								window.scrollTo({ top: 0, behavior: "smooth" });
 							}}
-							className={`px-3 py-1 rounded-full transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+							className={`px-2.5 py-1 rounded-md transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
 								activeSection === "ecosystem-hub"
-									? "bg-[#1A1610] text-[var(--accent-gold)] border border-[var(--accent-gold-rich)]/55 font-medium"
-									: "text-[var(--accent-silver-muted)] hover:bg-[#141210] hover:text-[var(--accent-silver)] border border-transparent"
+									? "bg-[var(--surface-active)] text-[var(--accent-silver-brighter)] font-semibold"
+									: "text-[var(--accent-silver-muted)] hover:bg-[var(--surface-clover-hover)] hover:text-[var(--accent-silver)]"
 							}`}
 						>
 							HF Ecosystem (38)
@@ -1636,10 +2043,10 @@ function App() {
 								setActiveSection("dashboard-migration");
 								window.scrollTo({ top: 0, behavior: "smooth" });
 							}}
-							className={`px-3 py-1 rounded-full transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+							className={`px-2.5 py-1 rounded-md transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
 								activeSection === "dashboard-migration"
-									? "bg-[#1A1610] text-[var(--accent-gold)] border border-[var(--accent-gold-rich)]/55 font-medium"
-									: "text-[var(--accent-silver-muted)] hover:bg-[#141210] hover:text-[var(--accent-silver)] border border-transparent"
+									? "bg-[var(--surface-active)] text-[var(--accent-silver-brighter)] font-semibold"
+									: "text-[var(--accent-silver-muted)] hover:bg-[var(--surface-clover-hover)] hover:text-[var(--accent-silver)]"
 							}`}
 						>
 							Pipeline Health &amp; Migration
@@ -1650,10 +2057,10 @@ function App() {
 								setActiveSection("hf-design");
 								window.scrollTo({ top: 0, behavior: "smooth" });
 							}}
-							className={`px-3 py-1 rounded-full transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+							className={`px-2.5 py-1 rounded-md transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
 								activeSection === "hf-design"
-									? "bg-[#1A1610] text-[var(--accent-gold)] border border-[var(--accent-gold-rich)]/55 font-medium"
-									: "text-[var(--accent-silver-muted)] hover:bg-[#141210] hover:text-[var(--accent-silver)] border border-transparent"
+									? "bg-[var(--surface-active)] text-[var(--accent-silver-brighter)] font-semibold"
+									: "text-[var(--accent-silver-muted)] hover:bg-[var(--surface-clover-hover)] hover:text-[var(--accent-silver)]"
 							}`}
 						>
 							HF Design Studio
@@ -1664,10 +2071,10 @@ function App() {
 								setActiveSection("spatial-studio");
 								window.scrollTo({ top: 0, behavior: "smooth" });
 							}}
-							className={`px-3 py-1 rounded-full transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+							className={`px-2.5 py-1 rounded-md transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
 								activeSection === "spatial-studio"
-									? "bg-[#1A1610] text-[var(--accent-gold)] border border-[var(--accent-gold-rich)]/55 font-medium"
-									: "text-[var(--accent-silver-muted)] hover:bg-[#141210] hover:text-[var(--accent-silver)] border border-transparent"
+									? "bg-[var(--surface-active)] text-[var(--accent-silver-brighter)] font-semibold"
+									: "text-[var(--accent-silver-muted)] hover:bg-[var(--surface-clover-hover)] hover:text-[var(--accent-silver)]"
 							}`}
 						>
 							3D Spatial Studio
@@ -1678,10 +2085,10 @@ function App() {
 								setActiveSection("family-tree");
 								window.scrollTo({ top: 0, behavior: "smooth" });
 							}}
-							className={`px-3 py-1 rounded-full transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+							className={`px-2.5 py-1 rounded-md transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
 								activeSection === "family-tree"
-									? "bg-[#1A1610] text-[var(--accent-gold)] border border-[var(--accent-gold-rich)]/55 font-medium"
-									: "text-[var(--accent-silver-muted)] hover:bg-[#141210] hover:text-[var(--accent-silver)] border border-transparent"
+									? "bg-[var(--surface-active)] text-[var(--accent-silver-brighter)] font-semibold"
+									: "text-[var(--accent-silver-muted)] hover:bg-[var(--surface-clover-hover)] hover:text-[var(--accent-silver)]"
 							}`}
 						>
 							Family &amp; Link Tree
@@ -1693,10 +2100,10 @@ function App() {
 								setActiveSection("llm-course");
 								window.scrollTo({ top: 0, behavior: "smooth" });
 							}}
-							className={`px-3 py-1 rounded-full transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+							className={`px-2.5 py-1 rounded-md transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
 								activeSection === "llm-course" && activeCourseId === "catalog"
-									? "bg-[#1A1610] text-[var(--accent-gold)] border border-[var(--accent-gold-rich)]/55 font-medium"
-									: "text-[var(--accent-silver-muted)] hover:bg-[#141210] hover:text-[var(--accent-silver)] border border-transparent"
+									? "bg-[var(--surface-active)] text-[var(--accent-silver-brighter)] font-semibold"
+									: "text-[var(--accent-silver-muted)] hover:bg-[var(--surface-clover-hover)] hover:text-[var(--accent-silver)]"
 							}`}
 						>
 							Learn Hub (12 Courses)
@@ -1704,12 +2111,12 @@ function App() {
 						<button
 							type="button"
 							onClick={handleJumpToChapterQuiz}
-							className={`px-3 py-1 rounded-full transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+							className={`px-2.5 py-1 rounded-md transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
 								activeSection === "llm-course" &&
 								activeCourseId === "llm-course" &&
 								activeLessonId === "ch1-7"
-									? "bg-[#1A1610] text-[var(--accent-copper)] border border-[var(--accent-copper)]/55 font-medium"
-									: "text-[var(--accent-silver-muted)] hover:bg-[#141210] hover:text-[var(--accent-copper)] border border-transparent"
+									? "bg-[var(--surface-active)] text-[var(--accent-silver-brighter)] font-semibold"
+									: "text-[var(--accent-silver-muted)] hover:bg-[var(--surface-clover-hover)] hover:text-[var(--accent-copper)]"
 							}`}
 						>
 							Chapter 1 Quiz
@@ -1720,10 +2127,10 @@ function App() {
 								setActiveSection("overview");
 								window.scrollTo({ top: 0, behavior: "smooth" });
 							}}
-							className={`px-3 py-1 rounded-full transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+							className={`px-2.5 py-1 rounded-md transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
 								activeSection === "overview"
-									? "bg-[#1A1610] text-[var(--accent-gold)] border border-[var(--accent-gold-rich)]/55 font-medium"
-									: "text-[var(--accent-silver-muted)] hover:bg-[#141210] hover:text-[var(--accent-silver)] border border-transparent"
+									? "bg-[var(--surface-active)] text-[var(--accent-silver-brighter)] font-semibold"
+									: "text-[var(--accent-silver-muted)] hover:bg-[var(--surface-clover-hover)] hover:text-[var(--accent-silver)]"
 							}`}
 						>
 							Overview
@@ -1734,10 +2141,10 @@ function App() {
 								setActiveSection("blueprint");
 								window.scrollTo({ top: 0, behavior: "smooth" });
 							}}
-							className={`px-3 py-1 rounded-full transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+							className={`px-2.5 py-1 rounded-md transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
 								activeSection === "blueprint"
-									? "bg-[#1A1610] text-[var(--accent-gold)] border border-[var(--accent-gold-rich)]/55 font-medium"
-									: "text-[var(--accent-silver-muted)] hover:bg-[#141210] hover:text-[var(--accent-silver)] border border-transparent"
+									? "bg-[var(--surface-active)] text-[var(--accent-silver-brighter)] font-semibold"
+									: "text-[var(--accent-silver-muted)] hover:bg-[var(--surface-clover-hover)] hover:text-[var(--accent-silver)]"
 							}`}
 						>
 							Six-Phase Blueprint
@@ -1748,13 +2155,13 @@ function App() {
 								setActiveSection("data-train");
 								window.scrollTo({ top: 0, behavior: "smooth" });
 							}}
-							className={`px-3 py-1 rounded-full transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+							className={`px-2.5 py-1 rounded-md transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
 								activeSection === "data-train"
-									? "bg-[#1A1610] text-[var(--accent-gold)] border border-[var(--accent-gold-rich)]/55 font-medium"
-									: "text-[var(--accent-silver-muted)] hover:bg-[#141210] hover:text-[var(--accent-silver)] border border-transparent"
+									? "bg-[var(--surface-active)] text-[var(--accent-silver-brighter)] font-semibold"
+									: "text-[var(--accent-silver-muted)] hover:bg-[var(--surface-clover-hover)] hover:text-[var(--accent-silver)]"
 							}`}
 						>
-							Dataset & Train
+							Dataset &amp; Train
 						</button>
 						<button
 							type="button"
@@ -1762,10 +2169,10 @@ function App() {
 								setActiveSection("inference-lab");
 								window.scrollTo({ top: 0, behavior: "smooth" });
 							}}
-							className={`px-3 py-1 rounded-full transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+							className={`px-2.5 py-1 rounded-md transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
 								activeSection === "inference-lab"
-									? "bg-[#1A1610] text-[var(--accent-gold)] border border-[var(--accent-gold-rich)]/55 font-medium"
-									: "text-[var(--accent-silver-muted)] hover:bg-[#141210] hover:text-[var(--accent-silver)] border border-transparent"
+									? "bg-[var(--surface-active)] text-[var(--accent-silver-brighter)] font-semibold"
+									: "text-[var(--accent-silver-muted)] hover:bg-[var(--surface-clover-hover)] hover:text-[var(--accent-silver)]"
 							}`}
 						>
 							Inference Lab
@@ -1776,13 +2183,13 @@ function App() {
 								setActiveSection("ship-scale");
 								window.scrollTo({ top: 0, behavior: "smooth" });
 							}}
-							className={`px-3 py-1 rounded-full transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+							className={`px-2.5 py-1 rounded-md transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
 								activeSection === "ship-scale"
-									? "bg-[#1A1610] text-[var(--accent-gold)] border border-[var(--accent-gold-rich)]/55 font-medium"
-									: "text-[var(--accent-silver-muted)] hover:bg-[#141210] hover:text-[var(--accent-silver)] border border-transparent"
+									? "bg-[var(--surface-active)] text-[var(--accent-silver-brighter)] font-semibold"
+									: "text-[var(--accent-silver-muted)] hover:bg-[var(--surface-clover-hover)] hover:text-[var(--accent-silver)]"
 							}`}
 						>
-							Ops & QA
+							Ops &amp; QA
 						</button>
 					</nav>
 				</div>
@@ -1793,7 +2200,7 @@ function App() {
 					type="button"
 					onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
 					aria-label="Back to top"
-					className={`fixed right-5 sm:right-6 z-30 inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[var(--border-clover-strong)] bg-[#0c0b09]/95 text-xs font-medium text-[var(--accent-silver)] hover:text-[var(--accent-gold)] hover:border-[var(--accent-gold)] shadow-[0_14px_30px_-10px_rgba(0,0,0,0.9)] transition-all cursor-pointer ${
+					className={`fixed right-5 sm:right-6 z-30 inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[var(--border-clover-strong)] bg-[var(--surface-popover)] text-xs font-medium text-[var(--accent-silver)] hover:text-[var(--accent-gold)] hover:border-[var(--accent-gold)] shadow-[var(--shadow-elevated)] transition-all cursor-pointer ${
 						toasts.length > 0 ? "bottom-24" : "bottom-5"
 					}`}
 				>
@@ -1808,7 +2215,12 @@ function App() {
 				onSelectItem={handleSelectCommandItem}
 			/>
 
-			<UxToastRack toasts={toasts} onDismiss={dismissToast} />
+			<UxToastRack
+				toasts={toasts}
+				onDismiss={dismissToast}
+				onPauseTimer={pauseToastTimer}
+				onResumeTimer={resumeToastTimer}
+			/>
 		</div>
 	);
 }

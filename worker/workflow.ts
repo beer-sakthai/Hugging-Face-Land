@@ -61,8 +61,7 @@ const DEFAULT_APPROVAL_TIMEOUT_MS = 60 * 60 * 1000;
 /**
  * GeminiWorkflowRunner
  *
- * Replaces the legacy Cloudflare WorkflowEntrypoint with a server-side
- * Gemini-powered multi-step orchestrator using @google/genai.
+ * Server-side Gemini-powered multi-step workflow orchestrator using @google/genai.
  */
 export class GeminiWorkflowRunner {
 	readonly store: GeminiWorkflowStore;

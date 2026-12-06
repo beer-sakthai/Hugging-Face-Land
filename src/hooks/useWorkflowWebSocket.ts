@@ -6,7 +6,7 @@ import type {
 	WorkflowUpdateMessage,
 } from "../types";
 
-type Action =
+export type WorkflowAction =
 	| { type: "CONNECTED" }
 	| { type: "DISCONNECTED" }
 	| { type: "UPDATE"; payload: WorkflowUpdateMessage }
@@ -18,7 +18,7 @@ function buildInitialStatuses(): Record<string, StepStatus> {
 	);
 }
 
-const initialState: WorkflowState = {
+export const initialWorkflowState: WorkflowState = {
 	instanceId: null,
 	serviceId: null,
 	serviceName: null,
@@ -31,7 +31,10 @@ const initialState: WorkflowState = {
 	decisionNote: undefined,
 };
 
-function workflowReducer(state: WorkflowState, action: Action): WorkflowState {
+export function workflowReducer(
+	state: WorkflowState,
+	action: WorkflowAction,
+): WorkflowState {
 	switch (action.type) {
 		case "CONNECTED":
 			return { ...state, wsConnected: true };
@@ -55,7 +58,7 @@ function workflowReducer(state: WorkflowState, action: Action): WorkflowState {
 
 		case "RESET":
 			return {
-				...initialState,
+				...initialWorkflowState,
 				stepStatuses: buildInitialStatuses(),
 			};
 
@@ -68,7 +71,7 @@ export function useWorkflowWebSocket(
 	instanceId: string | null,
 	onTerminalState?: (snapshot: WorkflowUpdateMessage) => void,
 ): WorkflowState {
-	const [state, dispatch] = useReducer(workflowReducer, initialState);
+	const [state, dispatch] = useReducer(workflowReducer, initialWorkflowState);
 
 	useEffect(() => {
 		if (!instanceId) {

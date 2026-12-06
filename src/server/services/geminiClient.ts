@@ -134,10 +134,12 @@ export async function generateFreeJson<T>(params: {
 	};
 }
 
+const COMPARE_STREAM_SYSTEM_INSTRUCTION =
+	"Provide a crisp, accurate, well-structured technical response.";
+
 export async function streamFreeModel(params: {
 	model: FreeGeminiModelId;
 	prompt: string;
-	systemInstruction?: string;
 	onDelta: (delta: string) => void;
 }): Promise<{
 	ttftMs: number;
@@ -158,9 +160,7 @@ export async function streamFreeModel(params: {
 		model,
 		contents: params.prompt,
 		config: {
-			systemInstruction:
-				params.systemInstruction?.trim() ||
-				"Provide a crisp, accurate, well-structured technical response.",
+			systemInstruction: COMPARE_STREAM_SYSTEM_INSTRUCTION,
 			thinkingConfig: getThinkingConfigForModel(model),
 		},
 	});

@@ -1,21 +1,6 @@
 {
 	"name": "sak-workflows-team",
-	"description": "Interactive starter template demonstrating Cloudflare Workflows with real-time status updates",
-	"cloudflare": {
-		"label": "Workflows Starter",
-		"products": [
-			"Workers",
-			"Workflows",
-			"Durable Objects"
-		],
-		"categories": [
-			"starter"
-		],
-		"publish": true,
-		"preview_image_url": "https://imagedelivery.net/wSMYJvS3Xw-n339CbDyDIA/4380d39a-b907-437c-e784-500fcc10cb00/preview",
-		"preview_icon_url": "https://imagedelivery.net/wSMYJvS3Xw-n339CbDyDIA/6d6e9a49-5c10-4ef6-bfa8-b6577a656300/public",
-		"docs_url": "https://developers.cloudflare.com/workflows/"
-	},
+	"description": "Server-side Gemini workflow runtime and interactive engineering workbench",
 	"dependencies": {
 		"@google/genai": "^3.6.1",
 		"@tanstack/react-query": "^5.108.4",
@@ -69,7 +54,7 @@
 		"start": "node server.ts",
 		"lint": "eslint .",
 		"preview": "npm run build && NODE_ENV=production tsx server.ts",
-		"test": "tsx --test src/server/services/workspaceStateStore.test.ts src/server/middleware/apiHardening.test.ts src/lib/apiClient.test.ts src/lib/aiWorkspaceEngine.test.ts src/lib/designDocsEngine.test.ts src/lib/hfLiveHubEngine.test.ts src/lib/uxNavigationEngine.test.ts src/lib/quickActionsEngine.test.ts src/lib/hfEcosystemCatalog.test.ts src/lib/dashboardMigrationEngine.test.ts src/shared/hfDesignContracts.test.ts src/lib/spatialLayoutEngine.test.ts src/lib/familyTreeEngine.test.ts src/lib/inferenceLatencyAnalytics.test.ts src/lib/hfLearnCatalog.test.ts src/lib/llmCourseEngine.test.ts src/lib/bizOpsEngine.test.ts src/lib/codebaseAuditEngine.test.ts src/lib/qaLabEngine.test.ts src/lib/hfLandEngine.test.ts src/lib/patchingEngine.test.ts src/lib/architectureEngine.test.ts worker/workflow.test.ts"
+		"test": "tsx --test \"src/**/*.test.ts\" \"worker/**/*.test.ts\""
 	},
 	"type": "module"
 }

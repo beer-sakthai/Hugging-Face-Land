@@ -4,13 +4,34 @@ import {
 	DEFAULT_QUICK_ACTIONS_STATE,
 	RESYNC_PIPELINE_STAGES,
 	applyQuickActionUpdate,
+	createSeedCiTestRun,
 	createSeedResyncHistory,
+	normalizeCiTestRun,
+	normalizeResyncErrorLog,
 	type QuickActionsState,
 } from "../../lib/quickActionsEngine.ts";
 import {
 	workspaceStateStore,
 	type WorkspaceStateStore,
 } from "../services/workspaceStateStore.ts";
+
+const CiSuiteMetricSchema = z.object({
+	id: z.string().trim().min(1).max(64),
+	name: z.string().trim().min(1).max(80),
+	passed: z.number().int().min(0).max(100_000),
+	failed: z.number().int().min(0).max(100_000),
+	skipped: z.number().int().min(0).max(100_000),
+	durationMs: z.number().finite().positive().max(3_600_000),
+});
+
+const CiRunUpdateSchema = z.object({
+	runId: z.string().trim().min(1).max(40).optional(),
+	runNumber: z.number().int().min(1).max(1_000_000).optional(),
+	commitSha: z.string().trim().min(4).max(12).optional(),
+	branch: z.string().trim().min(1).max(60).optional(),
+	completedAt: z.number().finite().positive().optional(),
+	suites: z.array(CiSuiteMetricSchema).min(1).max(20).optional(),
+});
 
 const QuickActionPatchSchema = z.object({
 	maintenanceMode: z.boolean().optional(),
@@ -19,6 +40,12 @@ const QuickActionPatchSchema = z.object({
 	autoRetryOnFailure: z.boolean().optional(),
 	resyncNow: z.boolean().optional(),
 	failedResyncDurationMs: z.number().finite().positive().max(120_000).optional(),
+	failedResyncMessage: z.string().trim().min(1).max(300).optional(),
+	failedStageId: z.string().trim().min(1).max(80).optional(),
+	failedStageLabel: z.string().trim().min(1).max(120).optional(),
+	failedAttempt: z.number().int().min(0).max(20).optional(),
+	clearErrorLog: z.boolean().optional(),
+	ciRunUpdate: CiRunUpdateSchema.optional(),
 });
 
 const ResyncRequestSchema = z
@@ -28,6 +55,10 @@ const ResyncRequestSchema = z
 				z.object({
 					durationMs: z.number().finite().positive().max(120_000),
 					timestamp: z.number().finite().positive(),
+					message: z.string().trim().min(1).max(300).optional(),
+					stageId: z.string().trim().min(1).max(80).optional(),
+					stageLabel: z.string().trim().min(1).max(120).optional(),
+					attempt: z.number().int().min(0).max(20).optional(),
 				}),
 			)
 			.max(5)
@@ -62,6 +93,7 @@ export function createQuickActionsRouter(
 			...DEFAULT_QUICK_ACTIONS_STATE,
 			lastSyncedAt: bootTime,
 			resyncHistory: createSeedResyncHistory(bootTime),
+			latestCiRun: createSeedCiTestRun(bootTime),
 		}),
 		isPersistedQuickActionsState,
 	);
@@ -69,6 +101,8 @@ export function createQuickActionsRouter(
 		...loaded,
 		// Never boot stuck in a transient "reconnecting" state after a server restart.
 		syncStatus: loaded.syncStatus === "reconnecting" ? "synced" : loaded.syncStatus,
+		errorLog: normalizeResyncErrorLog(loaded.errorLog),
+		latestCiRun: normalizeCiTestRun(loaded.latestCiRun, bootTime),
 	};
 
 	const persistState = () => {
@@ -102,7 +136,13 @@ export function createQuickActionsRouter(
 			for (const failure of parsedBody.data.priorFailures) {
 				state = applyQuickActionUpdate(
 					state,
-					{ failedResyncDurationMs: failure.durationMs },
+					{
+						failedResyncDurationMs: failure.durationMs,
+						failedResyncMessage: failure.message,
+						failedStageId: failure.stageId,
+						failedStageLabel: failure.stageLabel,
+						failedAttempt: failure.attempt,
+					},
 					failure.timestamp,
 				);
 			}

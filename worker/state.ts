@@ -46,8 +46,7 @@ interface WorkflowRecord {
 /**
  * GeminiWorkflowStore
  *
- * Replaces the legacy Cloudflare Durable Object state/WebSocket coordinator with
- * a standard Node/TypeScript state store and pub/sub hub for Gemini workflows.
+ * Node/TypeScript state store and pub/sub coordinator for Gemini workflows.
  */
 export class GeminiWorkflowStore {
 	private readonly records = new Map<string, WorkflowRecord>();

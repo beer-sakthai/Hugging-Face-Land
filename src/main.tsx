@@ -5,6 +5,9 @@ import "./index.css";
 import App from "./App.tsx";
 import { AuthProvider } from "./context/AuthContext.tsx";
 import { shouldRetryApiError } from "./lib/apiClient.ts";
+import { applyThemeToRoot, readPersistedTheme } from "./lib/themeEngine.ts";
+
+applyThemeToRoot(readPersistedTheme());
 
 const queryClient = new QueryClient({
 	defaultOptions: {

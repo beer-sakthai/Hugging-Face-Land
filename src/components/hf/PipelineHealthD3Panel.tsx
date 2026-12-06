@@ -39,23 +39,23 @@ interface ChartTooltipState {
 
 const STAGE_PALETTE: Record<string, { fill: string; stroke: string; label: string }> = {
 	"checkpoint-cursor": {
-		fill: "#9AA2AE",
-		stroke: "#C8CDD6",
+		fill: "var(--chart-baseline)",
+		stroke: "var(--accent-silver)",
 		label: "Stream Cursors",
 	},
 	"hf-hub-sync": {
-		fill: "#E5C98B",
-		stroke: "#F4DFB0",
+		fill: "var(--chart-gold)",
+		stroke: "var(--accent-gold)",
 		label: "HF Hub Sync",
 	},
 	"migration-parity": {
-		fill: "#B9944B",
-		stroke: "#D4AF37",
+		fill: "var(--chart-gold-rich)",
+		stroke: "var(--accent-gold-rich)",
 		label: "Parity Check",
 	},
 	"finalize-cache": {
-		fill: "#D48862",
-		stroke: "#E6A584",
+		fill: "var(--chart-copper)",
+		stroke: "var(--accent-copper)",
 		label: "Snapshot Commit",
 	},
 };
@@ -217,12 +217,12 @@ export function PipelineHealthD3Panel({
 		goldGrad
 			.append("stop")
 			.attr("offset", "0%")
-			.attr("stop-color", "#E5C98B")
+			.attr("stop-color", "var(--chart-gold)")
 			.attr("stop-opacity", 0.34);
 		goldGrad
 			.append("stop")
 			.attr("offset", "100%")
-			.attr("stop-color", "#E5C98B")
+			.attr("stop-color", "var(--chart-gold)")
 			.attr("stop-opacity", 0.03);
 
 		// Copper density gradient (for elevated/degraded stages)
@@ -236,12 +236,12 @@ export function PipelineHealthD3Panel({
 		copperGrad
 			.append("stop")
 			.attr("offset", "0%")
-			.attr("stop-color", "#D48862")
+			.attr("stop-color", "var(--chart-copper)")
 			.attr("stop-opacity", 0.38);
 		copperGrad
 			.append("stop")
 			.attr("offset", "100%")
-			.attr("stop-color", "#D48862")
+			.attr("stop-color", "var(--chart-copper)")
 			.attr("stop-opacity", 0.04);
 
 		if (viewMode === "distribution") {
@@ -289,7 +289,7 @@ export function PipelineHealthD3Panel({
 				.attr("x2", (d) => xScale(d))
 				.attr("y1", 0)
 				.attr("y2", innerH)
-				.attr("stroke", "#241f1a")
+				.attr("stroke", "var(--chart-grid)")
 				.attr("stroke-dasharray", "2,3");
 
 			// Bottom X axis
@@ -302,11 +302,11 @@ export function PipelineHealthD3Panel({
 				.append("g")
 				.attr("transform", `translate(0,${innerH})`)
 				.call(xAxis);
-			xAxisG.select(".domain").attr("stroke", "#362e26");
-			xAxisG.selectAll("line").attr("stroke", "#362e26");
+			xAxisG.select(".domain").attr("stroke", "var(--border-clover-strong)");
+			xAxisG.selectAll("line").attr("stroke", "var(--border-clover-strong)");
 			xAxisG
 				.selectAll("text")
-				.attr("fill", "#939AA6")
+				.attr("fill", "var(--accent-silver-muted)")
 				.attr("font-size", "11px")
 				.attr("font-family", "var(--font-mono, monospace)");
 
@@ -316,7 +316,7 @@ export function PipelineHealthD3Panel({
 				.attr("x", innerW)
 				.attr("y", innerH + 31)
 				.attr("text-anchor", "end")
-				.attr("fill", "#7E848F")
+				.attr("fill", "var(--accent-silver-muted)")
 				.attr("font-size", "10px")
 				.text("Stage Duration (ms) · dashed tick = SLA budget");
 
@@ -327,10 +327,9 @@ export function PipelineHealthD3Panel({
 				const rowY = yScale(stage.stageId) ?? 0;
 				const centerY = rowY + bandH * 0.56;
 				const isAlert = stage.health === "degraded";
-				const accentStroke = isAlert ? "#D48862" : "#E5C98B";
-				const boxFill = isAlert
-					? "rgba(212, 136, 98, 0.20)"
-					: "rgba(229, 201, 139, 0.16)";
+				const accentStroke = isAlert ? "var(--chart-copper)" : "var(--chart-gold)";
+				const boxFill = isAlert ? "var(--chart-copper)" : "var(--chart-gold)";
+				const boxFillOpacity = isAlert ? 0.2 : 0.16;
 
 				const rowG = root
 					.append("g")
@@ -371,7 +370,7 @@ export function PipelineHealthD3Panel({
 					.attr("x", 0)
 					.attr("y", -3)
 					.attr("text-anchor", "end")
-					.attr("fill", "#D4D8DF")
+					.attr("fill", "var(--accent-silver)")
 					.attr("font-size", isCompact ? "10.5px" : "12px")
 					.attr("font-weight", "500")
 					.text(stage.shortLabel);
@@ -381,7 +380,7 @@ export function PipelineHealthD3Panel({
 					.attr("x", 0)
 					.attr("y", 11)
 					.attr("text-anchor", "end")
-					.attr("fill", isAlert ? "#D48862" : "#8A909B")
+					.attr("fill", isAlert ? "var(--chart-copper)" : "var(--accent-silver-muted)")
 					.attr("font-size", isCompact ? "9.5px" : "10px")
 					.attr("font-family", "var(--font-mono, monospace)")
 					.text(
@@ -427,7 +426,7 @@ export function PipelineHealthD3Panel({
 					.attr("x2", budgetX)
 					.attr("y1", rowY + 2)
 					.attr("y2", rowY + bandH - 2)
-					.attr("stroke", "#D48862")
+					.attr("stroke", "var(--chart-copper)")
 					.attr("stroke-opacity", 0.55)
 					.attr("stroke-width", 1.2)
 					.attr("stroke-dasharray", "2.5,2.5")
@@ -442,7 +441,7 @@ export function PipelineHealthD3Panel({
 					.attr("x2", xMaxPos)
 					.attr("y1", centerY)
 					.attr("y2", centerY)
-					.attr("stroke", "#A7ADB7")
+					.attr("stroke", "var(--chart-baseline)")
 					.attr("stroke-opacity", 0.7)
 					.attr("stroke-width", 1.5)
 					.style("pointer-events", "none");
@@ -455,7 +454,7 @@ export function PipelineHealthD3Panel({
 						.attr("x2", posX)
 						.attr("y1", centerY - 5)
 						.attr("y2", centerY + 5)
-						.attr("stroke", "#A7ADB7")
+						.attr("stroke", "var(--chart-baseline)")
 						.attr("stroke-opacity", 0.75)
 						.attr("stroke-width", 1.5)
 						.style("pointer-events", "none");
@@ -474,6 +473,7 @@ export function PipelineHealthD3Panel({
 					.attr("height", boxHeight)
 					.attr("rx", 3)
 					.attr("fill", boxFill)
+					.attr("fill-opacity", boxFillOpacity)
 					.attr("stroke", accentStroke)
 					.attr("stroke-width", 1.1)
 					.style("pointer-events", "none");
@@ -486,7 +486,7 @@ export function PipelineHealthD3Panel({
 					.attr("x2", xMed)
 					.attr("y1", centerY - boxHeight / 2 - 2)
 					.attr("y2", centerY + boxHeight / 2 + 2)
-					.attr("stroke", isAlert ? "#F2A885" : "#FAF0D1")
+					.attr("stroke", isAlert ? "var(--chart-copper)" : "var(--chart-median-tick)")
 					.attr("stroke-width", 2.2)
 					.attr("stroke-linecap", "round")
 					.style("pointer-events", "none");
@@ -499,8 +499,8 @@ export function PipelineHealthD3Panel({
 						"d",
 						`M ${xP95} ${centerY - 4.5} L ${xP95 + 4} ${centerY} L ${xP95} ${centerY + 4.5} L ${xP95 - 4} ${centerY} Z`,
 					)
-					.attr("fill", "#0b0a08")
-					.attr("stroke", stage.p95Ms > stage.budgetMs ? "#D48862" : "#E5C98B")
+					.attr("fill", "var(--surface-clover-secondary)")
+					.attr("stroke", stage.p95Ms > stage.budgetMs ? "var(--chart-copper)" : "var(--chart-gold)")
 					.attr("stroke-width", 1.3)
 					.style("pointer-events", "none");
 
@@ -520,10 +520,12 @@ export function PipelineHealthD3Panel({
 					)
 					.attr("r", 3.5)
 					.attr("fill", (p) =>
-						p.status === "error" || p.overBudget ? "#D48862" : "#E5C98B",
+						p.status === "error" || p.overBudget
+							? "var(--chart-copper)"
+							: "var(--chart-gold)",
 					)
 					.attr("fill-opacity", 0.92)
-					.attr("stroke", "#080706")
+					.attr("stroke", "var(--chart-dot-stroke)")
 					.attr("stroke-width", 1.1)
 					.style("cursor", "pointer")
 					.on("mouseenter", (_event, p) => {
@@ -625,7 +627,7 @@ export function PipelineHealthD3Panel({
 				.attr("x2", innerW)
 				.attr("y1", (d) => yScale(d))
 				.attr("y2", (d) => yScale(d))
-				.attr("stroke", "#241f1a")
+				.attr("stroke", "var(--chart-grid)")
 				.attr("stroke-dasharray", "2,3");
 
 			// Degraded threshold line (1450ms)
@@ -636,7 +638,7 @@ export function PipelineHealthD3Panel({
 				.attr("x2", innerW)
 				.attr("y1", threshY)
 				.attr("y2", threshY)
-				.attr("stroke", "#D48862")
+				.attr("stroke", "var(--chart-copper)")
 				.attr("stroke-opacity", 0.65)
 				.attr("stroke-width", 1.2)
 				.attr("stroke-dasharray", "4,3");
@@ -646,7 +648,7 @@ export function PipelineHealthD3Panel({
 				.attr("x", innerW)
 				.attr("y", threshY - 5)
 				.attr("text-anchor", "end")
-				.attr("fill", "#D48862")
+				.attr("fill", "var(--chart-copper)")
 				.attr("font-size", "10px")
 				.attr("font-family", "var(--font-mono, monospace)")
 				.text(`Degraded SLA (${DEGRADED_LATENCY_THRESHOLD_MS}ms)`);
@@ -655,8 +657,8 @@ export function PipelineHealthD3Panel({
 			stackedSeries.forEach((series) => {
 				const stageId = series.key;
 				const palette = STAGE_PALETTE[stageId] ?? {
-					fill: "#E5C98B",
-					stroke: "#F4DFB0",
+					fill: "var(--chart-gold)",
+					stroke: "var(--accent-gold)",
 					label: stageId,
 				};
 
@@ -675,7 +677,7 @@ export function PipelineHealthD3Panel({
 					.attr("rx", 2)
 					.attr("fill", palette.fill)
 					.attr("fill-opacity", 0.42)
-					.attr("stroke", "#080706")
+					.attr("stroke", "var(--chart-dot-stroke)")
 					.attr("stroke-width", 1)
 					.style("cursor", "pointer")
 					.on("mouseenter", (_event, d) => {
@@ -711,11 +713,11 @@ export function PipelineHealthD3Panel({
 				.append("g")
 				.attr("transform", `translate(0,${innerH})`)
 				.call(d3.axisBottom(xScale));
-			xAxisG.select(".domain").attr("stroke", "#362e26");
-			xAxisG.selectAll("line").attr("stroke", "#362e26");
+			xAxisG.select(".domain").attr("stroke", "var(--border-clover-strong)");
+			xAxisG.selectAll("line").attr("stroke", "var(--border-clover-strong)");
 			xAxisG
 				.selectAll("text")
-				.attr("fill", "#939AA6")
+				.attr("fill", "var(--accent-silver-muted)")
 				.attr("font-size", "11px")
 				.attr("font-family", "var(--font-mono, monospace)");
 
@@ -725,11 +727,11 @@ export function PipelineHealthD3Panel({
 					.ticks(5)
 					.tickFormat((d) => `${Number(d)}ms`),
 			);
-			yAxisG.select(".domain").attr("stroke", "#362e26");
-			yAxisG.selectAll("line").attr("stroke", "#362e26");
+			yAxisG.select(".domain").attr("stroke", "var(--border-clover-strong)");
+			yAxisG.selectAll("line").attr("stroke", "var(--border-clover-strong)");
 			yAxisG
 				.selectAll("text")
-				.attr("fill", "#939AA6")
+				.attr("fill", "var(--accent-silver-muted)")
 				.attr("font-size", "11px")
 				.attr("font-family", "var(--font-mono, monospace)");
 		}
@@ -752,18 +754,21 @@ export function PipelineHealthD3Panel({
 				el.attr(
 					"fill",
 					isLiveStage
-						? "rgba(212, 136, 98, 0.11)"
+						? "var(--chart-copper)"
 						: isActive
-							? "rgba(229, 201, 139, 0.075)"
+							? "var(--chart-gold)"
 							: "transparent",
-				).attr(
-					"stroke",
-					isLiveStage
-						? "rgba(212, 136, 98, 0.45)"
-						: isActive
-							? "rgba(229, 201, 139, 0.25)"
-							: "transparent",
-				);
+				)
+					.attr("fill-opacity", isLiveStage ? 0.11 : isActive ? 0.08 : 0)
+					.attr(
+						"stroke",
+						isLiveStage
+							? "var(--chart-copper)"
+							: isActive
+								? "var(--chart-gold)"
+								: "transparent",
+					)
+					.attr("stroke-opacity", isLiveStage ? 0.45 : isActive ? 0.28 : 0);
 			});
 
 			svg
@@ -771,10 +776,10 @@ export function PipelineHealthD3Panel({
 				.each(function () {
 					const el = d3.select(this);
 					const isActive = el.attr("data-row-title") === activeStageId;
-					el.attr("fill", isActive ? "#E5C98B" : "#D4D8DF").attr(
-						"font-weight",
-						isActive ? "600" : "500",
-					);
+					el.attr(
+						"fill",
+						isActive ? "var(--accent-gold)" : "var(--accent-silver)",
+					).attr("font-weight", isActive ? "600" : "500");
 				});
 
 			svg
@@ -888,7 +893,7 @@ export function PipelineHealthD3Panel({
 							type="button"
 							disabled={isResyncing}
 							onClick={onTriggerResync}
-							className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-[var(--accent-gold)] text-[#050505] hover:bg-[#fae29e] transition-colors cursor-pointer whitespace-nowrap shrink-0 disabled:opacity-55"
+							className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-[var(--cta-bg)] text-[var(--cta-ink)] hover:bg-[var(--cta-hover)] transition-colors cursor-pointer whitespace-nowrap shrink-0 disabled:opacity-55"
 						>
 							<RefreshCw
 								className={`w-3.5 h-3.5 ${isResyncing ? "animate-spin" : ""}`}
@@ -907,7 +912,7 @@ export function PipelineHealthD3Panel({
 							type="button"
 							disabled={diagnosingPipeline}
 							onClick={onDiagnosePipeline}
-							className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium rounded-lg border border-[var(--border-clover-strong)] bg-[#0a0908] text-[var(--accent-silver)] hover:border-[var(--accent-gold)] hover:text-[var(--accent-gold)] transition-colors cursor-pointer whitespace-nowrap shrink-0 disabled:opacity-55"
+							className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium rounded-lg border border-[var(--border-clover-strong)] bg-[var(--surface-control)] text-[var(--accent-silver)] hover:border-[var(--accent-gold)] hover:text-[var(--accent-gold)] transition-colors cursor-pointer whitespace-nowrap shrink-0 disabled:opacity-55"
 						>
 							<Sparkles className="w-3.5 h-3.5 text-[var(--accent-gold)]" aria-hidden="true" />
 							<span>
@@ -919,7 +924,7 @@ export function PipelineHealthD3Panel({
 			</div>
 
 			{/* Compact Telemetry & View Controls Bar (Single-Elevation, Zero Orphan Wrapping) */}
-			<div className="px-5 py-3 border-b border-[var(--border-clover)] bg-[#090807] flex flex-col xl:flex-row xl:items-center justify-between gap-3 text-xs">
+			<div className="px-5 py-3 border-b border-[var(--border-clover)] bg-[var(--surface-clover-dark)] flex flex-col xl:flex-row xl:items-center justify-between gap-3 text-xs">
 				<div className="flex flex-wrap items-center gap-x-5 gap-y-1.5">
 					<div>
 						<span className="text-[var(--accent-silver-muted)]">Median Sync </span>
@@ -952,7 +957,7 @@ export function PipelineHealthD3Panel({
 					<div
 						role="group"
 						aria-label="Pipeline Health visualization mode"
-						className="inline-flex items-center gap-1 p-1 rounded-lg bg-[#050505] border border-[var(--border-clover)]"
+						className="inline-flex items-center gap-1 p-1 rounded-lg bg-[var(--surface-control)] border border-[var(--border-clover)]"
 					>
 						<button
 							type="button"
@@ -963,7 +968,7 @@ export function PipelineHealthD3Panel({
 							}}
 							className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
 								viewMode === "distribution"
-									? "bg-[#1a1610] text-[var(--accent-gold)] border border-[var(--accent-gold-rich)]/50"
+									? "bg-[var(--surface-active)] text-[var(--accent-gold)] border border-[var(--accent-gold-rich)]/50"
 									: "text-[var(--accent-silver-muted)] hover:text-[var(--accent-silver)] border border-transparent"
 							}`}
 						>
@@ -978,7 +983,7 @@ export function PipelineHealthD3Panel({
 							}}
 							className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
 								viewMode === "runs"
-									? "bg-[#1a1610] text-[var(--accent-gold)] border border-[var(--accent-gold-rich)]/50"
+									? "bg-[var(--surface-active)] text-[var(--accent-gold)] border border-[var(--accent-gold-rich)]/50"
 									: "text-[var(--accent-silver-muted)] hover:text-[var(--accent-silver)] border border-transparent"
 							}`}
 						>
@@ -990,7 +995,7 @@ export function PipelineHealthD3Panel({
 					<div
 						role="group"
 						aria-label="Filter sync runs by health status"
-						className="inline-flex items-center gap-1 p-1 rounded-lg bg-[#050505] border border-[var(--border-clover)]"
+						className="inline-flex items-center gap-1 p-1 rounded-lg bg-[var(--surface-control)] border border-[var(--border-clover)]"
 					>
 						{(
 							[
@@ -1014,7 +1019,7 @@ export function PipelineHealthD3Panel({
 									}}
 									className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
 										active
-											? "bg-[#1a1610] text-[var(--accent-gold)]"
+											? "bg-[var(--surface-active)] text-[var(--accent-gold)]"
 											: "text-[var(--accent-silver-muted)] hover:text-[var(--accent-silver)]"
 									}`}
 								>
@@ -1027,7 +1032,7 @@ export function PipelineHealthD3Panel({
 			</div>
 
 			{/* Stage Selector Strip (Keyboard & Touch Accessible Stage Locking) */}
-			<div className="px-5 py-2 border-b border-[var(--border-clover)]/75 bg-[#0b0a08] flex flex-wrap items-center justify-between gap-2 text-xs">
+			<div className="px-5 py-2 border-b border-[var(--border-clover)]/75 bg-[var(--surface-clover-elevated)] flex flex-wrap items-center justify-between gap-2 text-xs">
 				<span className="text-[11px] text-[var(--accent-silver-muted)]">
 					Inspect Stage
 				</span>
@@ -1038,7 +1043,8 @@ export function PipelineHealthD3Panel({
 				>
 					{healthSummary.stages.map((stage) => {
 						const isFocused = activeStageId === stage.stageId;
-						const swatch = STAGE_PALETTE[stage.stageId]?.fill ?? "#E5C98B";
+						const swatch =
+							STAGE_PALETTE[stage.stageId]?.fill ?? "var(--chart-gold)";
 						return (
 							<button
 								key={stage.stageId}
@@ -1053,7 +1059,7 @@ export function PipelineHealthD3Panel({
 								}
 								className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-[11px] transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
 									isFocused
-										? "bg-[#1a1610] text-[var(--accent-gold)] border border-[var(--accent-gold-rich)]/55"
+										? "bg-[var(--surface-active)] text-[var(--accent-gold)] border border-[var(--accent-gold-rich)]/55"
 										: "text-[var(--accent-silver-muted)] hover:text-[var(--accent-silver)] border border-transparent"
 								}`}
 							>
@@ -1098,7 +1104,7 @@ export function PipelineHealthD3Panel({
 									<button
 										type="button"
 										onClick={() => setStatusFilter("all")}
-										className="px-3.5 py-1.5 text-xs font-medium rounded-lg border border-[var(--border-clover-strong)] text-[var(--accent-gold)] hover:bg-[#1a1610] transition-colors cursor-pointer"
+										className="px-3.5 py-1.5 text-xs font-medium rounded-lg border border-[var(--border-clover-strong)] text-[var(--accent-gold)] hover:bg-[var(--surface-active)] transition-colors cursor-pointer"
 									>
 										Show All Runs
 									</button>
@@ -1107,7 +1113,7 @@ export function PipelineHealthD3Panel({
 									<button
 										type="button"
 										onClick={onTriggerResync}
-										className="px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-[var(--accent-gold)] text-[#050505] hover:bg-[#fae29e] transition-colors cursor-pointer"
+										className="px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-[var(--cta-bg)] text-[var(--cta-ink)] hover:bg-[var(--cta-hover)] transition-colors cursor-pointer"
 									>
 										Run Sync Sample
 									</button>
@@ -1128,7 +1134,7 @@ export function PipelineHealthD3Panel({
 							{tooltip && (
 								<div
 									role="tooltip"
-									className="pointer-events-none absolute z-30 w-60 rounded-lg border border-[var(--border-clover-strong)] bg-[#0c0a08]/95 px-3 py-2 shadow-[0_14px_34px_-10px_rgba(0,0,0,0.92)]"
+									className="pointer-events-none absolute z-30 w-60 rounded-lg border border-[var(--border-clover-strong)] bg-[var(--surface-popover)] px-3 py-2 shadow-[var(--shadow-elevated)]"
 									style={{
 										left: `${Math.max(8, Math.min(containerWidth - 248, tooltip.x - 120))}px`,
 										top: `${Math.max(6, tooltip.y - 76)}px`,
@@ -1163,28 +1169,28 @@ export function PipelineHealthD3Panel({
 									<div className="flex flex-wrap items-center gap-x-4 gap-y-1">
 										<span className="inline-flex items-center gap-1.5">
 											<span
-												className="inline-block w-3 h-2 rounded-[2px] border border-[#E5C98B] bg-[#E5C98B]/20"
+												className="inline-block w-3 h-2 rounded-[2px] border border-[var(--chart-gold)] bg-[var(--surface-active)]"
 												aria-hidden="true"
 											/>
 											Q1–Q3 Box
 										</span>
 										<span className="inline-flex items-center gap-1.5">
 											<span
-												className="inline-block w-0.5 h-3 bg-[#FAF0D1]"
+												className="inline-block w-0.5 h-3 bg-[var(--chart-median-tick)]"
 												aria-hidden="true"
 											/>
 											Median (p50)
 										</span>
 										<span className="inline-flex items-center gap-1.5">
 											<span
-												className="inline-block w-2 h-2 rotate-45 border border-[#E5C98B]"
+												className="inline-block w-2 h-2 rotate-45 border border-[var(--chart-gold)]"
 												aria-hidden="true"
 											/>
 											P95 Tail
 										</span>
 										<span className="inline-flex items-center gap-1.5">
 											<span
-												className="inline-block w-2 h-2 rounded-full bg-[#D48862]"
+												className="inline-block w-2 h-2 rounded-full bg-[var(--chart-copper)]"
 												aria-hidden="true"
 											/>
 											Over Budget / Err
@@ -1201,7 +1207,8 @@ export function PipelineHealthD3Panel({
 													className="inline-block w-2.5 h-2.5 rounded-[2px]"
 													style={{
 														backgroundColor:
-															STAGE_PALETTE[stage.id]?.fill ?? "#E5C98B",
+															STAGE_PALETTE[stage.id]?.fill ??
+															"var(--chart-gold)",
 													}}
 													aria-hidden="true"
 												/>
@@ -1221,7 +1228,7 @@ export function PipelineHealthD3Panel({
 				</div>
 
 				{/* Right: Stage Telemetry Inspector */}
-				<div className="xl:col-span-4 p-4 sm:p-5 flex flex-col justify-between gap-4 bg-[#0b0a08]">
+				<div className="xl:col-span-4 p-4 sm:p-5 flex flex-col justify-between gap-4 bg-[var(--surface-clover-elevated)]">
 					{activeStage && healthSummary.sampleCount > 0 ? (
 						<>
 							<div className="space-y-3">
@@ -1350,8 +1357,8 @@ export function PipelineHealthD3Panel({
 													onMouseLeave={() => setHoveredRunId(null)}
 													className={`flex items-center justify-between gap-2 px-2 py-1 rounded text-xs transition-colors ${
 														isRunHovered
-															? "bg-[#191510]"
-															: "hover:bg-[#14110d]"
+															? "bg-[var(--surface-active)]"
+															: "hover:bg-[var(--surface-clover-hover)]"
 													}`}
 												>
 													<span className="font-mono tabular-nums text-[var(--accent-silver-muted)]">

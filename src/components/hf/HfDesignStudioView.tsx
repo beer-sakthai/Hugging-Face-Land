@@ -425,22 +425,22 @@ export function HfDesignStudioView() {
 			className="space-y-6"
 		>
 			{/* Top Studio Header & Account Bar */}
-			<div className="rounded-2xl border border-[var(--border-clover-strong)] bg-[#0b0a08] p-5 sm:p-6">
+			<div className="rounded-2xl border border-[var(--border-clover-strong)] bg-[var(--surface-clover-secondary)] p-5 sm:p-6">
 				<div className="flex flex-col xl:flex-row xl:items-end justify-between gap-5">
 					<div className="space-y-2.5 max-w-3xl">
 						<div className="flex flex-wrap items-center gap-2 text-[11px] font-mono tracking-wider uppercase">
-							<span className="px-2.5 py-0.5 rounded-md bg-[#1a150e] border border-[var(--accent-gold-rich)]/55 text-[var(--accent-gold)] font-semibold">
+							<span className="px-2.5 py-0.5 rounded-md bg-[var(--surface-active)] border border-[var(--accent-gold-rich)]/55 text-[var(--accent-gold)] font-semibold">
 								HUGGING FACE DESIGN STUDIO
 							</span>
-							<span className="px-2.5 py-0.5 rounded-md bg-[#141312] border border-[#2f2b25] text-[var(--accent-silver)]">
+							<span className="px-2.5 py-0.5 rounded-md bg-[var(--surface-clover-elevated)] border border-[var(--border-clover)] text-[var(--accent-silver)]">
 								MODEL CARDS · SPACES UI · INFERENCE WIDGETS
 							</span>
 							{currentUser ? (
-								<span className="px-2.5 py-0.5 rounded-md bg-[#20160f] border border-[var(--accent-copper)]/55 text-[var(--accent-copper)] font-semibold">
+								<span className="px-2.5 py-0.5 rounded-md bg-[var(--surface-critical)] border border-[var(--accent-copper)]/55 text-[var(--accent-copper)] font-semibold">
 									ROLE: {currentUser.role.toUpperCase()}
 								</span>
 							) : (
-								<span className="px-2.5 py-0.5 rounded-md bg-[#141312] border border-[#2f2b25] text-[var(--accent-silver-muted)]">
+								<span className="px-2.5 py-0.5 rounded-md bg-[var(--surface-clover-elevated)] border border-[var(--border-clover)] text-[var(--accent-silver-muted)]">
 									SHOWCASE PREVIEW
 								</span>
 							)}
@@ -460,7 +460,7 @@ export function HfDesignStudioView() {
 					<div className="flex flex-wrap items-center gap-2.5 shrink-0">
 						{isAuthenticated && currentUser ? (
 							<>
-								<div className="px-3.5 py-2 rounded-xl border border-[#2a251d] bg-[#12100d] text-xs">
+								<div className="px-3.5 py-2 rounded-xl border border-[var(--border-clover)] bg-[var(--surface-clover-secondary)] text-xs">
 									<div className="font-medium text-[var(--accent-silver)]">
 										{currentUser.displayName}
 									</div>
@@ -473,7 +473,7 @@ export function HfDesignStudioView() {
 										type="button"
 										data-testid="hf-new-project-btn"
 										onClick={() => setShowNewProjectForm((v) => !v)}
-										className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold bg-[var(--accent-gold)] text-[#090807] hover:bg-[#fae4a5] transition-colors cursor-pointer"
+										className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold bg-[var(--cta-bg)] text-[var(--cta-ink)] hover:bg-[var(--cta-hover)] transition-colors cursor-pointer"
 									>
 										<Plus className="w-3.5 h-3.5" />
 										New HF Design Project
@@ -483,7 +483,7 @@ export function HfDesignStudioView() {
 									type="button"
 									disabled={authBusy}
 									onClick={() => void logout()}
-									className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-medium border border-[var(--border-clover-strong)] bg-[#12110e] text-[var(--accent-silver)] hover:border-[var(--accent-copper)]/60 hover:text-[var(--accent-copper)] transition-colors cursor-pointer"
+									className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-medium border border-[var(--border-clover-strong)] bg-[var(--surface-clover-secondary)] text-[var(--accent-silver)] hover:border-[var(--accent-copper)]/60 hover:text-[var(--accent-copper)] transition-colors cursor-pointer"
 								>
 									<LogOut className="w-3.5 h-3.5" />
 									Sign Out
@@ -495,7 +495,7 @@ export function HfDesignStudioView() {
 								data-testid="hf-google-signin-btn"
 								disabled={authBusy}
 								onClick={() => void signInWithGoogle()}
-								className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold bg-[var(--accent-gold)] text-[#090807] hover:bg-[#fae4a5] disabled:opacity-50 transition-colors cursor-pointer shadow-[0_0_24px_-8px_rgba(245,216,135,0.55)]"
+								className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold bg-[var(--cta-bg)] text-[var(--cta-ink)] hover:bg-[var(--cta-hover)] disabled:opacity-50 transition-colors cursor-pointer shadow-[0_0_24px_-8px_rgba(245,216,135,0.55)]"
 							>
 								<LogIn className="w-3.5 h-3.5" />
 								{authBusy
@@ -508,7 +508,7 @@ export function HfDesignStudioView() {
 							type="button"
 							disabled={!activeProject}
 							onClick={handleDownloadModelCard}
-							className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-medium border border-[var(--border-clover-strong)] bg-[#12110e] text-[var(--accent-silver)] hover:border-[var(--accent-gold-rich)]/60 hover:text-[var(--accent-gold)] disabled:opacity-45 transition-colors cursor-pointer"
+							className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-medium border border-[var(--border-clover-strong)] bg-[var(--surface-clover-secondary)] text-[var(--accent-silver)] hover:border-[var(--accent-gold-rich)]/60 hover:text-[var(--accent-gold)] disabled:opacity-45 transition-colors cursor-pointer"
 						>
 							<Download className="w-3.5 h-3.5" />
 							Export README.md
@@ -524,8 +524,8 @@ export function HfDesignStudioView() {
 							authError ||
 							workspaceQuery.isError ||
 							actionFeedback?.type === "error"
-								? "bg-[#23140e] border-[var(--accent-copper)]/60 text-[#FAD4BE]"
-								: "bg-[#19150d] border-[var(--accent-gold-rich)]/55 text-[var(--accent-gold)]"
+								? "bg-[var(--surface-critical)] border-[var(--accent-copper)]/60 text-[var(--accent-copper)]"
+								: "bg-[var(--surface-active)] border-[var(--accent-gold-rich)]/55 text-[var(--accent-gold)]"
 						}`}
 					>
 						<span>
@@ -566,7 +566,7 @@ export function HfDesignStudioView() {
 								tags: [projModality, "safetensors", "transformers"],
 							});
 						}}
-						className="mt-5 pt-5 border-t border-[#252019] grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"
+						className="mt-5 pt-5 border-t border-[var(--border-clover)] grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"
 					>
 						<label className="block space-y-1">
 							<span className="text-[11px] font-mono uppercase text-[var(--accent-silver-muted)]">
@@ -579,7 +579,7 @@ export function HfDesignStudioView() {
 								placeholder="Qwen 2.5 Coder · Hub & Spaces UI"
 								value={projTitle}
 								onChange={(e) => setProjTitle(e.target.value)}
-								className="w-full rounded-xl border border-[#2d271f] bg-[#070706] px-3 py-2 text-xs text-[var(--accent-silver)] focus:outline-none focus:border-[var(--accent-gold-rich)]"
+								className="w-full rounded-xl border border-[var(--border-clover)] bg-[var(--surface-control)] px-3 py-2 text-xs text-[var(--accent-silver)] focus:outline-none focus:border-[var(--accent-gold-rich)]"
 							/>
 						</label>
 
@@ -592,7 +592,7 @@ export function HfDesignStudioView() {
 								placeholder="Qwen/Qwen2.5-Coder-7B-Instruct"
 								value={projRepoId}
 								onChange={(e) => setProjRepoId(e.target.value)}
-								className="w-full rounded-xl border border-[#2d271f] bg-[#070706] px-3 py-2 text-xs font-mono text-[var(--accent-silver)] focus:outline-none focus:border-[var(--accent-gold-rich)]"
+								className="w-full rounded-xl border border-[var(--border-clover)] bg-[var(--surface-control)] px-3 py-2 text-xs font-mono text-[var(--accent-silver)] focus:outline-none focus:border-[var(--accent-gold-rich)]"
 							/>
 						</label>
 
@@ -605,7 +605,7 @@ export function HfDesignStudioView() {
 								onChange={(e) =>
 									setProjModality(e.target.value as HfDesignModality)
 								}
-								className="w-full rounded-xl border border-[#2d271f] bg-[#070706] px-3 py-2 text-xs text-[var(--accent-silver)]"
+								className="w-full rounded-xl border border-[var(--border-clover)] bg-[var(--surface-control)] px-3 py-2 text-xs text-[var(--accent-silver)]"
 							>
 								<option value="llm-chat">LLM Chat &amp; Text Generation</option>
 								<option value="diffusers-media">Diffusers Media Studio</option>
@@ -624,7 +624,7 @@ export function HfDesignStudioView() {
 								onChange={(e) =>
 									setProjHardware(e.target.value as HfHardwareTier)
 								}
-								className="w-full rounded-xl border border-[#2d271f] bg-[#070706] px-3 py-2 text-xs text-[var(--accent-silver)]"
+								className="w-full rounded-xl border border-[var(--border-clover)] bg-[var(--surface-control)] px-3 py-2 text-xs text-[var(--accent-silver)]"
 							>
 								{(Object.keys(HF_HARDWARE_META) as HfHardwareTier[]).map(
 									(hw) => (
@@ -645,7 +645,7 @@ export function HfDesignStudioView() {
 								onChange={(e) =>
 									setProjServing(e.target.value as HfDesignServingMode)
 								}
-								className="w-full rounded-xl border border-[#2d271f] bg-[#070706] px-3 py-2 text-xs text-[var(--accent-silver)]"
+								className="w-full rounded-xl border border-[var(--border-clover)] bg-[var(--surface-control)] px-3 py-2 text-xs text-[var(--accent-silver)]"
 							>
 								<option value="inference-providers">Inference Providers</option>
 								<option value="inference-endpoints">Dedicated Endpoints</option>
@@ -663,7 +663,7 @@ export function HfDesignStudioView() {
 									onChange={(e) =>
 										setProjTheme(e.target.value as HfDesignTheme)
 									}
-									className="rounded-xl border border-[#2d271f] bg-[#070706] px-2.5 py-2 text-xs text-[var(--accent-silver)]"
+									className="rounded-xl border border-[var(--border-clover)] bg-[var(--surface-control)] px-2.5 py-2 text-xs text-[var(--accent-silver)]"
 								>
 									<option value="obsidian-gold">Obsidian Gold</option>
 									<option value="silver-editorial">Silver Editorial</option>
@@ -673,7 +673,7 @@ export function HfDesignStudioView() {
 									value={projLicense}
 									onChange={(e) => setProjLicense(e.target.value)}
 									placeholder="apache-2.0"
-									className="rounded-xl border border-[#2d271f] bg-[#070706] px-2.5 py-2 text-xs font-mono text-[var(--accent-silver)]"
+									className="rounded-xl border border-[var(--border-clover)] bg-[var(--surface-control)] px-2.5 py-2 text-xs font-mono text-[var(--accent-silver)]"
 								/>
 							</div>
 						</label>
@@ -690,7 +690,7 @@ export function HfDesignStudioView() {
 								placeholder="Describe the Hugging Face Model Card structure, Spaces UI layout, and target latency experience..."
 								value={projSummary}
 								onChange={(e) => setProjSummary(e.target.value)}
-								className="w-full rounded-xl border border-[#2d271f] bg-[#070706] px-3 py-2 text-xs text-[var(--accent-silver)] focus:outline-none focus:border-[var(--accent-gold-rich)]"
+								className="w-full rounded-xl border border-[var(--border-clover)] bg-[var(--surface-control)] px-3 py-2 text-xs text-[var(--accent-silver)] focus:outline-none focus:border-[var(--accent-gold-rich)]"
 							/>
 						</label>
 
@@ -698,14 +698,14 @@ export function HfDesignStudioView() {
 							<button
 								type="button"
 								onClick={() => setShowNewProjectForm(false)}
-								className="px-3.5 py-2 rounded-xl text-xs border border-[#2d271f] text-[var(--accent-silver-muted)] hover:text-[var(--accent-silver)] cursor-pointer"
+								className="px-3.5 py-2 rounded-xl text-xs border border-[var(--border-clover)] text-[var(--accent-silver-muted)] hover:text-[var(--accent-silver)] cursor-pointer"
 							>
 								Cancel
 							</button>
 							<button
 								type="submit"
 								disabled={createProjectMutation.isPending}
-								className="px-4 py-2 rounded-xl text-xs font-semibold bg-[var(--accent-gold)] text-[#090807] hover:bg-[#fae4a5] disabled:opacity-50 cursor-pointer"
+								className="px-4 py-2 rounded-xl text-xs font-semibold bg-[var(--cta-bg)] text-[var(--cta-ink)] hover:bg-[var(--cta-hover)] disabled:opacity-50 cursor-pointer"
 							>
 								{createProjectMutation.isPending
 									? "Saving Project..."
@@ -718,7 +718,7 @@ export function HfDesignStudioView() {
 
 			{/* 4 Metallic KPI Cards */}
 			<div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-				<div className="card-clover-interactive rounded-2xl border border-[var(--border-clover)] bg-[#0c0b09] p-4">
+				<div className="card-clover-interactive rounded-2xl border border-[var(--border-clover)] bg-[var(--surface-clover-dark)] p-4">
 					<div className="text-[11px] font-mono uppercase tracking-wider text-[var(--accent-silver-muted)]">
 						HF Design Projects
 					</div>
@@ -733,7 +733,7 @@ export function HfDesignStudioView() {
 					</div>
 				</div>
 
-				<div className="card-clover-interactive rounded-2xl border border-[var(--border-clover)] bg-[#0c0b09] p-4">
+				<div className="card-clover-interactive rounded-2xl border border-[var(--border-clover)] bg-[var(--surface-clover-dark)] p-4">
 					<div className="text-[11px] font-mono uppercase tracking-wider text-[var(--accent-silver-muted)]">
 						Verified Feature Specs
 					</div>
@@ -748,7 +748,7 @@ export function HfDesignStudioView() {
 					</div>
 				</div>
 
-				<div className="card-clover-interactive rounded-2xl border border-[var(--border-clover)] bg-[#0c0b09] p-4">
+				<div className="card-clover-interactive rounded-2xl border border-[var(--border-clover)] bg-[var(--surface-clover-dark)] p-4">
 					<div className="text-[11px] font-mono uppercase tracking-wider text-[var(--accent-silver-muted)]">
 						Selected Readiness
 					</div>
@@ -763,7 +763,7 @@ export function HfDesignStudioView() {
 					</div>
 				</div>
 
-				<div className="card-clover-interactive rounded-2xl border border-[var(--border-clover)] bg-[#0c0b09] p-4">
+				<div className="card-clover-interactive rounded-2xl border border-[var(--border-clover)] bg-[var(--surface-clover-dark)] p-4">
 					<div className="text-[11px] font-mono uppercase tracking-wider text-[var(--accent-silver-muted)]">
 						Active Hardware Tier
 					</div>
@@ -786,11 +786,11 @@ export function HfDesignStudioView() {
 					aria-busy="true"
 					className="grid grid-cols-1 lg:grid-cols-12 gap-6 animate-pulse"
 				>
-					<div className="lg:col-span-4 h-96 rounded-2xl border border-[#252019] bg-[#0c0b09]" />
-					<div className="lg:col-span-8 h-96 rounded-2xl border border-[#252019] bg-[#0c0b09]" />
+					<div className="lg:col-span-4 h-96 rounded-2xl border border-[var(--border-clover)] bg-[var(--surface-clover-dark)]" />
+					<div className="lg:col-span-8 h-96 rounded-2xl border border-[var(--border-clover)] bg-[var(--surface-clover-dark)]" />
 				</div>
 			) : !activeProject ? (
-				<div className="rounded-2xl border border-[var(--border-clover)] bg-[#0c0b09] p-10 text-center space-y-3">
+				<div className="rounded-2xl border border-[var(--border-clover)] bg-[var(--surface-clover-dark)] p-10 text-center space-y-3">
 					<Sparkles className="w-7 h-7 text-[var(--accent-gold)] mx-auto" />
 					<h2 className="text-base font-semibold text-[var(--accent-silver)]">
 						No Hugging Face Design Projects Yet
@@ -804,7 +804,7 @@ export function HfDesignStudioView() {
 				<div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 					{/* Left 4 Columns: Project Directory + Quick Design Controls */}
 					<div className="lg:col-span-4 space-y-5">
-						<div className="rounded-2xl border border-[var(--border-clover)] bg-[#0c0b09] p-4 space-y-3">
+						<div className="rounded-2xl border border-[var(--border-clover)] bg-[var(--surface-clover-dark)] p-4 space-y-3">
 							<div className="flex items-center justify-between">
 								<div className="flex items-center gap-2">
 									<Layers className="w-4 h-4 text-[var(--accent-gold)]" />
@@ -827,8 +827,8 @@ export function HfDesignStudioView() {
 											onClick={() => setSelectedProjectId(proj.id)}
 											className={`w-full text-left rounded-xl p-3.5 border transition-colors cursor-pointer space-y-1.5 ${
 												selected
-													? "bg-[#1a150e] border-[var(--accent-gold)]/70"
-													: "bg-[#11100e] border-[#25211b] hover:border-[#3e3629]"
+													? "bg-[var(--surface-active)] border-[var(--accent-gold)]/70"
+													: "bg-[var(--surface-clover-secondary)] border-[var(--border-clover)] hover:border-[var(--border-clover-strong)]"
 											}`}
 										>
 											<div className="flex items-start justify-between gap-2">
@@ -838,10 +838,10 @@ export function HfDesignStudioView() {
 												<span
 													className={`shrink-0 px-2 py-0.5 rounded text-[10px] font-mono uppercase border ${
 														proj.status === "published"
-															? "bg-[#1e180d] text-[var(--accent-gold)] border-[var(--accent-gold-rich)]/55"
+															? "bg-[var(--surface-warning)] text-[var(--accent-gold)] border-[var(--accent-gold-rich)]/55"
 															: proj.status === "in-review"
-																? "bg-[#24160e] text-[var(--accent-copper)] border-[var(--accent-copper)]/55"
-																: "bg-[#151413] text-[var(--accent-silver-muted)] border-[#2c2822]"
+																? "bg-[var(--surface-critical)] text-[var(--accent-copper)] border-[var(--accent-copper)]/55"
+																: "bg-[var(--surface-clover-elevated)] text-[var(--accent-silver-muted)] border-[var(--border-clover)]"
 													}`}
 												>
 													{proj.status}
@@ -863,7 +863,7 @@ export function HfDesignStudioView() {
 						</div>
 
 						{/* Metallic Design System & Hardware Switcher */}
-						<div className="rounded-2xl border border-[var(--border-clover)] bg-[#0c0b09] p-4 space-y-4">
+						<div className="rounded-2xl border border-[var(--border-clover)] bg-[var(--surface-clover-dark)] p-4 space-y-4">
 							<div className="flex items-center gap-2">
 								<Palette className="w-4 h-4 text-[var(--accent-copper)]" />
 								<h2 className="text-sm font-semibold text-[var(--accent-silver)]">
@@ -895,8 +895,8 @@ export function HfDesignStudioView() {
 												}
 												className={`text-left rounded-xl p-2.5 border transition-colors flex items-center justify-between gap-2 ${
 													isActive
-														? "bg-[#1a150e] border-[var(--accent-gold)]/65"
-														: "bg-[#11100e] border-[#25211b] hover:border-[#3c3428]"
+														? "bg-[var(--surface-active)] border-[var(--accent-gold)]/65"
+														: "bg-[var(--surface-clover-secondary)] border-[var(--border-clover)] hover:border-[var(--border-clover-strong)]"
 												} ${canEdit ? "cursor-pointer" : "opacity-80 cursor-default"}`}
 											>
 												<div>
@@ -909,15 +909,15 @@ export function HfDesignStudioView() {
 												</div>
 												<div className="flex items-center gap-1 shrink-0">
 													<span
-														className="w-3.5 h-3.5 rounded-full border border-[#3a3329]"
+														className="w-3.5 h-3.5 rounded-full border border-[var(--border-clover-strong)]"
 														style={{ backgroundColor: preset.surfaceHex }}
 													/>
 													<span
-														className="w-3.5 h-3.5 rounded-full border border-[#3a3329]"
+														className="w-3.5 h-3.5 rounded-full border border-[var(--border-clover-strong)]"
 														style={{ backgroundColor: preset.primaryHex }}
 													/>
 													<span
-														className="w-3.5 h-3.5 rounded-full border border-[#3a3329]"
+														className="w-3.5 h-3.5 rounded-full border border-[var(--border-clover-strong)]"
 														style={{ backgroundColor: preset.secondaryHex }}
 													/>
 												</div>
@@ -927,7 +927,7 @@ export function HfDesignStudioView() {
 								</div>
 							</div>
 
-							<div className="grid grid-cols-2 gap-2.5 pt-2 border-t border-[#221e18]">
+							<div className="grid grid-cols-2 gap-2.5 pt-2 border-t border-[var(--border-clover)]">
 								<label className="block space-y-1">
 									<span className="text-[10px] font-mono uppercase text-[var(--accent-silver-muted)]">
 										Hardware
@@ -943,7 +943,7 @@ export function HfDesignStudioView() {
 												},
 											})
 										}
-										className="w-full rounded-lg border border-[#2b261f] bg-[#070706] px-2 py-1.5 text-xs text-[var(--accent-silver)] disabled:opacity-70"
+										className="w-full rounded-lg border border-[var(--border-clover)] bg-[var(--surface-control)] px-2 py-1.5 text-xs text-[var(--accent-silver)] disabled:opacity-70"
 									>
 										{(Object.keys(HF_HARDWARE_META) as HfHardwareTier[]).map(
 											(hw) => (
@@ -970,7 +970,7 @@ export function HfDesignStudioView() {
 												},
 											})
 										}
-										className="w-full rounded-lg border border-[#2b261f] bg-[#070706] px-2 py-1.5 text-xs text-[var(--accent-silver)] disabled:opacity-70"
+										className="w-full rounded-lg border border-[var(--border-clover)] bg-[var(--surface-control)] px-2 py-1.5 text-xs text-[var(--accent-silver)] disabled:opacity-70"
 									>
 										<option value="draft">Draft</option>
 										<option value="in-review">In Review</option>
@@ -984,7 +984,7 @@ export function HfDesignStudioView() {
 					{/* Right 8 Columns: Feature Specifications + Live HF Model Card Preview + Review Sign-Off */}
 					<div className="lg:col-span-8 space-y-6">
 						{/* Live Hugging Face Hub Card / YAML / Design Tokens Preview */}
-						<div className="rounded-2xl border border-[var(--border-clover-strong)] bg-[#0c0b09] p-5 space-y-4">
+						<div className="rounded-2xl border border-[var(--border-clover-strong)] bg-[var(--surface-clover-dark)] p-5 space-y-4">
 							<div className="flex flex-wrap items-center justify-between gap-3">
 								<div className="flex items-center gap-2">
 									<FileCode2 className="w-4 h-4 text-[var(--accent-gold)]" />
@@ -1007,8 +1007,8 @@ export function HfDesignStudioView() {
 											onClick={() => setPreviewTab(tabId)}
 											className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-colors cursor-pointer border ${
 												previewTab === tabId
-													? "bg-[#1a150e] text-[var(--accent-gold)] border-[var(--accent-gold-rich)]/60"
-													: "bg-[#12110e] text-[var(--accent-silver-muted)] border-[#26221c] hover:text-[var(--accent-silver)]"
+													? "bg-[var(--surface-active)] text-[var(--accent-gold)] border-[var(--accent-gold-rich)]/60"
+													: "bg-[var(--surface-clover-secondary)] text-[var(--accent-silver-muted)] border-[var(--border-clover)] hover:text-[var(--accent-silver)]"
 											}`}
 										>
 											{label}
@@ -1018,7 +1018,7 @@ export function HfDesignStudioView() {
 									<button
 										type="button"
 										onClick={() => void handleCopyExport()}
-										className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium border border-[#2d271f] bg-[#14120f] text-[var(--accent-silver)] hover:text-[var(--accent-gold)] cursor-pointer"
+										className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium border border-[var(--border-clover)] bg-[var(--surface-clover-elevated)] text-[var(--accent-silver)] hover:text-[var(--accent-gold)] cursor-pointer"
 									>
 										{copiedExport ? (
 											<Check className="w-3.5 h-3.5 text-[var(--accent-gold)]" />
@@ -1054,25 +1054,25 @@ export function HfDesignStudioView() {
 												>
 													{activeProject.hfRepoId}
 												</span>
-												<span className="px-2 py-0.5 rounded bg-[#161411] border border-[#2e2922] text-[10px] text-[var(--accent-silver)]">
+												<span className="px-2 py-0.5 rounded bg-[#16181f] border border-[#2d303c] text-[10px] text-[#e2e8f0]">
 													safetensors
 												</span>
-												<span className="px-2 py-0.5 rounded bg-[#161411] border border-[#2e2922] text-[10px] text-[var(--accent-copper)]">
+												<span className="px-2 py-0.5 rounded bg-[#16181f] border border-[#2d303c] text-[10px] text-[#d68c5d]">
 													{activeProject.license}
 												</span>
 											</div>
-											<h3 className="font-editorial text-xl font-semibold text-[var(--accent-silver)]">
+											<h3 className="font-editorial text-xl font-semibold text-[#f8fafc]">
 												{activeProject.title}
 											</h3>
 										</div>
 
-										<div className="flex items-center gap-1.5 text-xs font-mono px-3 py-1.5 rounded-lg bg-[#14120f] border border-[#2d271f] text-[var(--accent-silver)]">
-											<Cpu className="w-3.5 h-3.5 text-[var(--accent-gold)]" />
+										<div className="flex items-center gap-1.5 text-xs font-mono px-3 py-1.5 rounded-lg bg-[#16181f] border border-[#2d303c] text-[#e2e8f0]">
+											<Cpu className="w-3.5 h-3.5 text-[#f0cc6e]" />
 											{HF_HARDWARE_META[activeProject.hardwareTier].label}
 										</div>
 									</div>
 
-									<p className="text-xs sm:text-sm text-[var(--accent-silver-muted)] leading-relaxed">
+									<p className="text-xs sm:text-sm text-[#b2bac6] leading-relaxed">
 										{activeProject.summary}
 									</p>
 
@@ -1080,7 +1080,7 @@ export function HfDesignStudioView() {
 										{activeProject.tags.map((tag) => (
 											<span
 												key={tag}
-												className="px-2.5 py-0.5 rounded-md text-[11px] font-mono bg-[#151310] border border-[#2c271f] text-[var(--accent-silver)]"
+												className="px-2.5 py-0.5 rounded-md text-[11px] font-mono bg-[#16181f] border border-[#2d303c] text-[#d8dfe9]"
 											>
 												#{tag}
 											</span>
@@ -1090,14 +1090,14 @@ export function HfDesignStudioView() {
 									{/* Readiness progress bar */}
 									<div className="pt-2 space-y-1.5">
 										<div className="flex items-center justify-between text-[11px] font-mono">
-											<span className="text-[var(--accent-silver-muted)]">
+											<span className="text-[#a1aab6]">
 												DESIGN SPEC COMPLETION
 											</span>
-											<span className="text-[var(--accent-gold)] font-semibold tabular-nums">
+											<span className="text-[#f0cc6e] font-semibold tabular-nums">
 												{activeProject.readinessPct}%
 											</span>
 										</div>
-										<div className="h-2 w-full rounded-full bg-[#191714] overflow-hidden border border-[#2a251e]">
+										<div className="h-2 w-full rounded-full bg-[#1a1c24] overflow-hidden border border-[#2d303c]">
 											<div
 												className="h-full rounded-full transition-all duration-300"
 												style={{
@@ -1109,7 +1109,7 @@ export function HfDesignStudioView() {
 									</div>
 								</div>
 							) : (
-								<pre className="rounded-xl border border-[#28231c] bg-[#070706] p-4 text-xs font-mono text-[var(--accent-silver)] overflow-x-auto max-h-80 overflow-y-auto leading-relaxed">
+								<pre className="rounded-xl border border-[var(--border-clover)] bg-[var(--surface-control)] p-4 text-xs font-mono text-[var(--accent-silver)] overflow-x-auto max-h-80 overflow-y-auto leading-relaxed">
 									{previewTab === "tokens-json"
 										? designTokensExport
 										: modelCardMarkdown}
@@ -1118,7 +1118,7 @@ export function HfDesignStudioView() {
 						</div>
 
 						{/* Feature Specification Matrix */}
-						<div className="rounded-2xl border border-[var(--border-clover)] bg-[#0c0b09] p-5 space-y-4">
+						<div className="rounded-2xl border border-[var(--border-clover)] bg-[var(--surface-clover-dark)] p-5 space-y-4">
 							<div className="flex flex-wrap items-center justify-between gap-3">
 								<div className="flex items-center gap-2">
 									<Code2 className="w-4 h-4 text-[var(--accent-gold)]" />
@@ -1133,8 +1133,8 @@ export function HfDesignStudioView() {
 										onClick={() => setCategoryFilter("all")}
 										className={`px-2.5 py-1 rounded-lg text-[11px] font-mono cursor-pointer border ${
 											categoryFilter === "all"
-												? "bg-[#1a150e] text-[var(--accent-gold)] border-[var(--accent-gold-rich)]/60"
-												: "bg-[#12110e] text-[var(--accent-silver-muted)] border-[#26221c]"
+												? "bg-[var(--surface-active)] text-[var(--accent-gold)] border-[var(--accent-gold-rich)]/60"
+												: "bg-[var(--surface-clover-secondary)] text-[var(--accent-silver-muted)] border-[var(--border-clover)]"
 										}`}
 									>
 										ALL ({activeProject.features.length})
@@ -1148,8 +1148,8 @@ export function HfDesignStudioView() {
 											onClick={() => setCategoryFilter(cat)}
 											className={`px-2 py-1 rounded-lg text-[11px] font-mono cursor-pointer border ${
 												categoryFilter === cat
-													? "bg-[#1a150e] text-[var(--accent-gold)] border-[var(--accent-gold-rich)]/60"
-													: "bg-[#12110e] text-[var(--accent-silver-muted)] border-[#26221c] hover:text-[var(--accent-silver)]"
+													? "bg-[var(--surface-active)] text-[var(--accent-gold)] border-[var(--accent-gold-rich)]/60"
+													: "bg-[var(--surface-clover-secondary)] text-[var(--accent-silver-muted)] border-[var(--border-clover)] hover:text-[var(--accent-silver)]"
 											}`}
 										>
 											{HF_FEATURE_CATEGORY_META[cat].shortCode}
@@ -1159,7 +1159,7 @@ export function HfDesignStudioView() {
 							</div>
 
 							{filteredFeatures.length === 0 ? (
-								<div className="rounded-xl border border-[#26221c] bg-[#11100d] p-6 text-center text-xs text-[var(--accent-silver-muted)]">
+								<div className="rounded-xl border border-[var(--border-clover)] bg-[var(--surface-clover-secondary)] p-6 text-center text-xs text-[var(--accent-silver-muted)]">
 									No design features in this category yet.
 								</div>
 							) : (
@@ -1175,14 +1175,14 @@ export function HfDesignStudioView() {
 										return (
 											<div
 												key={feat.id}
-												className="rounded-xl border border-[#26221c] bg-[#11100d] p-3.5 flex flex-col sm:flex-row sm:items-start justify-between gap-3"
+												className="rounded-xl border border-[var(--border-clover)] bg-[var(--surface-clover-secondary)] p-3.5 flex flex-col sm:flex-row sm:items-start justify-between gap-3"
 											>
 												<div className="space-y-1">
 													<div className="flex flex-wrap items-center gap-2">
-														<span className="px-2 py-0.5 rounded bg-[#191611] border border-[#2f2920] text-[10px] font-mono text-[var(--accent-gold)]">
+														<span className="px-2 py-0.5 rounded bg-[var(--surface-active)] border border-[var(--border-clover)] text-[10px] font-mono text-[var(--accent-gold)]">
 															{HF_FEATURE_CATEGORY_META[feat.category].label}
 														</span>
-														<span className="px-1.5 py-0.5 rounded bg-[#21150f] border border-[var(--accent-copper)]/45 text-[10px] font-mono text-[var(--accent-copper)] uppercase">
+														<span className="px-1.5 py-0.5 rounded bg-[var(--surface-critical)] border border-[var(--accent-copper)]/45 text-[10px] font-mono text-[var(--accent-copper)] uppercase">
 															{feat.priority}
 														</span>
 														<span className="text-xs font-semibold text-[var(--accent-silver)]">
@@ -1212,10 +1212,10 @@ export function HfDesignStudioView() {
 														}
 														className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-mono uppercase border transition-colors ${
 															feat.status === "verified"
-																? "bg-[#1d170d] text-[var(--accent-gold)] border-[var(--accent-gold-rich)]/60"
+																? "bg-[var(--surface-warning)] text-[var(--accent-gold)] border-[var(--accent-gold-rich)]/60"
 																: feat.status === "in-progress"
-																	? "bg-[#23150e] text-[var(--accent-copper)] border-[var(--accent-copper)]/55"
-																	: "bg-[#151412] text-[var(--accent-silver-muted)] border-[#2d2922]"
+																	? "bg-[var(--surface-critical)] text-[var(--accent-copper)] border-[var(--accent-copper)]/55"
+																	: "bg-[var(--surface-clover-elevated)] text-[var(--accent-silver-muted)] border-[var(--border-clover)]"
 														} ${canEdit ? "cursor-pointer hover:brightness-110" : "cursor-default"}`}
 													>
 														{feat.status === "verified" && (
@@ -1235,7 +1235,7 @@ export function HfDesignStudioView() {
 																	featureId: feat.id,
 																})
 															}
-															className="p-1.5 rounded-lg border border-[#2b251f] text-[var(--accent-silver-muted)] hover:text-[var(--accent-copper)] hover:border-[var(--accent-copper)]/50 cursor-pointer"
+															className="p-1.5 rounded-lg border border-[var(--border-clover)] text-[var(--accent-silver-muted)] hover:text-[var(--accent-copper)] hover:border-[var(--accent-copper)]/50 cursor-pointer"
 														>
 															<Trash2 className="w-3.5 h-3.5" />
 														</button>
@@ -1269,7 +1269,7 @@ export function HfDesignStudioView() {
 											},
 										});
 									}}
-									className="pt-4 border-t border-[#221e18] space-y-3"
+									className="pt-4 border-t border-[var(--border-clover)] space-y-3"
 								>
 									<div className="text-xs font-semibold text-[var(--accent-gold)]">
 										Add Design Feature Specification
@@ -1280,7 +1280,7 @@ export function HfDesignStudioView() {
 											onChange={(e) =>
 												setFeatCategory(e.target.value as HfFeatureCategory)
 											}
-											className="sm:col-span-4 rounded-xl border border-[#2c261e] bg-[#070706] px-3 py-2 text-xs text-[var(--accent-silver)]"
+											className="sm:col-span-4 rounded-xl border border-[var(--border-clover)] bg-[var(--surface-control)] px-3 py-2 text-xs text-[var(--accent-silver)]"
 										>
 											{(
 												Object.keys(
@@ -1300,7 +1300,7 @@ export function HfDesignStudioView() {
 											placeholder="Feature title (e.g. Zero-Shot Widget Drawer)"
 											value={featTitle}
 											onChange={(e) => setFeatTitle(e.target.value)}
-											className="sm:col-span-6 rounded-xl border border-[#2c261e] bg-[#070706] px-3 py-2 text-xs text-[var(--accent-silver)] focus:outline-none focus:border-[var(--accent-gold-rich)]"
+											className="sm:col-span-6 rounded-xl border border-[var(--border-clover)] bg-[var(--surface-control)] px-3 py-2 text-xs text-[var(--accent-silver)] focus:outline-none focus:border-[var(--accent-gold-rich)]"
 										/>
 
 										<select
@@ -1308,7 +1308,7 @@ export function HfDesignStudioView() {
 											onChange={(e) =>
 												setFeatPriority(e.target.value as HfFeaturePriority)
 											}
-											className="sm:col-span-2 rounded-xl border border-[#2c261e] bg-[#070706] px-2.5 py-2 text-xs font-mono text-[var(--accent-silver)]"
+											className="sm:col-span-2 rounded-xl border border-[var(--border-clover)] bg-[var(--surface-control)] px-2.5 py-2 text-xs font-mono text-[var(--accent-silver)]"
 										>
 											<option value="p0">P0</option>
 											<option value="p1">P1</option>
@@ -1324,12 +1324,12 @@ export function HfDesignStudioView() {
 											placeholder="Specify exact UI behavior, contrast, or Hugging Face API contract..."
 											value={featSpec}
 											onChange={(e) => setFeatSpec(e.target.value)}
-											className="flex-1 rounded-xl border border-[#2c261e] bg-[#070706] px-3 py-2 text-xs text-[var(--accent-silver)] focus:outline-none focus:border-[var(--accent-gold-rich)]"
+											className="flex-1 rounded-xl border border-[var(--border-clover)] bg-[var(--surface-control)] px-3 py-2 text-xs text-[var(--accent-silver)] focus:outline-none focus:border-[var(--accent-gold-rich)]"
 										/>
 										<button
 											type="submit"
 											disabled={createFeatureMutation.isPending}
-											className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold border border-[var(--accent-gold-rich)]/65 bg-[#1d170e] text-[var(--accent-gold)] hover:bg-[#292113] disabled:opacity-50 cursor-pointer shrink-0"
+											className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold border border-[var(--accent-gold-rich)]/65 bg-[var(--surface-warning)] text-[var(--accent-gold)] hover:bg-[var(--surface-clover-hover)] disabled:opacity-50 cursor-pointer shrink-0"
 										>
 											<Plus className="w-3.5 h-3.5" />
 											Add Feature
@@ -1337,7 +1337,7 @@ export function HfDesignStudioView() {
 									</div>
 								</form>
 							) : (
-								<div className="pt-3 border-t border-[#221e18] flex flex-wrap items-center justify-between gap-3 text-xs text-[var(--accent-silver-muted)]">
+								<div className="pt-3 border-t border-[var(--border-clover)] flex flex-wrap items-center justify-between gap-3 text-xs text-[var(--accent-silver-muted)]">
 									<span className="inline-flex items-center gap-1.5">
 										<ShieldCheck className="w-4 h-4 text-[var(--accent-gold)]" />
 										Sign in with Google to create projects, check off features,
@@ -1357,7 +1357,7 @@ export function HfDesignStudioView() {
 						</div>
 
 						{/* Design Review & Sign-Off Thread */}
-						<div className="rounded-2xl border border-[var(--border-clover)] bg-[#0c0b09] p-5 space-y-4">
+						<div className="rounded-2xl border border-[var(--border-clover)] bg-[var(--surface-clover-dark)] p-5 space-y-4">
 							<div className="flex items-center justify-between">
 								<div className="flex items-center gap-2">
 									<MessageSquare className="w-4 h-4 text-[var(--accent-copper)]" />
@@ -1380,7 +1380,7 @@ export function HfDesignStudioView() {
 									{activeProject.reviewNotes.map((note) => (
 										<div
 											key={note.id}
-											className="rounded-xl border border-[#252019] bg-[#11100d] p-3.5 space-y-1.5"
+											className="rounded-xl border border-[var(--border-clover)] bg-[var(--surface-clover-secondary)] p-3.5 space-y-1.5"
 										>
 											<div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono">
 												<span className="text-[var(--accent-silver)]">
@@ -1389,10 +1389,10 @@ export function HfDesignStudioView() {
 												<span
 													className={`px-2 py-0.5 rounded uppercase border ${
 														note.verdict === "approved"
-															? "bg-[#1d170d] text-[var(--accent-gold)] border-[var(--accent-gold-rich)]/55"
+															? "bg-[var(--surface-warning)] text-[var(--accent-gold)] border-[var(--accent-gold-rich)]/55"
 															: note.verdict === "changes-requested"
-																? "bg-[#24150e] text-[var(--accent-copper)] border-[var(--accent-copper)]/55"
-																: "bg-[#161513] text-[var(--accent-silver-muted)] border-[#2c2822]"
+																? "bg-[var(--surface-critical)] text-[var(--accent-copper)] border-[var(--accent-copper)]/55"
+																: "bg-[var(--surface-clover-elevated)] text-[var(--accent-silver-muted)] border-[var(--border-clover)]"
 													}`}
 												>
 													{note.verdict}
@@ -1418,14 +1418,14 @@ export function HfDesignStudioView() {
 											},
 										});
 									}}
-									className="pt-3 border-t border-[#221e18] flex flex-col sm:flex-row gap-2.5"
+									className="pt-3 border-t border-[var(--border-clover)] flex flex-col sm:flex-row gap-2.5"
 								>
 									<select
 										value={reviewVerdict}
 										onChange={(e) =>
 											setReviewVerdict(e.target.value as HfReviewVerdict)
 										}
-										className="sm:w-44 rounded-xl border border-[#2c261e] bg-[#070706] px-3 py-2 text-xs text-[var(--accent-silver)]"
+										className="sm:w-44 rounded-xl border border-[var(--border-clover)] bg-[var(--surface-control)] px-3 py-2 text-xs text-[var(--accent-silver)]"
 									>
 										<option value="comment">Comment</option>
 										{canEdit && <option value="approved">Approved</option>}
@@ -1438,12 +1438,12 @@ export function HfDesignStudioView() {
 										placeholder="Add architectural feedback or release approval notes..."
 										value={reviewBody}
 										onChange={(e) => setReviewBody(e.target.value)}
-										className="flex-1 rounded-xl border border-[#2c261e] bg-[#070706] px-3 py-2 text-xs text-[var(--accent-silver)] focus:outline-none focus:border-[var(--accent-gold-rich)]"
+										className="flex-1 rounded-xl border border-[var(--border-clover)] bg-[var(--surface-control)] px-3 py-2 text-xs text-[var(--accent-silver)] focus:outline-none focus:border-[var(--accent-gold-rich)]"
 									/>
 									<button
 										type="submit"
 										disabled={addReviewMutation.isPending}
-										className="px-4 py-2 rounded-xl text-xs font-semibold border border-[var(--accent-copper)]/60 bg-[#21150e] text-[var(--accent-copper)] hover:bg-[#2c1b11] disabled:opacity-50 cursor-pointer shrink-0"
+										className="px-4 py-2 rounded-xl text-xs font-semibold border border-[var(--accent-copper)]/60 bg-[var(--surface-critical)] text-[var(--accent-copper)] hover:bg-[var(--surface-critical)] disabled:opacity-50 cursor-pointer shrink-0"
 									>
 										Post Note
 									</button>

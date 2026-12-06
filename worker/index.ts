@@ -75,7 +75,7 @@ export interface GeminiWorkerApp {
 
 /**
  * Creates a standard Web Fetch-compatible Gemini worker with workflow endpoints
- * and Server-Sent Events (SSE) streaming — no Cloudflare runtime required.
+ * and Server-Sent Events (SSE) streaming.
  *
  * Routes:
  * - GET  /api/worker/health       - Gemini worker runtime status

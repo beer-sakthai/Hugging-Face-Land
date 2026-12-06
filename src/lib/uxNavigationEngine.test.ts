@@ -45,3 +45,18 @@ test("searchCommandPaletteItems ranks exact tools, workspaces, and quick actions
 	const defaultResults = searchCommandPaletteItems("");
 	assert.ok(defaultResults.length > 0);
 });
+
+test("searchCommandPaletteItems filters accurately by kindFilter", () => {
+	const actionOnly = searchCommandPaletteItems("", 20, "action");
+	assert.ok(actionOnly.length >= 5);
+	assert.ok(actionOnly.every((item) => item.kind === "action"));
+
+	const workspaceOnly = searchCommandPaletteItems("", 20, "workspace");
+	assert.ok(workspaceOnly.length >= 8);
+	assert.ok(workspaceOnly.every((item) => item.kind === "workspace"));
+
+	const hubTools = searchCommandPaletteItems("hub", 20, "tool");
+	assert.ok(hubTools.length >= 1);
+	assert.ok(hubTools.every((item) => item.kind === "tool"));
+});
+

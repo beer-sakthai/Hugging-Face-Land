@@ -116,7 +116,9 @@ jobs:
         run: npm run lint
 
       - name: Run strict TypeScript project check
-        run: npx tsc -b
+        run: |
+          npx tsc -b
+          npx tsc -p tsconfig.worker.json --noEmit
 
       - name: Write job summary
         if: always()
@@ -125,11 +127,11 @@ jobs:
             echo "### Lint & TypeScript Quality Gate"
             echo ""
             echo "- **ESLint** (\`npm run lint\`): Verified"
-            echo "- **TypeScript** (\`npx tsc -b\`): \`${{ job.status }}\`"
+            echo "- **TypeScript** (\`tsc -b\` + \`tsconfig.worker.json\`): \`${{ job.status }}\`"
           } >> "$GITHUB_STEP_SUMMARY"
 
   unit-tests:
-    name: Unit Test Suite (95 Tests)
+    name: Unit Test Suite
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

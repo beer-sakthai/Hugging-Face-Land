@@ -123,7 +123,6 @@ export interface StackAdvisorResponse {
 
 export interface CompareStreamRequest {
 	prompt: string;
-	systemInstruction?: string;
 }
 
 export type CompareStreamEvent =

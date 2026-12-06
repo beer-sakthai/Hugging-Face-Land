@@ -73,7 +73,6 @@ const stackAdvisorSchema = z.object({
 
 const compareStreamSchema = z.object({
 	prompt: z.string().min(2).max(2000),
-	systemInstruction: z.string().max(600).optional(),
 });
 
 const opsTriageSchema = z.object({
@@ -360,7 +359,6 @@ export function createAiAssistantRouter(): express.Router {
 					const metrics = await streamFreeModel({
 						model,
 						prompt: parsed.data.prompt,
-						systemInstruction: parsed.data.systemInstruction,
 						onDelta: (delta) => {
 							sendEvent({
 								type: "delta",

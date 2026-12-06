@@ -207,7 +207,7 @@ export function StateMachineView({
 												{entry.stepName}
 											</td>
 											<td className="py-2.5 px-4 whitespace-nowrap text-slate-700 capitalize">
-												{entry.status.replace("_", " ")}
+												{entry.status.replace(/_/g, " ")}
 											</td>
 											<td className="py-2.5 px-4 text-slate-600">
 												{entry.message}

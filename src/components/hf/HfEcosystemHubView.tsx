@@ -434,7 +434,7 @@ export function HfEcosystemHubView({
 									.getElementById("hf-live-hub-panel")
 									?.scrollIntoView({ behavior: "smooth", block: "start" });
 							}}
-							className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-lg border border-[var(--accent-gold-rich)]/65 bg-[#1a1610] text-[var(--accent-gold)] hover:bg-[#241e14] transition-colors cursor-pointer whitespace-nowrap shrink-0"
+							className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-lg border border-[var(--accent-gold-rich)]/65 bg-[var(--surface-active)] text-[var(--accent-gold)] hover:bg-[var(--surface-clover-hover)] transition-colors cursor-pointer whitespace-nowrap shrink-0"
 						>
 							<span>Live Hub Data</span>
 							<ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -442,7 +442,7 @@ export function HfEcosystemHubView({
 						<button
 							type="button"
 							onClick={() => setInspectorMode("stack")}
-							className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold rounded-lg bg-[var(--accent-gold)] text-[#050505] hover:bg-[#fae29e] transition-colors cursor-pointer whitespace-nowrap shrink-0"
+							className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold rounded-lg bg-[var(--cta-bg)] text-[var(--cta-ink)] hover:bg-[var(--cta-hover)] transition-colors cursor-pointer whitespace-nowrap shrink-0"
 						>
 							<span>View Stack Bundle ({selectedStackIds.length})</span>
 						</button>
@@ -455,7 +455,7 @@ export function HfEcosystemHubView({
 									"stack bootstrap script",
 								)
 							}
-							className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-lg border border-[var(--border-clover-strong)] bg-[#090807] text-[var(--accent-silver)] hover:text-[var(--accent-gold)] hover:border-[var(--accent-gold)] transition-colors cursor-pointer whitespace-nowrap shrink-0"
+							className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-lg border border-[var(--border-clover-strong)] bg-[var(--surface-clover-secondary)] text-[var(--accent-silver)] hover:text-[var(--accent-gold)] hover:border-[var(--accent-gold)] transition-colors cursor-pointer whitespace-nowrap shrink-0"
 						>
 							{copiedKey === "stack-hero" ? (
 								<Check className="w-3.5 h-3.5 text-[var(--accent-gold)]" aria-hidden="true" />
@@ -474,7 +474,7 @@ export function HfEcosystemHubView({
 					<div
 						role="group"
 						aria-label="Filter by Hugging Face ecosystem category"
-						className="inline-flex flex-wrap items-center gap-1 p-1 rounded-lg bg-[#050505] border border-[var(--border-clover)]"
+						className="inline-flex flex-wrap items-center gap-1 p-1 rounded-lg bg-[var(--surface-control)] border border-[var(--border-clover)]"
 					>
 						<button
 							type="button"
@@ -482,7 +482,7 @@ export function HfEcosystemHubView({
 							aria-pressed={activeCategory === "all"}
 							className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
 								activeCategory === "all"
-									? "bg-[#1a1610] text-[var(--accent-gold)] border border-[var(--accent-gold-rich)]/55"
+									? "bg-[var(--surface-active)] text-[var(--accent-gold)] border border-[var(--accent-gold-rich)]/55"
 									: "text-[var(--accent-silver-muted)] hover:text-[var(--accent-silver)] border border-transparent"
 							}`}
 						>
@@ -498,7 +498,7 @@ export function HfEcosystemHubView({
 									aria-pressed={active}
 									className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
 										active
-											? "bg-[#1a1610] text-[var(--accent-gold)] border border-[var(--accent-gold-rich)]/55"
+											? "bg-[var(--surface-active)] text-[var(--accent-gold)] border border-[var(--accent-gold-rich)]/55"
 											: "text-[var(--accent-silver-muted)] hover:text-[var(--accent-silver)] border border-transparent"
 									}`}
 								>
@@ -530,7 +530,7 @@ export function HfEcosystemHubView({
 									}
 								}}
 								placeholder="Search tools... (press /)"
-								className="h-9 w-56 pl-8 pr-3 text-xs rounded-lg bg-[#050505] border border-[var(--border-clover)] text-[var(--accent-silver)] placeholder:text-[var(--accent-silver-muted)] focus:outline-none focus:border-[var(--accent-gold)]"
+								className="h-9 w-56 pl-8 pr-3 text-xs rounded-lg bg-[var(--surface-control)] border border-[var(--border-clover)] text-[var(--accent-silver)] placeholder:text-[var(--accent-silver-muted)] focus:outline-none focus:border-[var(--accent-gold)]"
 							/>
 						</div>
 
@@ -543,7 +543,7 @@ export function HfEcosystemHubView({
 							onChange={(e) =>
 								setActiveRuntime(e.target.value as "all" | HfRuntimeTag)
 							}
-							className="h-9 px-3 text-xs rounded-lg bg-[#050505] border border-[var(--border-clover)] text-[var(--accent-silver)] focus:outline-none focus:border-[var(--accent-gold)]"
+							className="h-9 px-3 text-xs rounded-lg bg-[var(--surface-control)] border border-[var(--border-clover)] text-[var(--accent-silver)] focus:outline-none focus:border-[var(--accent-gold)]"
 						>
 							{RUNTIME_OPTIONS.map((rt) => (
 								<option key={rt} value={rt}>
@@ -557,7 +557,7 @@ export function HfEcosystemHubView({
 								type="button"
 								onClick={onOpenCommandPalette}
 								aria-label="Open Command Palette (Ctrl+K)"
-								className="h-9 inline-flex items-center gap-1.5 px-3 text-xs font-mono rounded-lg border border-[var(--border-clover)] bg-[#050505] text-[var(--accent-silver-muted)] hover:text-[var(--accent-gold)] hover:border-[var(--accent-gold)] transition-colors cursor-pointer whitespace-nowrap shrink-0"
+								className="h-9 inline-flex items-center gap-1.5 px-3 text-xs font-mono rounded-lg border border-[var(--border-clover)] bg-[var(--surface-control)] text-[var(--accent-silver-muted)] hover:text-[var(--accent-gold)] hover:border-[var(--accent-gold)] transition-colors cursor-pointer whitespace-nowrap shrink-0"
 							>
 								<Command className="w-3.5 h-3.5 text-[var(--accent-gold)]" aria-hidden="true" />
 								<span>⌘K</span>
@@ -583,8 +583,8 @@ export function HfEcosystemHubView({
 									title={preset.summary}
 									className={`px-2.5 py-1 text-xs rounded-md border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
 										isActivePreset
-											? "border-[var(--accent-gold-rich)]/75 bg-[#1a1610] text-[var(--accent-gold)] font-medium"
-											: "border-[var(--border-clover)] bg-[#080706] text-[var(--accent-silver-muted)] hover:text-[var(--accent-silver)] hover:border-[var(--border-clover-strong)]"
+											? "border-[var(--accent-gold-rich)]/75 bg-[var(--surface-active)] text-[var(--accent-gold)] font-medium"
+											: "border-[var(--border-clover)] bg-[var(--surface-control)] text-[var(--accent-silver-muted)] hover:text-[var(--accent-silver)] hover:border-[var(--border-clover-strong)]"
 									}`}
 								>
 									{preset.label}
@@ -640,7 +640,7 @@ export function HfEcosystemHubView({
 									key={samplePrompt}
 									type="button"
 									onClick={() => setAdvisorInput(samplePrompt)}
-									className="px-2 py-0.5 text-[11px] rounded border border-[var(--border-clover)] bg-[#080706] text-[var(--accent-silver-muted)] hover:text-[var(--accent-gold)] hover:border-[var(--accent-gold-rich)] cursor-pointer truncate max-w-[220px]"
+									className="px-2 py-0.5 text-[11px] rounded border border-[var(--border-clover)] bg-[var(--surface-control)] text-[var(--accent-silver-muted)] hover:text-[var(--accent-gold)] hover:border-[var(--accent-gold-rich)] cursor-pointer truncate max-w-[220px]"
 									title={samplePrompt}
 								>
 									{samplePrompt}
@@ -672,12 +672,12 @@ export function HfEcosystemHubView({
 							value={advisorInput}
 							onChange={(e) => setAdvisorInput(e.target.value)}
 							placeholder="Describe task, GPU VRAM, or latency budget (e.g. Fine-tune 8B chat model on 24GB L4 with QLoRA)..."
-							className="flex-1 h-9 px-3 text-xs rounded-lg bg-[#050505] border border-[var(--border-clover)] text-[var(--accent-silver)] placeholder:text-[var(--accent-silver-muted)] focus:outline-none focus:border-[var(--accent-gold)]"
+							className="flex-1 h-9 px-3 text-xs rounded-lg bg-[var(--surface-control)] border border-[var(--border-clover)] text-[var(--accent-silver)] placeholder:text-[var(--accent-silver-muted)] focus:outline-none focus:border-[var(--accent-gold)]"
 						/>
 						<button
 							type="submit"
 							disabled={stackAdvisorMutation.isPending}
-							className="h-9 inline-flex items-center justify-center gap-1.5 px-4 text-xs font-semibold rounded-lg bg-[var(--accent-gold)] text-[#050505] hover:bg-[#fae29e] transition-colors cursor-pointer whitespace-nowrap shrink-0 disabled:opacity-50"
+							className="h-9 inline-flex items-center justify-center gap-1.5 px-4 text-xs font-semibold rounded-lg bg-[var(--cta-bg)] text-[var(--cta-ink)] hover:bg-[var(--cta-hover)] transition-colors cursor-pointer whitespace-nowrap shrink-0 disabled:opacity-50"
 						>
 							<Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
 							<span>
@@ -691,14 +691,14 @@ export function HfEcosystemHubView({
 					{advisorError && (
 						<div
 							role="alert"
-							className="p-2.5 rounded-lg border border-[var(--accent-copper)]/60 bg-[#1a110c] text-xs text-[var(--accent-copper)]"
+							className="p-2.5 rounded-lg border border-[var(--accent-copper)]/60 bg-[var(--surface-critical)] text-xs text-[var(--accent-copper)]"
 						>
 							{advisorError}
 						</div>
 					)}
 
 					{advisorResult && (
-						<div className="rounded-lg border border-[var(--accent-gold-rich)]/55 bg-[#0d0b08] p-4 space-y-3">
+						<div className="rounded-lg border border-[var(--accent-gold-rich)]/55 bg-[var(--surface-clover-secondary)] p-4 space-y-3">
 							<div className="flex flex-wrap items-center justify-between gap-2">
 								<p className="text-xs text-[var(--accent-silver)] leading-relaxed max-w-3xl">
 									{advisorResult.summary}
@@ -720,7 +720,7 @@ export function HfEcosystemHubView({
 													onUndo: () => updateStackMutation.mutate(previousIds),
 												});
 											}}
-											className="px-3 py-1.5 text-xs font-semibold rounded-md bg-[var(--accent-gold)] text-[#050505] hover:bg-[#fae29e] cursor-pointer whitespace-nowrap"
+											className="px-3 py-1.5 text-xs font-semibold rounded-md bg-[var(--cta-bg)] text-[var(--cta-ink)] hover:bg-[var(--cta-hover)] cursor-pointer whitespace-nowrap"
 										>
 											Apply Recommended Stack (
 											{advisorResult.recommendedToolIds.length})
@@ -752,7 +752,7 @@ export function HfEcosystemHubView({
 												setSelectedProductId(toolId);
 												setInspectorMode("tool");
 											}}
-											className="px-2 py-0.5 rounded border border-[var(--accent-gold-rich)]/55 bg-[#19150e] text-[var(--accent-gold)] font-mono hover:bg-[#241d12] cursor-pointer"
+											className="px-2 py-0.5 rounded border border-[var(--accent-gold-rich)]/55 bg-[var(--surface-active)] text-[var(--accent-gold)] font-mono hover:bg-[var(--surface-clover-hover)] cursor-pointer"
 										>
 											{prod?.name ?? toolId}
 										</button>
@@ -771,7 +771,7 @@ export function HfEcosystemHubView({
 											href={`https://huggingface.co/${modelId}`}
 											target="_blank"
 											rel="noreferrer"
-											className="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-[var(--border-clover-strong)] bg-[#080706] text-[var(--accent-silver)] font-mono hover:text-[var(--accent-gold)] hover:border-[var(--accent-gold)]"
+											className="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-[var(--border-clover-strong)] bg-[var(--surface-control)] text-[var(--accent-silver)] font-mono hover:text-[var(--accent-gold)] hover:border-[var(--accent-gold)]"
 										>
 											<span>{modelId}</span>
 											<ExternalLink className="w-2.5 h-2.5" aria-hidden="true" />
@@ -809,7 +809,7 @@ export function HfEcosystemHubView({
 									setActiveRuntime("all");
 									setQuery("");
 								}}
-								className="mt-4 px-4 py-2 text-xs font-medium rounded-lg border border-[var(--border-clover-strong)] text-[var(--accent-gold)] hover:bg-[#1a1610] cursor-pointer"
+								className="mt-4 px-4 py-2 text-xs font-medium rounded-lg border border-[var(--border-clover-strong)] text-[var(--accent-gold)] hover:bg-[var(--surface-active)] cursor-pointer"
 							>
 								Show All 38 Tools
 							</button>
@@ -821,7 +821,7 @@ export function HfEcosystemHubView({
 								aria-label={category.label}
 								className="bg-[var(--surface-clover-secondary)] border border-[var(--border-clover)] rounded-xl overflow-hidden"
 							>
-								<div className="px-5 py-3.5 border-b border-[var(--border-clover)] bg-[#090807] flex flex-wrap items-baseline justify-between gap-2">
+								<div className="px-5 py-3.5 border-b border-[var(--border-clover)] bg-[var(--surface-clover-secondary)] flex flex-wrap items-baseline justify-between gap-2">
 									<div className="flex items-center gap-2.5">
 										<span
 											className={`inline-block w-2 h-2 rounded-[2px] ${toneSquareClass(category.tone)}`}
@@ -852,8 +852,8 @@ export function HfEcosystemHubView({
 														: ""
 												} ${
 													isSelected
-														? "bg-[#16130e]"
-														: "hover:bg-[#110f0c]"
+														? "bg-[var(--surface-clover-elevated)]"
+														: "hover:bg-[var(--surface-clover-hover)]"
 												}`}
 											>
 												<button
@@ -904,8 +904,8 @@ export function HfEcosystemHubView({
 														}
 														className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md border text-xs font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
 															inStack
-																? "border-[var(--accent-gold-rich)]/60 bg-[#1a1610] text-[var(--accent-gold)]"
-																: "border-[var(--border-clover)] bg-[#090807] text-[var(--accent-silver-muted)] hover:text-[var(--accent-silver)] hover:border-[var(--border-clover-strong)]"
+																? "border-[var(--accent-gold-rich)]/60 bg-[var(--surface-active)] text-[var(--accent-gold)]"
+																: "border-[var(--border-clover)] bg-[var(--surface-clover-secondary)] text-[var(--accent-silver-muted)] hover:text-[var(--accent-silver)] hover:border-[var(--border-clover-strong)]"
 														}`}
 													>
 														{inStack ? (
@@ -937,18 +937,18 @@ export function HfEcosystemHubView({
 					aria-label="Selected tool dossier and custom stack composer"
 					className="xl:col-span-4 xl:sticky xl:top-6 bg-[var(--surface-clover-secondary)] border border-[var(--border-clover)] rounded-xl overflow-hidden"
 				>
-					<div className="px-5 py-3.5 border-b border-[var(--border-clover)] bg-[#090807] flex items-center justify-between gap-2">
+					<div className="px-5 py-3.5 border-b border-[var(--border-clover)] bg-[var(--surface-clover-secondary)] flex items-center justify-between gap-2">
 						<div
 							role="group"
 							aria-label="Workbench panel mode"
-							className="inline-flex items-center gap-1 p-1 rounded-lg bg-[#050505] border border-[var(--border-clover)]"
+							className="inline-flex items-center gap-1 p-1 rounded-lg bg-[var(--surface-control)] border border-[var(--border-clover)]"
 						>
 							<button
 								type="button"
 								onClick={() => setInspectorMode("tool")}
 								className={`px-3 py-1 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
 									inspectorMode === "tool"
-										? "bg-[#1a1610] text-[var(--accent-gold)]"
+										? "bg-[var(--surface-active)] text-[var(--accent-gold)]"
 										: "text-[var(--accent-silver-muted)] hover:text-[var(--accent-silver)]"
 								}`}
 							>
@@ -959,7 +959,7 @@ export function HfEcosystemHubView({
 								onClick={() => setInspectorMode("stack")}
 								className={`px-3 py-1 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
 									inspectorMode === "stack"
-										? "bg-[#1a1610] text-[var(--accent-gold)]"
+										? "bg-[var(--surface-active)] text-[var(--accent-gold)]"
 										: "text-[var(--accent-silver-muted)] hover:text-[var(--accent-silver)]"
 								}`}
 							>
@@ -999,8 +999,8 @@ export function HfEcosystemHubView({
 										onClick={() => handleToggleStack(selectedProduct.id)}
 										className={`px-3 py-1.5 text-xs font-medium rounded-md border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
 											selectedStackIds.includes(selectedProduct.id)
-												? "border-[var(--accent-gold-rich)] bg-[#1a1610] text-[var(--accent-gold)]"
-												: "border-[var(--border-clover-strong)] bg-[#090807] text-[var(--accent-silver)] hover:text-[var(--accent-gold)]"
+												? "border-[var(--accent-gold-rich)] bg-[var(--surface-active)] text-[var(--accent-gold)]"
+												: "border-[var(--border-clover-strong)] bg-[var(--surface-clover-secondary)] text-[var(--accent-silver)] hover:text-[var(--accent-gold)]"
 										}`}
 									>
 										{selectedStackIds.includes(selectedProduct.id)
@@ -1041,7 +1041,7 @@ export function HfEcosystemHubView({
 										</span>
 									</button>
 								</div>
-								<pre className="p-3 rounded-lg bg-[#050505] border border-[var(--border-clover)] text-xs font-mono text-[var(--accent-gold)] whitespace-pre-wrap break-words">
+								<pre className="p-3 rounded-lg bg-[var(--surface-control)] border border-[var(--border-clover)] text-xs font-mono text-[var(--accent-gold)] whitespace-pre-wrap break-words">
 									{selectedProduct.installCmd}
 								</pre>
 							</div>
@@ -1073,7 +1073,7 @@ export function HfEcosystemHubView({
 										</span>
 									</button>
 								</div>
-								<pre className="p-3.5 rounded-lg bg-[#050505] border border-[var(--border-clover)] text-xs font-mono leading-5 text-[var(--accent-silver)] overflow-x-auto whitespace-pre-wrap break-words">
+								<pre className="p-3.5 rounded-lg bg-[var(--surface-control)] border border-[var(--border-clover)] text-xs font-mono leading-5 text-[var(--accent-silver)] overflow-x-auto whitespace-pre-wrap break-words">
 									{selectedProduct.quickstartCode}
 								</pre>
 							</div>
@@ -1093,8 +1093,8 @@ export function HfEcosystemHubView({
 
 								{toolLiveLoading ? (
 									<div className="space-y-2 animate-pulse">
-										<div className="h-12 rounded-lg bg-[#080706] border border-[var(--border-clover)]/50" />
-										<div className="h-12 rounded-lg bg-[#080706] border border-[var(--border-clover)]/50" />
+										<div className="h-12 rounded-lg bg-[var(--surface-control)] border border-[var(--border-clover)]/50" />
+										<div className="h-12 rounded-lg bg-[var(--surface-control)] border border-[var(--border-clover)]/50" />
 									</div>
 								) : toolLiveError || !toolLiveData?.items.length ? (
 									<p className="text-xs text-[var(--accent-silver-muted)] py-2">
@@ -1102,14 +1102,14 @@ export function HfEcosystemHubView({
 										{selectedProduct.name}.
 									</p>
 								) : (
-									<div className="divide-y divide-[var(--border-clover)]/60 border border-[var(--border-clover)] rounded-lg bg-[#080706]">
+									<div className="divide-y divide-[var(--border-clover)]/60 border border-[var(--border-clover)] rounded-lg bg-[var(--surface-control)]">
 										{toolLiveData.items.map((repo) => (
 											<a
 												key={repo.id}
 												href={repo.hubUrl}
 												target="_blank"
 												rel="noreferrer"
-												className="block px-3 py-2.5 hover:bg-[#14110d] transition-colors"
+												className="block px-3 py-2.5 hover:bg-[var(--surface-clover-elevated)] transition-colors"
 											>
 												<div className="flex items-center justify-between gap-2">
 													<span className="text-xs font-medium text-[var(--accent-silver)] hover:text-[var(--accent-gold)] truncate">
@@ -1158,7 +1158,7 @@ export function HfEcosystemHubView({
 												key={rel.id}
 												type="button"
 												onClick={() => setSelectedProductId(rel.id)}
-												className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs rounded-md border border-[var(--border-clover)] bg-[#090807] text-[var(--accent-silver)] hover:border-[var(--accent-gold)] hover:text-[var(--accent-gold)] transition-colors cursor-pointer"
+												className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs rounded-md border border-[var(--border-clover)] bg-[var(--surface-clover-secondary)] text-[var(--accent-silver)] hover:border-[var(--accent-gold)] hover:text-[var(--accent-gold)] transition-colors cursor-pointer"
 											>
 												<span
 													className={`inline-block w-1.5 h-1.5 rounded-[1px] ${toneSquareClass(rel.tone)}`}
@@ -1180,7 +1180,7 @@ export function HfEcosystemHubView({
 											onNavigateSection(selectedProduct.workspaceSection!);
 											window.scrollTo({ top: 0, behavior: "smooth" });
 										}}
-										className="w-full inline-flex items-center justify-center gap-2 px-4 py-2 text-xs font-semibold rounded-lg bg-[var(--accent-gold)] text-[#050505] hover:bg-[#fae29e] transition-colors cursor-pointer"
+										className="w-full inline-flex items-center justify-center gap-2 px-4 py-2 text-xs font-semibold rounded-lg bg-[var(--cta-bg)] text-[var(--cta-ink)] hover:bg-[var(--cta-hover)] transition-colors cursor-pointer"
 									>
 										<span>
 											{selectedProduct.workspaceLabel ??
@@ -1193,7 +1193,7 @@ export function HfEcosystemHubView({
 									href={selectedProduct.docsUrl}
 									target="_blank"
 									rel="noreferrer"
-									className="w-full inline-flex items-center justify-center gap-2 px-4 py-2 text-xs font-medium rounded-lg border border-[var(--border-clover-strong)] bg-[#090807] text-[var(--accent-silver)] hover:text-[var(--accent-gold)] hover:border-[var(--accent-gold)] transition-colors"
+									className="w-full inline-flex items-center justify-center gap-2 px-4 py-2 text-xs font-medium rounded-lg border border-[var(--border-clover-strong)] bg-[var(--surface-clover-secondary)] text-[var(--accent-silver)] hover:text-[var(--accent-gold)] hover:border-[var(--accent-gold)] transition-colors"
 								>
 									<span>Official Hugging Face Docs</span>
 									<ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
@@ -1220,7 +1220,7 @@ export function HfEcosystemHubView({
 									</p>
 								</div>
 							) : (
-								<div className="divide-y divide-[var(--border-clover)]/60 border border-[var(--border-clover)] rounded-lg bg-[#080706]">
+								<div className="divide-y divide-[var(--border-clover)]/60 border border-[var(--border-clover)] rounded-lg bg-[var(--surface-control)]">
 									{stackProducts.map((item) => (
 										<div
 											key={item.id}
@@ -1281,7 +1281,7 @@ export function HfEcosystemHubView({
 										</span>
 									</button>
 								</div>
-								<pre className="p-3.5 rounded-lg bg-[#050505] border border-[var(--border-clover)] text-xs font-mono leading-5 text-[var(--accent-silver)] whitespace-pre-wrap break-words max-h-60 overflow-auto">
+								<pre className="p-3.5 rounded-lg bg-[var(--surface-control)] border border-[var(--border-clover)] text-xs font-mono leading-5 text-[var(--accent-silver)] whitespace-pre-wrap break-words max-h-60 overflow-auto">
 									{stackBundle.script}
 								</pre>
 							</div>

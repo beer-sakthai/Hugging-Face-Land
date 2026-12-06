@@ -902,8 +902,8 @@ export function formatDesignDocMarkdown(
 	return [
 		"---",
 		`rfc: ${doc.rfcNumber}`,
-		`title: "${doc.title.replace(/"/g, '\\"')}"`,
-		`author: "${doc.author}"`,
+		`title: ${JSON.stringify(doc.title)}`,
+		`author: ${JSON.stringify(doc.author)}`,
 		`status: ${doc.status}`,
 		`interface_alignment_pct: ${report.alignmentPct}`,
 		`updated_at: ${doc.updatedAt}`,

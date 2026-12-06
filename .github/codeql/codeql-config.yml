@@ -7,8 +7,6 @@ queries:
 paths-ignore:
   - dist
   - node_modules
-  - worker
-  - worker-configuration.d.ts
   - assets
   - public/assets
   - .data

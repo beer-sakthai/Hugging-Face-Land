@@ -4,6 +4,10 @@ export type ResyncPhase = "idle" | "running" | "retrying" | "complete" | "error"
 
 export const MAX_RESYNC_RETRIES = 2;
 export const MAX_RESYNC_HISTORY = 10;
+export const MAX_RESYNC_ERROR_LOG = 5;
+export const RESYNC_ERROR_LOG_STORAGE_KEY = "hfl-pipeline-resync-error-log";
+export const RESYNC_ERROR_LOG_AUTOSCROLL_STORAGE_KEY =
+	"hfl-pipeline-error-log-autoscroll";
 export const DEGRADED_LATENCY_THRESHOLD_MS = 1450;
 export const RECENT_WINDOW_RUNS = 3;
 export const RECENT_AVG_ALERT_THRESHOLD_MS = 1200;
@@ -18,6 +22,16 @@ export interface ResyncLatencySample {
 	durationMs: number;
 	status: ResyncSampleStatus;
 	stageDurationsMs?: Record<string, number>;
+}
+
+export interface ResyncErrorLogEntry {
+	id: string;
+	timestamp: number;
+	message: string;
+	stageId?: string;
+	stageLabel?: string;
+	durationMs?: number;
+	attempt?: number;
 }
 
 export type LatencyTrendSeverity = "stable" | "elevated" | "degrading";
@@ -703,6 +717,46 @@ export function evaluateResyncFailureStability(
 	};
 }
 
+export type CiRunStatus = "passed" | "failed" | "degraded";
+
+export interface CiTestSuiteMetric {
+	id: string;
+	name: string;
+	passed: number;
+	failed: number;
+	skipped: number;
+	durationMs: number;
+}
+
+export interface CiTestRunMetrics {
+	runId: string;
+	runNumber: number;
+	commitSha: string;
+	branch: string;
+	status: CiRunStatus;
+	passed: number;
+	failed: number;
+	skipped: number;
+	total: number;
+	passRatePct: number;
+	durationMs: number;
+	completedAt: number;
+	syncedWithPipelineAt: number;
+	suites: CiTestSuiteMetric[];
+}
+
+export interface CiTestRunSummary {
+	status: CiRunStatus;
+	statusLabel: "Passing" | "Failing" | "Partial";
+	tone: "gold" | "copper" | "silver";
+	compactReadout: string;
+	passRateLabel: string;
+	passedPct: number;
+	failedPct: number;
+	skippedPct: number;
+	isSynced: boolean;
+}
+
 export interface QuickActionsState {
 	maintenanceMode: boolean;
 	syncStatus: PipelineSyncStatus;
@@ -711,18 +765,280 @@ export interface QuickActionsState {
 	lastSyncedAt: number;
 	lastResyncDurationMs: number | null;
 	resyncHistory: ResyncLatencySample[];
+	errorLog: ResyncErrorLogEntry[];
+	latestCiRun: CiTestRunMetrics;
 	maintenanceNote: string;
 }
+
+export type PipelineStatusIconName = "check-circle" | "refresh-cw" | "wifi-off";
 
 export interface PipelineStatusMeta {
 	status: PipelineSyncStatus;
 	label: "Synced" | "Reconnecting" | "Offline";
 	description: string;
 	tone: "gold" | "copper" | "silver";
+	icon: PipelineStatusIconName;
+	a11ySummary: string;
 	animate: boolean;
 }
 
 const DEFAULT_SEED_TIME = Date.parse("2026-12-01T18:45:00.000Z");
+
+const DEFAULT_CI_SUITES: CiTestSuiteMetric[] = [
+	{
+		id: "suite-domain-engines",
+		name: "Domain & Pipeline Engines",
+		passed: 72,
+		failed: 0,
+		skipped: 0,
+		durationMs: 3420,
+	},
+	{
+		id: "suite-api-controllers",
+		name: "Express Controllers & Store",
+		passed: 28,
+		failed: 0,
+		skipped: 0,
+		durationMs: 4180,
+	},
+	{
+		id: "suite-auth-security",
+		name: "Auth, RBAC & API Hardening",
+		passed: 24,
+		failed: 0,
+		skipped: 0,
+		durationMs: 1640,
+	},
+	{
+		id: "suite-blueprint-suggester",
+		name: "Blueprint Logic & Test Suggester",
+		passed: 18,
+		failed: 0,
+		skipped: 0,
+		durationMs: 1120,
+	},
+	{
+		id: "suite-gemini-worker",
+		name: "Workflow Worker & SSE Streams",
+		passed: 15,
+		failed: 0,
+		skipped: 0,
+		durationMs: 2410,
+	},
+];
+
+function computeCiRunTotals(suites: CiTestSuiteMetric[]) {
+	let passed = 0;
+	let failed = 0;
+	let skipped = 0;
+	let durationMs = 0;
+
+	for (const suite of suites) {
+		passed += Math.max(0, Math.floor(suite.passed));
+		failed += Math.max(0, Math.floor(suite.failed));
+		skipped += Math.max(0, Math.floor(suite.skipped));
+		durationMs += Math.max(1, Math.round(suite.durationMs));
+	}
+
+	const total = passed + failed + skipped;
+	const passRatePct =
+		total === 0 ? 100 : Number(((passed / total) * 100).toFixed(1));
+	const status: CiRunStatus =
+		failed > 0 ? "failed" : skipped > 0 ? "degraded" : "passed";
+
+	return {
+		passed,
+		failed,
+		skipped,
+		total,
+		passRatePct,
+		durationMs: Math.max(1, durationMs),
+		status,
+	};
+}
+
+export function createSeedCiTestRun(
+	nowMs = DEFAULT_SEED_TIME,
+): CiTestRunMetrics {
+	const suites = DEFAULT_CI_SUITES.map((suite) => ({ ...suite }));
+	const totals = computeCiRunTotals(suites);
+	return {
+		runId: "ci-run-4821",
+		runNumber: 4821,
+		commitSha: "a9f4c12",
+		branch: "main",
+		...totals,
+		completedAt: nowMs - 45_000,
+		syncedWithPipelineAt: nowMs,
+		suites,
+	};
+}
+
+export function normalizeCiTestRun(
+	raw: unknown,
+	fallbackNowMs = DEFAULT_SEED_TIME,
+): CiTestRunMetrics {
+	const fallback = createSeedCiTestRun(fallbackNowMs);
+	if (!raw || typeof raw !== "object") return fallback;
+	const rec = raw as Record<string, unknown>;
+
+	const normalizedSuites: CiTestSuiteMetric[] = [];
+	if (Array.isArray(rec.suites)) {
+		for (let i = 0; i < rec.suites.length; i++) {
+			const candidate = rec.suites[i];
+			if (!candidate || typeof candidate !== "object") continue;
+			const item = candidate as Record<string, unknown>;
+			const name =
+				typeof item.name === "string" && item.name.trim().length > 0
+					? item.name.trim().slice(0, 80)
+					: `Suite ${i + 1}`;
+			const id =
+				typeof item.id === "string" && item.id.trim().length > 0
+					? item.id.trim().slice(0, 64)
+					: `suite-${i + 1}`;
+			const passed =
+				typeof item.passed === "number" && Number.isFinite(item.passed)
+					? Math.max(0, Math.floor(item.passed))
+					: 0;
+			const failed =
+				typeof item.failed === "number" && Number.isFinite(item.failed)
+					? Math.max(0, Math.floor(item.failed))
+					: 0;
+			const skipped =
+				typeof item.skipped === "number" && Number.isFinite(item.skipped)
+					? Math.max(0, Math.floor(item.skipped))
+					: 0;
+			const durationMs =
+				typeof item.durationMs === "number" && Number.isFinite(item.durationMs)
+					? Math.max(1, Math.round(item.durationMs))
+					: 1000;
+			normalizedSuites.push({ id, name, passed, failed, skipped, durationMs });
+		}
+	}
+
+	const suites =
+		normalizedSuites.length > 0 ? normalizedSuites : fallback.suites;
+	const totals = computeCiRunTotals(suites);
+
+	const runNumber =
+		typeof rec.runNumber === "number" &&
+		Number.isFinite(rec.runNumber) &&
+		rec.runNumber >= 1
+			? Math.floor(rec.runNumber)
+			: fallback.runNumber;
+	const runId =
+		typeof rec.runId === "string" && rec.runId.trim().length > 0
+			? rec.runId.trim().slice(0, 40)
+			: `ci-run-${runNumber}`;
+	const commitSha =
+		typeof rec.commitSha === "string" && rec.commitSha.trim().length > 0
+			? rec.commitSha.trim().slice(0, 12)
+			: fallback.commitSha;
+	const branch =
+		typeof rec.branch === "string" && rec.branch.trim().length > 0
+			? rec.branch.trim().slice(0, 60)
+			: fallback.branch;
+	const completedAt =
+		typeof rec.completedAt === "number" && Number.isFinite(rec.completedAt)
+			? Math.round(rec.completedAt)
+			: fallback.completedAt;
+	const syncedWithPipelineAt =
+		typeof rec.syncedWithPipelineAt === "number" &&
+		Number.isFinite(rec.syncedWithPipelineAt)
+			? Math.round(rec.syncedWithPipelineAt)
+			: completedAt;
+
+	return {
+		runId,
+		runNumber,
+		commitSha,
+		branch,
+		...totals,
+		completedAt,
+		syncedWithPipelineAt,
+		suites,
+	};
+}
+
+export function refreshCiRunOnPipelineSync(
+	current: CiTestRunMetrics | undefined,
+	nowMs: number,
+	resyncDurationMs?: number,
+): CiTestRunMetrics {
+	const base = normalizeCiTestRun(current, nowMs);
+	const nextRunNumber = base.runNumber + 1;
+	const latencyDelta =
+		typeof resyncDurationMs === "number" && Number.isFinite(resyncDurationMs)
+			? Math.round((resyncDurationMs % 180) - 90)
+			: 0;
+	const suites = base.suites.map((suite, idx) => ({
+		...suite,
+		durationMs: Math.max(
+			120,
+			suite.durationMs + (idx === 0 ? latencyDelta : ((nextRunNumber + idx) % 3 - 1) * 25),
+		),
+	}));
+	const totals = computeCiRunTotals(suites);
+
+	return {
+		...base,
+		runNumber: nextRunNumber,
+		runId: `ci-run-${nextRunNumber}`,
+		...totals,
+		completedAt: nowMs,
+		syncedWithPipelineAt: nowMs,
+		suites,
+	};
+}
+
+export function summarizeCiTestRun(run: CiTestRunMetrics): CiTestRunSummary {
+	const total = Math.max(0, run.total);
+	const passedPct = total === 0 ? 100 : Number(((run.passed / total) * 100).toFixed(1));
+	const failedPct = total === 0 ? 0 : Number(((run.failed / total) * 100).toFixed(1));
+	const skippedPct =
+		total === 0
+			? 0
+			: Number(Math.max(0, 100 - passedPct - failedPct).toFixed(1));
+
+	const statusLabel =
+		run.status === "failed"
+			? "Failing"
+			: run.status === "degraded"
+				? "Partial"
+				: "Passing";
+	const tone =
+		run.status === "failed"
+			? "copper"
+			: run.status === "degraded"
+				? "silver"
+				: "gold";
+	const compactReadout =
+		run.failed > 0
+			? `${run.passed}/${total} · ${run.failed} fail`
+			: `${run.passed}/${total}`;
+
+	return {
+		status: run.status,
+		statusLabel,
+		tone,
+		compactReadout,
+		passRateLabel: `${run.passRatePct.toFixed(1)}%`,
+		passedPct,
+		failedPct,
+		skippedPct,
+		isSynced: run.syncedWithPipelineAt >= run.completedAt,
+	};
+}
+
+export function formatCiRunClipboardSummary(run: CiTestRunMetrics): string {
+	const summary = summarizeCiTestRun(run);
+	const header = `[CI #${run.runNumber} · ${run.branch}@${run.commitSha}] ${summary.statusLabel}: ${run.passed} passed, ${run.failed} failed, ${run.skipped} skipped (${summary.passRateLabel}) · ${formatResyncDuration(run.durationMs)}`;
+	const suiteLines = run.suites.map(
+		(suite) =>
+			`  - ${suite.name}: ${suite.passed} passed, ${suite.failed} failed, ${suite.skipped} skipped (${formatResyncDuration(suite.durationMs)})`,
+	);
+	return [header, ...suiteLines].join("\n");
+}
 
 export const DEFAULT_QUICK_ACTIONS_STATE: QuickActionsState = {
 	maintenanceMode: false,
@@ -733,8 +1049,190 @@ export const DEFAULT_QUICK_ACTIONS_STATE: QuickActionsState = {
 	lastResyncDurationMs:
 		INITIAL_LATENCY_PROFILE_MS[INITIAL_LATENCY_PROFILE_MS.length - 1],
 	resyncHistory: createSeedResyncHistory(DEFAULT_SEED_TIME),
+	errorLog: [],
+	latestCiRun: createSeedCiTestRun(DEFAULT_SEED_TIME),
 	maintenanceNote: "Write actions paused during scheduled pipeline maintenance.",
 };
+
+const DEFAULT_RESYNC_ERROR_MESSAGE =
+	"Pipeline re-sync failed due to an unexpected stream error.";
+
+export function sanitizeResyncErrorMessage(message?: string | null): string {
+	if (typeof message !== "string") return DEFAULT_RESYNC_ERROR_MESSAGE;
+	const collapsed = message.replace(/\s+/g, " ").trim();
+	if (!collapsed) return DEFAULT_RESYNC_ERROR_MESSAGE;
+	return collapsed.length > 240 ? `${collapsed.slice(0, 237)}...` : collapsed;
+}
+
+export function normalizeResyncErrorLog(
+	entries: unknown,
+	maxEntries = MAX_RESYNC_ERROR_LOG,
+): ResyncErrorLogEntry[] {
+	if (!Array.isArray(entries)) return [];
+	const cap = Math.max(1, Math.floor(maxEntries));
+	const seenIds = new Set<string>();
+	const seenKey = new Set<string>();
+	const cleaned: ResyncErrorLogEntry[] = [];
+
+	for (const raw of entries) {
+		if (!raw || typeof raw !== "object") continue;
+		const rec = raw as Record<string, unknown>;
+		if (typeof rec.timestamp !== "number" || !Number.isFinite(rec.timestamp)) {
+			continue;
+		}
+		const timestamp = Math.round(rec.timestamp);
+		const message = sanitizeResyncErrorMessage(
+			typeof rec.message === "string" ? rec.message : null,
+		);
+		const id =
+			typeof rec.id === "string" && rec.id.trim().length > 0
+				? rec.id.trim()
+				: `resync-err-${timestamp}`;
+		const dedupeKey = `${timestamp}:${message}`;
+		if (seenIds.has(id) || seenKey.has(dedupeKey)) continue;
+		seenIds.add(id);
+		seenKey.add(dedupeKey);
+
+		const entry: ResyncErrorLogEntry = {
+			id,
+			timestamp,
+			message,
+		};
+		if (typeof rec.stageId === "string" && rec.stageId.trim()) {
+			entry.stageId = rec.stageId.trim();
+		}
+		if (typeof rec.stageLabel === "string" && rec.stageLabel.trim()) {
+			entry.stageLabel = rec.stageLabel.trim();
+		}
+		if (
+			typeof rec.durationMs === "number" &&
+			Number.isFinite(rec.durationMs) &&
+			rec.durationMs > 0
+		) {
+			entry.durationMs = Math.max(1, Math.round(rec.durationMs));
+		}
+		if (
+			typeof rec.attempt === "number" &&
+			Number.isFinite(rec.attempt) &&
+			rec.attempt >= 0
+		) {
+			entry.attempt = Math.floor(rec.attempt);
+		}
+		cleaned.push(entry);
+	}
+
+	cleaned.sort((a, b) => b.timestamp - a.timestamp);
+	return cleaned.slice(0, cap);
+}
+
+export function appendResyncErrorLog(
+	log: ResyncErrorLogEntry[],
+	entry: {
+		id?: string;
+		timestamp: number;
+		message?: string | null;
+		stageId?: string;
+		stageLabel?: string;
+		durationMs?: number;
+		attempt?: number;
+	},
+	maxEntries = MAX_RESYNC_ERROR_LOG,
+): ResyncErrorLogEntry[] {
+	const safeTimestamp = Number.isFinite(entry.timestamp)
+		? Math.round(entry.timestamp)
+		: Date.now();
+	const nextEntry: ResyncErrorLogEntry = {
+		id:
+			typeof entry.id === "string" && entry.id.trim().length > 0
+				? entry.id.trim()
+				: `resync-err-${safeTimestamp}`,
+		timestamp: safeTimestamp,
+		message: sanitizeResyncErrorMessage(entry.message),
+		...(entry.stageId?.trim() ? { stageId: entry.stageId.trim() } : {}),
+		...(entry.stageLabel?.trim()
+			? { stageLabel: entry.stageLabel.trim() }
+			: {}),
+		...(typeof entry.durationMs === "number" &&
+		Number.isFinite(entry.durationMs) &&
+		entry.durationMs > 0
+			? { durationMs: Math.max(1, Math.round(entry.durationMs)) }
+			: {}),
+		...(typeof entry.attempt === "number" &&
+		Number.isFinite(entry.attempt) &&
+		entry.attempt >= 0
+			? { attempt: Math.floor(entry.attempt) }
+			: {}),
+	};
+	return normalizeResyncErrorLog([nextEntry, ...log], maxEntries);
+}
+
+export function mergeResyncErrorLogs(
+	primary: ResyncErrorLogEntry[],
+	secondary: ResyncErrorLogEntry[],
+	maxEntries = MAX_RESYNC_ERROR_LOG,
+): ResyncErrorLogEntry[] {
+	return normalizeResyncErrorLog([...primary, ...secondary], maxEntries);
+}
+
+export function formatErrorLogTimestamp(timestamp: number): string {
+	if (!Number.isFinite(timestamp)) return "—";
+	const date = new Date(timestamp);
+	if (Number.isNaN(date.getTime())) return "—";
+	const pad = (value: number) => String(value).padStart(2, "0");
+	const year = date.getUTCFullYear();
+	const month = pad(date.getUTCMonth() + 1);
+	const day = pad(date.getUTCDate());
+	const hours = pad(date.getUTCHours());
+	const minutes = pad(date.getUTCMinutes());
+	const seconds = pad(date.getUTCSeconds());
+	return `${year}-${month}-${day} ${hours}:${minutes}:${seconds} UTC`;
+}
+
+export function parseAutoScrollPreference(
+	raw: unknown,
+	fallback = true,
+): boolean {
+	if (typeof raw === "boolean") return raw;
+	if (typeof raw === "string") {
+		const normalized = raw.trim().toLowerCase();
+		if (normalized === "true" || normalized === "1") return true;
+		if (normalized === "false" || normalized === "0") return false;
+	}
+	return fallback;
+}
+
+export function shouldAutoScrollToLatestLog(params: {
+	enabled: boolean;
+	wasEnabled: boolean;
+	modalOpen: boolean;
+	previousLatestId: string | null;
+	nextLatestId: string | null;
+}): boolean {
+	if (!params.modalOpen || !params.enabled || !params.nextLatestId) {
+		return false;
+	}
+	if (!params.wasEnabled && params.enabled) {
+		return true;
+	}
+	return params.previousLatestId !== params.nextLatestId;
+}
+
+export function formatErrorLogClipboardText(
+	entry: ResyncErrorLogEntry,
+): string {
+	const parts: string[] = [`[${formatErrorLogTimestamp(entry.timestamp)}]`];
+	if (entry.stageLabel) {
+		parts.push(`[${entry.stageLabel}]`);
+	}
+	if (typeof entry.durationMs === "number" && Number.isFinite(entry.durationMs)) {
+		parts.push(`(${formatResyncDuration(entry.durationMs)})`);
+	}
+	if (typeof entry.attempt === "number" && entry.attempt > 0) {
+		parts.push(`[Retry #${entry.attempt}]`);
+	}
+	parts.push(entry.message);
+	return parts.join(" ");
+}
 
 export function getPipelineStatusMeta(
 	status: PipelineSyncStatus,
@@ -746,6 +1244,8 @@ export function getPipelineStatusMeta(
 				label: "Synced",
 				description: "Backend data pipelines are streaming in lockstep.",
 				tone: "gold",
+				icon: "check-circle",
+				a11ySummary: "Synced: backend data pipelines streaming in lockstep",
 				animate: false,
 			};
 		case "reconnecting":
@@ -754,6 +1254,8 @@ export function getPipelineStatusMeta(
 				label: "Reconnecting",
 				description: "Re-establishing cursor stream with backend pipelines.",
 				tone: "copper",
+				icon: "refresh-cw",
+				a11ySummary: "Reconnecting: restoring stream with backend pipelines",
 				animate: true,
 			};
 		case "offline":
@@ -762,6 +1264,8 @@ export function getPipelineStatusMeta(
 				label: "Offline",
 				description: "Pipeline sync paused; serving cached workspace snapshot.",
 				tone: "silver",
+				icon: "wifi-off",
+				a11ySummary: "Offline: sync paused, serving cached snapshot",
 				animate: false,
 			};
 	}
@@ -785,28 +1289,61 @@ export function applyQuickActionUpdate(
 		resyncNow?: boolean;
 		lastResyncDurationMs?: number;
 		failedResyncDurationMs?: number;
+		failedResyncMessage?: string;
+		failedStageId?: string;
+		failedStageLabel?: string;
+		failedAttempt?: number;
+		clearErrorLog?: boolean;
 		stageDurationsMs?: Record<string, number>;
+		ciRunUpdate?: Partial<CiTestRunMetrics> & {
+			suites?: CiTestSuiteMetric[];
+		};
 	},
 	nowMs = Date.now(),
 ): QuickActionsState {
 	const currentHistory = Array.isArray(current.resyncHistory)
 		? current.resyncHistory
 		: [];
+	const currentErrorLog = normalizeResyncErrorLog(current.errorLog);
+	const currentCiRun = normalizeCiTestRun(
+		current.latestCiRun,
+		current.lastSyncedAt || nowMs,
+	);
+
+	if (patch.clearErrorLog) {
+		return {
+			...current,
+			resyncHistory: currentHistory,
+			errorLog: [],
+			latestCiRun: currentCiRun,
+		};
+	}
 
 	if (
 		typeof patch.failedResyncDurationMs === "number" &&
 		Number.isFinite(patch.failedResyncDurationMs)
 	) {
 		const durationMs = Math.max(1, Math.round(patch.failedResyncDurationMs));
+		const entryId = `resync-err-${nowMs}`;
 		return {
 			...current,
 			resyncHistory: appendResyncSample(currentHistory, {
-				id: `resync-err-${nowMs}`,
+				id: entryId,
 				timestamp: nowMs,
 				durationMs,
 				failed: true,
 				stageDurationsMs: patch.stageDurationsMs,
 			}),
+			errorLog: appendResyncErrorLog(currentErrorLog, {
+				id: entryId,
+				timestamp: nowMs,
+				message: patch.failedResyncMessage,
+				stageId: patch.failedStageId,
+				stageLabel: patch.failedStageLabel,
+				durationMs,
+				attempt: patch.failedAttempt,
+			}),
+			latestCiRun: currentCiRun,
 		};
 	}
 
@@ -816,6 +1353,17 @@ export function applyQuickActionUpdate(
 			Number.isFinite(patch.lastResyncDurationMs)
 				? Math.max(1, Math.round(patch.lastResyncDurationMs))
 				: current.lastResyncDurationMs ?? ESTIMATED_RESYNC_MS;
+		const syncedCiRun = patch.ciRunUpdate
+			? normalizeCiTestRun(
+					{
+						...currentCiRun,
+						...patch.ciRunUpdate,
+						completedAt: patch.ciRunUpdate.completedAt ?? nowMs,
+						syncedWithPipelineAt: nowMs,
+					},
+					nowMs,
+				)
+			: refreshCiRunOnPipelineSync(currentCiRun, nowMs, recordedDuration);
 
 		return {
 			...current,
@@ -828,6 +1376,8 @@ export function applyQuickActionUpdate(
 				durationMs: recordedDuration,
 				stageDurationsMs: patch.stageDurationsMs,
 			}),
+			errorLog: currentErrorLog,
+			latestCiRun: syncedCiRun,
 		};
 	}
 
@@ -844,6 +1394,22 @@ export function applyQuickActionUpdate(
 			? patch.autoRetryOnFailure
 			: current.autoRetryOnFailure;
 	const nextSyncStatus = patch.syncStatus ?? current.syncStatus;
+	const nextCiRun = patch.ciRunUpdate
+		? normalizeCiTestRun(
+				{
+					...currentCiRun,
+					...patch.ciRunUpdate,
+					completedAt: patch.ciRunUpdate.completedAt ?? nowMs,
+					syncedWithPipelineAt:
+						nextSyncStatus === "synced"
+							? nowMs
+							: currentCiRun.syncedWithPipelineAt,
+				},
+				nowMs,
+			)
+		: nextSyncStatus === "synced" && current.syncStatus !== "synced"
+			? { ...currentCiRun, syncedWithPipelineAt: nowMs }
+			: currentCiRun;
 
 	return {
 		...current,
@@ -861,6 +1427,8 @@ export function applyQuickActionUpdate(
 				? Math.max(1, Math.round(patch.lastResyncDurationMs))
 				: current.lastResyncDurationMs,
 		resyncHistory: currentHistory,
+		errorLog: currentErrorLog,
+		latestCiRun: nextCiRun,
 	};
 }
 

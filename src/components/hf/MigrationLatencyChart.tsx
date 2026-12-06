@@ -67,14 +67,14 @@ export function MigrationLatencyChart({
 				<div className="flex items-center gap-4 text-xs text-[var(--accent-silver-muted)]">
 					<span className="inline-flex items-center gap-1.5">
 						<span
-							className="inline-block w-2.5 h-2.5 rounded-xs bg-[#c8703f]"
+							className="inline-block w-2.5 h-2.5 rounded-xs bg-[var(--accent-copper-rich)]"
 							aria-hidden="true"
 						/>
 						Legacy REST v1
 					</span>
 					<span className="inline-flex items-center gap-1.5">
 						<span
-							className="inline-block w-2.5 h-2.5 rounded-xs bg-[#f5d887]"
+							className="inline-block w-2.5 h-2.5 rounded-xs bg-[var(--chart-gold)]"
 							aria-hidden="true"
 						/>
 						{activeLabel}
@@ -90,32 +90,32 @@ export function MigrationLatencyChart({
 						barGap={6}
 					>
 						<CartesianGrid
-							stroke="rgba(217, 167, 62, 0.14)"
+							stroke="var(--chart-grid)"
 							strokeDasharray="3 3"
 							vertical={false}
 						/>
 						<XAxis
 							dataKey="shortName"
-							stroke="#a9b1bc"
-							tick={{ fill: "#a9b1bc", fontSize: 11 }}
-							axisLine={{ stroke: "rgba(217, 167, 62, 0.24)" }}
+							stroke="var(--accent-silver-muted)"
+							tick={{ fill: "var(--accent-silver-muted)", fontSize: 11 }}
+							axisLine={{ stroke: "var(--border-clover)" }}
 							tickLine={false}
 						/>
 						<YAxis
 							width={56}
-							stroke="#a9b1bc"
-							tick={{ fill: "#a9b1bc", fontSize: 11 }}
+							stroke="var(--accent-silver-muted)"
+							tick={{ fill: "var(--accent-silver-muted)", fontSize: 11 }}
 							axisLine={false}
 							tickLine={false}
 							unit=" ms"
 						/>
 						<Tooltip
-							cursor={{ fill: "rgba(217, 167, 62, 0.08)" }}
+							cursor={{ fill: "var(--chart-grid)" }}
 							contentStyle={{
-								backgroundColor: "#0a0908",
-								border: "1px solid rgba(217, 167, 62, 0.44)",
+								backgroundColor: "var(--surface-popover)",
+								border: "1px solid var(--border-clover-strong)",
 								borderRadius: "8px",
-								color: "#e8ecf2",
+								color: "var(--accent-silver)",
 								fontSize: "12px",
 							}}
 							labelFormatter={(_label, payload) =>
@@ -126,14 +126,14 @@ export function MigrationLatencyChart({
 						<Bar
 							dataKey="legacyMs"
 							name="Legacy REST v1 (ms)"
-							fill="#c8703f"
+							fill="var(--accent-copper-rich)"
 							radius={[3, 3, 0, 0]}
 							maxBarSize={26}
 						/>
 						<Bar
 							dataKey="activeMs"
 							name={`${activeLabel} (ms)`}
-							fill="#f5d887"
+							fill="var(--chart-gold)"
 							radius={[3, 3, 0, 0]}
 							maxBarSize={26}
 						/>

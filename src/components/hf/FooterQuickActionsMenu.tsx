@@ -78,8 +78,8 @@ export function FooterQuickActionsMenu({
 				onClick={() => onOpenChange(!open)}
 				className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
 					open
-						? "bg-[#1a1610] text-[var(--accent-gold)] border-[var(--accent-gold-rich)]"
-						: "bg-[#090807] text-[var(--accent-silver)] border-[var(--border-clover-strong)] hover:text-[var(--accent-gold)] hover:border-[var(--accent-gold)]"
+						? "bg-[var(--surface-active)] text-[var(--accent-gold)] border-[var(--accent-gold-rich)]"
+						: "bg-[var(--surface-control)] text-[var(--accent-silver)] border-[var(--border-clover-strong)] hover:text-[var(--accent-gold)] hover:border-[var(--accent-gold)]"
 				}`}
 			>
 				<SlidersHorizontal className="w-3.5 h-3.5" aria-hidden="true" />
@@ -91,9 +91,9 @@ export function FooterQuickActionsMenu({
 					id="footer-quick-actions-popover"
 					role="dialog"
 					aria-label="Quick Actions menu"
-					className="fixed inset-x-4 bottom-4 sm:inset-x-auto sm:absolute sm:bottom-full sm:right-0 sm:mb-2.5 z-50 sm:w-80 max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-xl border border-[var(--border-clover-strong)] bg-[#0c0b09] shadow-[0_20px_50px_-12px_rgba(0,0,0,0.92)]"
+					className="fixed inset-x-4 bottom-4 sm:inset-x-auto sm:absolute sm:bottom-full sm:right-0 sm:mb-2.5 z-50 sm:w-80 max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-xl border border-[var(--border-clover-strong)] bg-[var(--surface-popover)] shadow-[var(--shadow-elevated)]"
 				>
-					<div className="px-4 py-3 border-b border-[var(--border-clover)] bg-[#090807] flex items-center justify-between gap-2">
+					<div className="px-4 py-3 border-b border-[var(--border-clover)] bg-[var(--surface-clover-elevated)] flex items-center justify-between gap-2">
 						<div>
 							<p className="text-xs font-semibold text-[var(--accent-gold)]">
 								Quick Actions
@@ -139,8 +139,8 @@ export function FooterQuickActionsMenu({
 								}
 								className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full border transition-colors cursor-pointer disabled:opacity-50 ${
 									state.maintenanceMode
-										? "bg-[#2a1911] border-[var(--accent-copper)]"
-										: "bg-[#151310] border-[var(--border-clover)]"
+										? "bg-[var(--surface-critical)] border-[var(--accent-copper)]"
+										: "bg-[var(--surface-clover-elevated)] border-[var(--border-clover)]"
 								}`}
 							>
 								<span
@@ -161,7 +161,7 @@ export function FooterQuickActionsMenu({
 							<div
 								role="group"
 								aria-label="Set pipeline sync status"
-								className="grid grid-cols-3 gap-1 p-1 rounded-lg bg-[#050505] border border-[var(--border-clover)]"
+								className="grid grid-cols-3 gap-1 p-1 rounded-lg bg-[var(--surface-obsidian)] border border-[var(--border-clover)]"
 							>
 								{SYNC_OPTIONS.map((opt) => {
 									const active = state.syncStatus === opt.id;
@@ -175,8 +175,8 @@ export function FooterQuickActionsMenu({
 											className={`px-2 py-1.5 text-[11px] font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
 												active
 													? opt.id === "reconnecting"
-														? "bg-[#22140d] text-[var(--accent-copper)] border border-[var(--accent-copper)]/60"
-														: "bg-[#1a1610] text-[var(--accent-gold)] border border-[var(--accent-gold-rich)]/55"
+														? "bg-[var(--surface-critical)] text-[var(--accent-copper)] border border-[var(--accent-copper)]/60"
+														: "bg-[var(--surface-active)] text-[var(--accent-gold)] border border-[var(--accent-gold-rich)]/55"
 													: "text-[var(--accent-silver-muted)] hover:text-[var(--accent-silver)] border border-transparent"
 											}`}
 										>
@@ -211,8 +211,8 @@ export function FooterQuickActionsMenu({
 								}
 								className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full border transition-colors cursor-pointer disabled:opacity-50 ${
 									state.autoSyncEnabled
-										? "bg-[#1f190d] border-[var(--accent-gold-rich)]"
-										: "bg-[#151310] border-[var(--border-clover)]"
+										? "bg-[var(--surface-active)] border-[var(--accent-gold-rich)]"
+										: "bg-[var(--surface-clover-elevated)] border-[var(--border-clover)]"
 								}`}
 							>
 								<span
@@ -253,8 +253,8 @@ export function FooterQuickActionsMenu({
 								}
 								className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full border transition-colors cursor-pointer disabled:opacity-50 ${
 									state.autoRetryOnFailure
-										? "bg-[#1f190d] border-[var(--accent-gold-rich)]"
-										: "bg-[#151310] border-[var(--border-clover)]"
+										? "bg-[var(--surface-active)] border-[var(--accent-gold-rich)]"
+										: "bg-[var(--surface-clover-elevated)] border-[var(--border-clover)]"
 								}`}
 							>
 								<span
@@ -279,7 +279,7 @@ export function FooterQuickActionsMenu({
 										onUpdateState({ resyncNow: true });
 									}
 								}}
-								className="w-full inline-flex items-center justify-center gap-2 px-3.5 py-2 text-xs font-semibold rounded-lg bg-[var(--accent-gold)] text-[#050505] hover:bg-[#fae29e] transition-colors cursor-pointer disabled:opacity-50"
+								className="w-full inline-flex items-center justify-center gap-2 px-3.5 py-2 text-xs font-semibold rounded-lg bg-[var(--cta-bg)] text-[var(--cta-ink)] hover:bg-[var(--cta-hover)] transition-colors cursor-pointer disabled:opacity-50"
 							>
 								<RefreshCw
 									className={`w-3.5 h-3.5 ${pending || resyncing ? "animate-spin" : ""}`}

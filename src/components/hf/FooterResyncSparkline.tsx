@@ -53,15 +53,15 @@ export function FooterResyncSparkline({
 	const isCopperAlert = recentAlert.active;
 	const isDegrading = summary.trend === "degrading" || isCopperAlert;
 	const strokeColor = isCopperAlert
-		? "#E59363"
+		? "var(--chart-copper)"
 		: isDegrading
-			? "#D48862"
-			: "#E5C98B";
+			? "var(--chart-copper)"
+			: "var(--chart-gold)";
 	const areaTopColor = isCopperAlert
-		? "#E59363"
+		? "var(--chart-copper)"
 		: isDegrading
-			? "#D48862"
-			: "#D4AF37";
+			? "var(--chart-copper)"
+			: "var(--chart-gold-rich)";
 
 	// Effect 1: Render D3 geometry (scales, gradient, baseline, area, line, dots, hit targets)
 	// only when the sample series or alert palette changes — avoids tearing down DOM nodes on hover
@@ -121,7 +121,10 @@ export function FooterResyncSparkline({
 				.attr("x2", CHART_WIDTH - PAD_X)
 				.attr("y1", avgY)
 				.attr("y2", avgY)
-				.attr("stroke", isCopperAlert ? "#E59363" : "#A7ADB7")
+				.attr(
+					"stroke",
+					isCopperAlert ? "var(--chart-copper)" : "var(--chart-baseline)",
+				)
 				.attr("stroke-opacity", isCopperAlert ? 0.4 : 0.28)
 				.attr("stroke-width", 1)
 				.attr("stroke-dasharray", "2,2");
@@ -219,17 +222,17 @@ export function FooterResyncSparkline({
 					d.status === "degraded" ||
 					(isCopperAlert && i >= recentAlertStartIdx)
 				) {
-					return "#E59363";
+					return "var(--chart-copper)";
 				}
-				if (hoveredIdx === i || i === lastIdx) return "#E5C98B";
-				return "#A7ADB7";
+				if (hoveredIdx === i || i === lastIdx) return "var(--chart-gold)";
+				return "var(--chart-baseline)";
 			})
 			.attr("stroke", (d, i) =>
 				hoveredIdx === i ||
 				i === lastIdx ||
 				d.status !== "ok" ||
 				(isCopperAlert && i >= recentAlertStartIdx)
-					? "#070707"
+					? "var(--chart-dot-stroke)"
 					: "none",
 			);
 	}, [recentSamples, hoveredIdx, isCopperAlert, recentAlert.windowSize]);
@@ -304,7 +307,7 @@ export function FooterResyncSparkline({
 						setHoveredIdx(null);
 					}
 				}}
-				className={`inline-flex items-center gap-2 px-2.5 py-1 rounded-lg border bg-[#070707] transition-colors outline-none cursor-pointer focus-visible:border-[var(--accent-gold)] ${
+				className={`inline-flex items-center gap-2 px-2.5 py-1 rounded-lg border bg-[var(--surface-control)] transition-colors outline-none cursor-pointer focus-visible:border-[var(--accent-gold)] ${
 					isCopperAlert
 						? "border-[var(--accent-copper)]/85 hover:border-[var(--accent-copper)] shadow-[0_0_16px_-6px_rgba(229,147,99,0.55)]"
 						: isDegrading
@@ -347,7 +350,7 @@ export function FooterResyncSparkline({
 			{popoverOpen && recentSamples.length > 0 && (
 				<div
 					role="tooltip"
-					className="fixed inset-x-4 bottom-16 sm:inset-x-auto sm:absolute sm:bottom-full sm:left-0 sm:mb-2 z-40 sm:w-72 rounded-xl border border-[var(--border-clover-strong)] bg-[#0c0b09] p-3 shadow-[0_18px_40px_-10px_rgba(0,0,0,0.92)] pointer-events-none"
+					className="fixed inset-x-4 bottom-16 sm:inset-x-auto sm:absolute sm:bottom-full sm:left-0 sm:mb-2 z-40 sm:w-72 rounded-xl border border-[var(--border-clover-strong)] bg-[var(--surface-popover)] p-3 shadow-[var(--shadow-elevated)] pointer-events-none"
 				>
 					<div className="flex items-center justify-between gap-2 pb-2 border-b border-[var(--border-clover)]">
 						<span className="text-[11px] font-semibold text-[var(--accent-gold)] whitespace-nowrap">

@@ -107,7 +107,7 @@ export function HfLiveHubPanel({ onToast }: HfLiveHubPanelProps) {
 			aria-label="Live Hugging Face Hub Data"
 			className="bg-[var(--surface-clover-secondary)] border border-[var(--border-clover)] rounded-xl overflow-hidden"
 		>
-			<div className="p-5 sm:p-6 border-b border-[var(--border-clover)] bg-[#090807]">
+			<div className="p-5 sm:p-6 border-b border-[var(--border-clover)] bg-[var(--surface-clover-secondary)]">
 				<div className="flex flex-col xl:flex-row xl:items-end justify-between gap-4">
 					<div className="max-w-3xl">
 						<div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-[var(--accent-silver-muted)]">
@@ -151,7 +151,7 @@ export function HfLiveHubPanel({ onToast }: HfLiveHubPanelProps) {
 							});
 						}}
 						disabled={isFetching}
-						className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-lg border border-[var(--border-clover-strong)] bg-[#050505] text-[var(--accent-silver)] hover:text-[var(--accent-gold)] hover:border-[var(--accent-gold)] transition-colors cursor-pointer disabled:opacity-60 whitespace-nowrap shrink-0 self-start xl:self-auto"
+						className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-lg border border-[var(--border-clover-strong)] bg-[var(--surface-control)] text-[var(--accent-silver)] hover:text-[var(--accent-gold)] hover:border-[var(--accent-gold)] transition-colors cursor-pointer disabled:opacity-60 whitespace-nowrap shrink-0 self-start xl:self-auto"
 					>
 						<RefreshCw
 							className={`w-3.5 h-3.5 text-[var(--accent-gold)] ${isFetching ? "animate-spin" : ""}`}
@@ -166,7 +166,7 @@ export function HfLiveHubPanel({ onToast }: HfLiveHubPanelProps) {
 					<div
 						role="group"
 						aria-label="Live Hugging Face resource category"
-						className="inline-flex flex-wrap items-center gap-1 p-1 rounded-lg bg-[#050505] border border-[var(--border-clover)]"
+						className="inline-flex flex-wrap items-center gap-1 p-1 rounded-lg bg-[var(--surface-control)] border border-[var(--border-clover)]"
 					>
 						{KIND_TABS.map((tab) => {
 							const active = kind === tab.id;
@@ -178,7 +178,7 @@ export function HfLiveHubPanel({ onToast }: HfLiveHubPanelProps) {
 									aria-pressed={active}
 									className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
 										active
-											? "bg-[#1a1610] text-[var(--accent-gold)] border border-[var(--accent-gold-rich)]/55"
+											? "bg-[var(--surface-active)] text-[var(--accent-gold)] border border-[var(--accent-gold-rich)]/55"
 											: "text-[var(--accent-silver-muted)] hover:text-[var(--accent-silver)] border border-transparent"
 									}`}
 								>
@@ -207,12 +207,12 @@ export function HfLiveHubPanel({ onToast }: HfLiveHubPanelProps) {
 									value={draftSearch}
 									onChange={(e) => setDraftSearch(e.target.value)}
 									placeholder={`Search live ${kind} (e.g. Qwen, Flux)...`}
-									className="h-9 w-56 sm:w-64 pl-8 pr-3 text-xs rounded-lg bg-[#050505] border border-[var(--border-clover)] text-[var(--accent-silver)] placeholder:text-[var(--accent-silver-muted)] focus:outline-none focus:border-[var(--accent-gold)]"
+									className="h-9 w-56 sm:w-64 pl-8 pr-3 text-xs rounded-lg bg-[var(--surface-control)] border border-[var(--border-clover)] text-[var(--accent-silver)] placeholder:text-[var(--accent-silver-muted)] focus:outline-none focus:border-[var(--accent-gold)]"
 								/>
 							</div>
 							<button
 								type="submit"
-								className="h-9 px-3 text-xs font-medium rounded-lg border border-[var(--border-clover-strong)] bg-[#14110d] text-[var(--accent-gold)] hover:bg-[#1e1912] transition-colors cursor-pointer whitespace-nowrap shrink-0"
+								className="h-9 px-3 text-xs font-medium rounded-lg border border-[var(--border-clover-strong)] bg-[var(--surface-clover-elevated)] text-[var(--accent-gold)] hover:bg-[var(--surface-clover-hover)] transition-colors cursor-pointer whitespace-nowrap shrink-0"
 							>
 								Query Hub
 							</button>
@@ -224,7 +224,7 @@ export function HfLiveHubPanel({ onToast }: HfLiveHubPanelProps) {
 										setSubmittedSearch("");
 									}}
 									aria-label="Clear live Hub search"
-									className="h-9 px-2.5 text-xs rounded-lg border border-[var(--border-clover)] bg-[#050505] text-[var(--accent-silver-muted)] hover:text-[var(--accent-gold)] cursor-pointer"
+									className="h-9 px-2.5 text-xs rounded-lg border border-[var(--border-clover)] bg-[var(--surface-control)] text-[var(--accent-silver-muted)] hover:text-[var(--accent-gold)] cursor-pointer"
 								>
 									<X className="w-3.5 h-3.5" aria-hidden="true" />
 								</button>
@@ -238,7 +238,7 @@ export function HfLiveHubPanel({ onToast }: HfLiveHubPanelProps) {
 							id="hf-live-hub-sort"
 							value={effectiveSort}
 							onChange={(e) => setSort(e.target.value as HfHubSort)}
-							className="h-9 px-3 text-xs rounded-lg bg-[#050505] border border-[var(--border-clover)] text-[var(--accent-silver)] focus:outline-none focus:border-[var(--accent-gold)]"
+							className="h-9 px-3 text-xs rounded-lg bg-[var(--surface-control)] border border-[var(--border-clover)] text-[var(--accent-silver)] focus:outline-none focus:border-[var(--accent-gold)]"
 						>
 							{visibleSortOptions.map((opt) => (
 								<option key={opt.id} value={opt.id}>
@@ -263,9 +263,9 @@ export function HfLiveHubPanel({ onToast }: HfLiveHubPanelProps) {
 								idx % 2 === 1 ? "md:border-l md:border-l-[var(--border-clover)]/60" : ""
 							}`}
 						>
-							<div className="h-4 w-2/3 rounded bg-[#181510]" />
-							<div className="h-3 w-5/6 rounded bg-[#14120e]" />
-							<div className="h-3 w-1/2 rounded bg-[#12100c]" />
+							<div className="h-4 w-2/3 rounded bg-[var(--surface-active)]" />
+							<div className="h-3 w-5/6 rounded bg-[var(--surface-clover-elevated)]" />
+							<div className="h-3 w-1/2 rounded bg-[var(--surface-clover-secondary)]" />
 						</div>
 					))}
 				</div>
@@ -280,7 +280,7 @@ export function HfLiveHubPanel({ onToast }: HfLiveHubPanelProps) {
 					<button
 						type="button"
 						onClick={() => void refetch()}
-						className="px-4 py-2 text-xs font-medium rounded-lg border border-[var(--border-clover-strong)] text-[var(--accent-gold)] hover:bg-[#1a1610] cursor-pointer"
+						className="px-4 py-2 text-xs font-medium rounded-lg border border-[var(--border-clover-strong)] text-[var(--accent-gold)] hover:bg-[var(--surface-active)] cursor-pointer"
 					>
 						Retry Live Fetch
 					</button>
@@ -296,7 +296,7 @@ export function HfLiveHubPanel({ onToast }: HfLiveHubPanelProps) {
 							setDraftSearch("");
 							setSubmittedSearch("");
 						}}
-						className="mt-2 px-3.5 py-1.5 text-xs font-medium rounded-lg border border-[var(--border-clover-strong)] text-[var(--accent-gold)] hover:bg-[#1a1610] cursor-pointer"
+						className="mt-2 px-3.5 py-1.5 text-xs font-medium rounded-lg border border-[var(--border-clover-strong)] text-[var(--accent-gold)] hover:bg-[var(--surface-active)] cursor-pointer"
 					>
 						Show Trending {KIND_TABS.find((t) => t.id === kind)?.label}
 					</button>
@@ -308,7 +308,7 @@ export function HfLiveHubPanel({ onToast }: HfLiveHubPanelProps) {
 						return (
 							<article
 								key={`${item.kind}-${item.id}`}
-								className={`p-4 border-b border-[var(--border-clover)]/65 flex flex-col justify-between gap-3 hover:bg-[#110f0c] transition-colors ${
+								className={`p-4 border-b border-[var(--border-clover)]/65 flex flex-col justify-between gap-3 hover:bg-[var(--surface-clover-hover)] transition-colors ${
 									isRightCol
 										? "md:border-l md:border-l-[var(--border-clover)]/65"
 										: ""
@@ -329,7 +329,7 @@ export function HfLiveHubPanel({ onToast }: HfLiveHubPanelProps) {
 												type="button"
 												onClick={() => void handleCopyRepoId(item.id)}
 												aria-label={`Copy ${item.id}`}
-												className="p-1.5 rounded-md border border-[var(--border-clover)] bg-[#080706] text-[var(--accent-silver-muted)] hover:text-[var(--accent-gold)] hover:border-[var(--accent-gold)] transition-colors cursor-pointer"
+												className="p-1.5 rounded-md border border-[var(--border-clover)] bg-[var(--surface-control)] text-[var(--accent-silver-muted)] hover:text-[var(--accent-gold)] hover:border-[var(--accent-gold)] transition-colors cursor-pointer"
 											>
 												{copiedId === item.id ? (
 													<Check className="w-3 h-3 text-[var(--accent-gold)]" aria-hidden="true" />
@@ -342,7 +342,7 @@ export function HfLiveHubPanel({ onToast }: HfLiveHubPanelProps) {
 												target="_blank"
 												rel="noreferrer"
 												aria-label={`Open ${item.title} on Hugging Face`}
-												className="p-1.5 rounded-md border border-[var(--border-clover)] bg-[#080706] text-[var(--accent-silver-muted)] hover:text-[var(--accent-gold)] hover:border-[var(--accent-gold)] transition-colors"
+												className="p-1.5 rounded-md border border-[var(--border-clover)] bg-[var(--surface-control)] text-[var(--accent-silver-muted)] hover:text-[var(--accent-gold)] hover:border-[var(--accent-gold)] transition-colors"
 											>
 												<ExternalLink className="w-3 h-3" aria-hidden="true" />
 											</a>

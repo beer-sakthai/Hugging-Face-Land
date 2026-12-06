@@ -135,21 +135,21 @@ export function SpatialBlenderStudioView({
 			className="space-y-6"
 		>
 			{/* Editorial Studio Header */}
-			<div className="rounded-2xl border border-[var(--border-clover-strong)] bg-[#0b0a08] p-5 sm:p-6">
+			<div className="rounded-2xl border border-[var(--border-clover-strong)] bg-[var(--surface-clover-secondary)] p-5 sm:p-6">
 				<div className="flex flex-col xl:flex-row xl:items-end justify-between gap-5">
 					<div className="space-y-2.5 max-w-3xl">
 						<div className="flex flex-wrap items-center gap-2 text-[11px] font-mono tracking-wider uppercase">
-							<span className="px-2.5 py-0.5 rounded-md bg-[#1a150e] border border-[var(--accent-gold-rich)]/55 text-[var(--accent-gold)] font-semibold">
+							<span className="px-2.5 py-0.5 rounded-md bg-[var(--surface-active)] border border-[var(--accent-gold-rich)]/55 text-[var(--accent-gold)] font-semibold">
 								BLENDER 4.X BPY
 							</span>
-							<span className="px-2.5 py-0.5 rounded-md bg-[#141312] border border-[#2f2b25] text-[var(--accent-silver)]">
+							<span className="px-2.5 py-0.5 rounded-md bg-[var(--surface-clover-elevated)] border border-[var(--border-clover)] text-[var(--accent-silver)]">
 								ITERATION {state.iteration}
 							</span>
 							<span
 								className={`px-2.5 py-0.5 rounded-md border font-semibold ${
 									audit.totalIssues === 0
-										? "bg-[#1a150e] border-[var(--accent-gold)]/60 text-[var(--accent-gold)]"
-										: "bg-[#22150f] border-[var(--accent-copper)]/60 text-[var(--accent-copper)]"
+										? "bg-[var(--surface-active)] border-[var(--accent-gold)]/60 text-[var(--accent-gold)]"
+										: "bg-[var(--surface-critical)] border-[var(--accent-copper)]/60 text-[var(--accent-copper)]"
 								}`}
 							>
 								{audit.specMatchPct}% SPEC MATCH
@@ -176,7 +176,7 @@ export function SpatialBlenderStudioView({
 								setEditedScript(null);
 								void onIterateStep();
 							}}
-							className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold border border-[var(--accent-copper)]/65 bg-[#1f140e] text-[var(--accent-copper)] hover:bg-[#2a1a11] disabled:opacity-45 disabled:cursor-not-allowed transition-colors cursor-pointer"
+							className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold border border-[var(--accent-copper)]/65 bg-[var(--surface-active)] text-[var(--accent-copper)] hover:bg-[var(--surface-critical)] disabled:opacity-45 disabled:cursor-not-allowed transition-colors cursor-pointer"
 						>
 							<RefreshCw
 								className={`w-3.5 h-3.5 ${busy ? "animate-spin" : ""}`}
@@ -192,7 +192,7 @@ export function SpatialBlenderStudioView({
 								setEditedScript(null);
 								void onAutoConverge();
 							}}
-							className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold bg-[var(--accent-gold)] text-[#090807] hover:bg-[#fae4a5] disabled:opacity-45 disabled:cursor-not-allowed transition-colors cursor-pointer shadow-[0_0_24px_-8px_rgba(245,216,135,0.55)]"
+							className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold bg-[var(--cta-bg)] text-[var(--cta-ink)] hover:bg-[var(--cta-hover)] disabled:opacity-45 disabled:cursor-not-allowed transition-colors cursor-pointer shadow-[0_0_24px_-8px_rgba(245,216,135,0.55)]"
 						>
 							<Sparkles className="w-3.5 h-3.5" />
 							Auto-Converge to Spec
@@ -201,7 +201,7 @@ export function SpatialBlenderStudioView({
 						<button
 							type="button"
 							onClick={handleDownloadScript}
-							className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-medium border border-[var(--border-clover-strong)] bg-[#12110e] text-[var(--accent-silver)] hover:border-[var(--accent-gold-rich)]/60 hover:text-[var(--accent-gold)] transition-colors cursor-pointer"
+							className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-medium border border-[var(--border-clover-strong)] bg-[var(--surface-clover-secondary)] text-[var(--accent-silver)] hover:border-[var(--accent-gold-rich)]/60 hover:text-[var(--accent-gold)] transition-colors cursor-pointer"
 						>
 							<Download className="w-3.5 h-3.5" />
 							Download .py
@@ -210,7 +210,7 @@ export function SpatialBlenderStudioView({
 				</div>
 
 				{/* Preset Scenario Rail */}
-				<div className="mt-5 pt-4 border-t border-[#221e18] flex flex-wrap items-center justify-between gap-3">
+				<div className="mt-5 pt-4 border-t border-[var(--border-clover)] flex flex-wrap items-center justify-between gap-3">
 					<div className="flex flex-wrap items-center gap-2">
 						<span className="text-[11px] font-mono uppercase tracking-wider text-[var(--accent-silver-muted)] mr-1">
 							Scene Presets:
@@ -231,8 +231,8 @@ export function SpatialBlenderStudioView({
 										}}
 										className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer border ${
 											active
-												? "bg-[#1a150e] text-[var(--accent-gold)] border-[var(--accent-gold-rich)]/60"
-												: "bg-[#100f0d] text-[var(--accent-silver-muted)] border-[#26221c] hover:text-[var(--accent-silver)] hover:border-[#3d3528]"
+												? "bg-[var(--surface-active)] text-[var(--accent-gold)] border-[var(--accent-gold-rich)]/60"
+												: "bg-[var(--surface-clover-secondary)] text-[var(--accent-silver-muted)] border-[var(--border-clover)] hover:text-[var(--accent-silver)] hover:border-[var(--border-clover-strong)]"
 										}`}
 									>
 										{preset.label}
@@ -250,7 +250,7 @@ export function SpatialBlenderStudioView({
 
 			{/* 4 Metallic Summary KPI Cards */}
 			<div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-				<div className="card-clover-interactive rounded-2xl border border-[var(--border-clover)] bg-[#0c0b09] p-4">
+				<div className="card-clover-interactive rounded-2xl border border-[var(--border-clover)] bg-[var(--surface-clover-dark)] p-4">
 					<div className="text-[11px] font-mono uppercase tracking-wider text-[var(--accent-silver-muted)]">
 						Active Iteration
 					</div>
@@ -265,7 +265,7 @@ export function SpatialBlenderStudioView({
 					</div>
 				</div>
 
-				<div className="card-clover-interactive rounded-2xl border border-[var(--border-clover)] bg-[#0c0b09] p-4">
+				<div className="card-clover-interactive rounded-2xl border border-[var(--border-clover)] bg-[var(--surface-clover-dark)] p-4">
 					<div className="text-[11px] font-mono uppercase tracking-wider text-[var(--accent-silver-muted)]">
 						Object Overlaps
 					</div>
@@ -286,7 +286,7 @@ export function SpatialBlenderStudioView({
 					</div>
 				</div>
 
-				<div className="card-clover-interactive rounded-2xl border border-[var(--border-clover)] bg-[#0c0b09] p-4">
+				<div className="card-clover-interactive rounded-2xl border border-[var(--border-clover)] bg-[var(--surface-clover-dark)] p-4">
 					<div className="text-[11px] font-mono uppercase tracking-wider text-[var(--accent-silver-muted)]">
 						Clearance Violations
 					</div>
@@ -306,7 +306,7 @@ export function SpatialBlenderStudioView({
 					</div>
 				</div>
 
-				<div className="card-clover-interactive rounded-2xl border border-[var(--border-clover)] bg-[#0c0b09] p-4">
+				<div className="card-clover-interactive rounded-2xl border border-[var(--border-clover)] bg-[var(--surface-clover-dark)] p-4">
 					<div className="text-[11px] font-mono uppercase tracking-wider text-[var(--accent-silver-muted)]">
 						Spec Match Score
 					</div>
@@ -344,7 +344,7 @@ export function SpatialBlenderStudioView({
 				{/* Left 6 Columns: Overlap Audit, Coordinate Inspector, Iteration Log */}
 				<div className="lg:col-span-6 space-y-6">
 					{/* Overlap & Clearance Audit Card */}
-					<div className="rounded-2xl border border-[var(--border-clover)] bg-[#0c0b09] p-5">
+					<div className="rounded-2xl border border-[var(--border-clover)] bg-[var(--surface-clover-dark)] p-5">
 						<div className="flex items-center justify-between gap-3 mb-4">
 							<div className="flex items-center gap-2">
 								{audit.totalIssues === 0 ? (
@@ -362,7 +362,7 @@ export function SpatialBlenderStudioView({
 						</div>
 
 						{audit.conflicts.length === 0 ? (
-							<div className="rounded-xl border border-[var(--accent-gold-rich)]/45 bg-[#15120c] px-4 py-3.5 text-xs text-[var(--accent-gold)] flex items-center gap-2.5">
+							<div className="rounded-xl border border-[var(--accent-gold-rich)]/45 bg-[var(--surface-active)] px-4 py-3.5 text-xs text-[var(--accent-gold)] flex items-center gap-2.5">
 								<CheckCircle2 className="w-4 h-4 shrink-0" />
 								<span>
 									All {state.objects.length} architectural objects satisfy the{" "}
@@ -378,7 +378,7 @@ export function SpatialBlenderStudioView({
 										<button
 											type="button"
 											onClick={() => setSelectedObjectId(conflict.objectAId)}
-											className="w-full text-left rounded-xl border border-[#2a221c] bg-[#13100d] hover:border-[var(--accent-copper)]/60 px-3.5 py-2.5 transition-colors cursor-pointer flex items-start justify-between gap-3"
+											className="w-full text-left rounded-xl border border-[var(--border-clover)] bg-[var(--surface-clover-secondary)] hover:border-[var(--accent-copper)]/60 px-3.5 py-2.5 transition-colors cursor-pointer flex items-start justify-between gap-3"
 										>
 											<div className="space-y-0.5">
 												<div className="text-xs font-medium text-[var(--accent-silver)]">
@@ -391,8 +391,8 @@ export function SpatialBlenderStudioView({
 											<span
 												className={`shrink-0 px-2 py-0.5 rounded text-[10px] font-mono uppercase font-semibold border ${
 													conflict.type === "overlap"
-														? "bg-[#26150e] text-[var(--accent-copper)] border-[var(--accent-copper)]/50"
-														: "bg-[#1c170e] text-[var(--accent-gold)] border-[var(--accent-gold-rich)]/45"
+														? "bg-[var(--surface-critical)] text-[var(--accent-copper)] border-[var(--accent-copper)]/50"
+														: "bg-[var(--surface-active)] text-[var(--accent-gold)] border-[var(--accent-gold-rich)]/45"
 												}`}
 											>
 												{conflict.type}
@@ -405,7 +405,7 @@ export function SpatialBlenderStudioView({
 					</div>
 
 					{/* Object Coordinate Inspector */}
-					<div className="rounded-2xl border border-[var(--border-clover)] bg-[#0c0b09] p-5 space-y-4">
+					<div className="rounded-2xl border border-[var(--border-clover)] bg-[var(--surface-clover-dark)] p-5 space-y-4">
 						<div className="flex items-center justify-between gap-3">
 							<div className="flex items-center gap-2">
 								<Sliders className="w-4 h-4 text-[var(--accent-gold)]" />
@@ -430,8 +430,8 @@ export function SpatialBlenderStudioView({
 										onClick={() => setSelectedObjectId(obj.id)}
 										className={`text-left rounded-xl px-3 py-2 border transition-colors cursor-pointer ${
 											isSelected
-												? "bg-[#1a150e] border-[var(--accent-gold)]/70"
-												: "bg-[#11100e] border-[#25211b] hover:border-[#3d3529]"
+												? "bg-[var(--surface-active)] border-[var(--accent-gold)]/70"
+												: "bg-[var(--surface-clover-secondary)] border-[var(--border-clover)] hover:border-[var(--border-clover-strong)]"
 										}`}
 									>
 										<div className="flex items-center justify-between gap-2">
@@ -464,7 +464,7 @@ export function SpatialBlenderStudioView({
 						</div>
 
 						{selectedObject && (
-							<div className="rounded-xl border border-[#2a251d] bg-[#12100d] p-4 space-y-3.5">
+							<div className="rounded-xl border border-[var(--border-clover)] bg-[var(--surface-clover-secondary)] p-4 space-y-3.5">
 								<div className="flex items-center justify-between gap-2">
 									<div>
 										<div className="text-xs font-semibold text-[var(--accent-gold)] font-mono">
@@ -552,7 +552,7 @@ export function SpatialBlenderStudioView({
 					</div>
 
 					{/* Iterative Coordinate Adjustment Log */}
-					<div className="rounded-2xl border border-[var(--border-clover)] bg-[#0c0b09] p-5">
+					<div className="rounded-2xl border border-[var(--border-clover)] bg-[var(--surface-clover-dark)] p-5">
 						<div className="flex items-center justify-between gap-2 mb-3.5">
 							<div className="flex items-center gap-2">
 								<Layers className="w-4 h-4 text-[var(--accent-copper)]" />
@@ -570,7 +570,7 @@ export function SpatialBlenderStudioView({
 							{state.history.map((entry, idx) => (
 								<div
 									key={`${entry.iteration}-${idx}`}
-									className="rounded-xl border border-[#24201a] bg-[#11100d] p-3 space-y-1.5"
+									className="rounded-xl border border-[var(--border-clover)] bg-[var(--surface-clover-secondary)] p-3 space-y-1.5"
 								>
 									<div className="flex items-center justify-between gap-2 text-xs">
 										<span className="font-mono font-semibold text-[var(--accent-gold)]">
@@ -594,7 +594,7 @@ export function SpatialBlenderStudioView({
 											{entry.adjustments.slice(0, 4).map((adj) => (
 												<span
 													key={`${entry.iteration}-${adj.objectId}`}
-													className="px-2 py-0.5 rounded bg-[#181511] border border-[#2c261d] text-[10px] font-mono text-[var(--accent-silver)] tabular-nums"
+													className="px-2 py-0.5 rounded bg-[var(--surface-active)] border border-[var(--border-clover)] text-[10px] font-mono text-[var(--accent-silver)] tabular-nums"
 												>
 													{adj.blenderName}: ({adj.fromX.toFixed(1)},
 													{adj.fromY.toFixed(1)}) → ({adj.toX.toFixed(1)},
@@ -615,7 +615,7 @@ export function SpatialBlenderStudioView({
 				</div>
 
 				{/* Right 6 Columns: Editable Blender 4.x Python (bpy) Layout Script */}
-				<div className="lg:col-span-6 rounded-2xl border border-[var(--border-clover)] bg-[#0c0b09] p-5 flex flex-col">
+				<div className="lg:col-span-6 rounded-2xl border border-[var(--border-clover)] bg-[var(--surface-clover-dark)] p-5 flex flex-col">
 					<div className="flex flex-wrap items-center justify-between gap-3 mb-3.5">
 						<div className="flex items-center gap-2">
 							<Code2 className="w-4 h-4 text-[var(--accent-gold)]" />
@@ -634,7 +634,7 @@ export function SpatialBlenderStudioView({
 							<button
 								type="button"
 								onClick={() => void handleCopyScript()}
-								className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border border-[#2b261f] bg-[#13110e] text-[var(--accent-silver)] hover:border-[var(--accent-gold-rich)]/55 hover:text-[var(--accent-gold)] transition-colors cursor-pointer"
+								className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border border-[var(--border-clover)] bg-[var(--surface-clover-secondary)] text-[var(--accent-silver)] hover:border-[var(--accent-gold-rich)]/55 hover:text-[var(--accent-gold)] transition-colors cursor-pointer"
 							>
 								{copiedScript ? (
 									<Check className="w-3.5 h-3.5 text-[var(--accent-gold)]" />
@@ -649,7 +649,7 @@ export function SpatialBlenderStudioView({
 								data-testid="spatial-run-script-btn"
 								disabled={busy}
 								onClick={() => void handleRunScriptPreview()}
-								className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold border border-[var(--accent-gold-rich)]/65 bg-[#1d170e] text-[var(--accent-gold)] hover:bg-[#282013] disabled:opacity-45 transition-colors cursor-pointer"
+								className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold border border-[var(--accent-gold-rich)]/65 bg-[var(--surface-warning)] text-[var(--accent-gold)] hover:bg-[var(--surface-clover-hover)] disabled:opacity-45 transition-colors cursor-pointer"
 							>
 								<Play className="w-3.5 h-3.5" />
 								Run Script &amp; Preview
@@ -662,8 +662,8 @@ export function SpatialBlenderStudioView({
 							role={scriptFeedback.type === "error" ? "alert" : "status"}
 							className={`mb-3 px-3.5 py-2 rounded-xl text-xs border ${
 								scriptFeedback.type === "error"
-									? "bg-[#23140e] border-[var(--accent-copper)]/60 text-[#FAD4BE]"
-									: "bg-[#19150d] border-[var(--accent-gold-rich)]/55 text-[var(--accent-gold)]"
+									? "bg-[var(--surface-critical)] border-[var(--accent-copper)]/60 text-[var(--accent-copper)]"
+									: "bg-[var(--surface-active)] border-[var(--accent-gold-rich)]/55 text-[var(--accent-gold)]"
 							}`}
 						>
 							{scriptFeedback.text}
@@ -679,7 +679,7 @@ export function SpatialBlenderStudioView({
 							if (scriptFeedback) setScriptFeedback(null);
 						}}
 						spellCheck={false}
-						className="w-full min-h-[540px] flex-1 rounded-xl border border-[#28231c] bg-[#070706] p-4 font-mono text-xs leading-relaxed text-[var(--accent-silver)] focus:outline-none focus:border-[var(--accent-gold-rich)] resize-y"
+						className="w-full min-h-[540px] flex-1 rounded-xl border border-[var(--border-clover)] bg-[var(--surface-control)] p-4 font-mono text-xs leading-relaxed text-[var(--accent-silver)] focus:outline-none focus:border-[var(--accent-gold-rich)] resize-y"
 					/>
 
 					<div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-[var(--accent-silver-muted)]">

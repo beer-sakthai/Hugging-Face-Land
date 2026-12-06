@@ -1,7 +1,8 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
 	Check,
+	Copy,
 	Download,
 	Play,
 	RefreshCw,
@@ -9,6 +10,7 @@ import {
 	Search,
 	ShieldCheck,
 	Sparkles,
+	X,
 } from "lucide-react";
 import {
 	INITIAL_DASHBOARD_RECORDS,
@@ -37,6 +39,7 @@ import {
 } from "../../lib/quickActionsEngine";
 import type { PipelineDiagnosisResponse } from "../../lib/aiWorkspaceEngine";
 import { apiRequestJson } from "../../lib/apiClient";
+import { copyTextToClipboard } from "../../lib/clipboard";
 
 interface DashboardMigrationViewProps {
 	resyncProgress?: ResyncProgressState;
@@ -136,6 +139,17 @@ export function DashboardMigrationView({
 		"all" | DashboardWidgetRecord["domain"]
 	>("all");
 	const [actionFeedback, setActionFeedback] = useState<string | null>(null);
+	const [copiedInspectorJson, setCopiedInspectorJson] = useState(false);
+	const inspectorSectionRef = useRef<HTMLElement | null>(null);
+	const copyInspectorTimerRef = useRef<number | null>(null);
+
+	useEffect(() => {
+		return () => {
+			if (copyInspectorTimerRef.current !== null) {
+				window.clearTimeout(copyInspectorTimerRef.current);
+			}
+		};
+	}, []);
 
 	const { data, isLoading, isError, refetch } =
 		useQuery<DashboardMigrationStatePayload>({
@@ -343,6 +357,37 @@ export function DashboardMigrationView({
 				};
 	}, [inspectedWidget, inspectorTab, state.stage]);
 
+	const handleInspectWidget = (rec: DashboardWidgetRecord) => {
+		setInspectedWidgetId(rec.id);
+		setCopiedInspectorJson(false);
+		setActionFeedback(
+			`Inspecting ${rec.widgetName} (${formatStageDisplay(state.stage)}) payload.`,
+		);
+		if (inspectorSectionRef.current) {
+			const prefersReducedMotion =
+				typeof window !== "undefined" &&
+				window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+			inspectorSectionRef.current.scrollIntoView({
+				behavior: prefersReducedMotion ? "auto" : "smooth",
+				block: "start",
+			});
+		}
+	};
+
+	const handleCopyInspectorJson = async () => {
+		const ok = await copyTextToClipboard(
+			JSON.stringify(inspectedJson, null, 2),
+		);
+		if (!ok) return;
+		setCopiedInspectorJson(true);
+		if (copyInspectorTimerRef.current !== null) {
+			window.clearTimeout(copyInspectorTimerRef.current);
+		}
+		copyInspectorTimerRef.current = window.setTimeout(() => {
+			setCopiedInspectorJson(false);
+		}, 1800);
+	};
+
 	const handleDownloadCsv = () => {
 		const csv = buildCompatCsvExport(filteredRecords, state.stage);
 		const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
@@ -366,6 +411,18 @@ export function DashboardMigrationView({
 		completeCutoverMutation.isPending ||
 		resetMutation.isPending;
 
+	const pipelineStateKey = [
+		state.stage,
+		state.deprecationDaysRemaining,
+		summary.parityPct,
+		summary.intactWorkflows,
+		summary.verifiedTasks,
+		summary.activeP95LatencyMs,
+		state.parityLog[0]?.id ?? "",
+		quickActions.syncStatus,
+		quickActions.lastSyncedAt,
+	].join("|");
+
 	if (isLoading && !data) {
 		return (
 			<div aria-busy="true" className="space-y-6 animate-pulse">
@@ -383,7 +440,9 @@ export function DashboardMigrationView({
 	return (
 		<div className="space-y-6">
 			{/* Hero Header & Primary Cutover Bar */}
-			<section className="bg-[var(--surface-clover-secondary)] border border-[var(--border-clover)] rounded-xl p-6">
+			<section className="bg-gradient-to-br from-[var(--surface-clover-secondary)] via-[var(--surface-clover-secondary)] to-[var(--surface-active)]/35 border border-[var(--border-clover)] rounded-xl overflow-hidden">
+				<div className="h-px w-full metallic-hairline" aria-hidden="true" />
+				<div className="p-4 sm:p-6">
 				<div className="flex flex-col xl:flex-row xl:items-end justify-between gap-5">
 					<div className="max-w-3xl">
 						<div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-[var(--accent-silver-muted)]">
@@ -391,7 +450,7 @@ export function DashboardMigrationView({
 								Dashboard Refactoring &amp; Migration
 							</span>
 							<span aria-hidden="true">·</span>
-							<span>
+							<span className="text-[var(--accent-copper)] font-medium">
 								{state.deprecationDaysRemaining === 0
 									? "Legacy REST v1 retired"
 									: `REST v1 sunset in ${state.deprecationDaysRemaining} days`}
@@ -401,14 +460,16 @@ export function DashboardMigrationView({
 								{state.elapsedHours.toFixed(1)} hrs elapsed
 							</span>
 							<span aria-hidden="true">·</span>
-							<span>0 broken workflows</span>
+							<span className="text-[var(--accent-silver)]">
+								0 broken workflows
+							</span>
 						</div>
 
-						<h1 className="mt-2.5 font-editorial text-2xl sm:text-3xl font-semibold tracking-tight text-[var(--accent-gold)]">
+						<h1 className="mt-2.5 font-editorial text-2xl sm:text-3xl lg:text-[2rem] leading-[1.15] font-semibold tracking-tight text-[var(--accent-gold)]">
 							Backend Data Source Migration &amp; Dashboard Refactor
 						</h1>
 
-						<p className="mt-2 text-sm text-[var(--accent-silver-muted)] leading-relaxed">
+						<p className="mt-2.5 text-sm text-[var(--accent-silver-muted)] leading-relaxed max-w-2xl">
 							Update backend data pipelines and frontend dashboard components
 							together behind a unified contract, cutting over from deprecated
 							REST v1 to Unified Event Stream v2 while every existing dashboard
@@ -416,13 +477,13 @@ export function DashboardMigrationView({
 						</p>
 					</div>
 
-					<div className="flex flex-wrap items-center gap-3 shrink-0">
+					<div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 sm:gap-3 shrink-0">
 						{isFullyMigrated ? (
 							<button
 								type="button"
 								disabled={isBusy}
 								onClick={() => resetMutation.mutate()}
-								className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium rounded-lg border border-[var(--border-clover-strong)] bg-[#141210] text-[var(--accent-silver)] hover:text-[var(--accent-gold)] transition-colors cursor-pointer whitespace-nowrap shrink-0 disabled:opacity-50"
+								className="inline-flex items-center justify-center gap-2 px-4 py-2 text-xs font-medium rounded-lg border border-[var(--border-clover-strong)] bg-[var(--surface-clover-elevated)] text-[var(--accent-silver)] hover:text-[var(--accent-gold)] transition-colors cursor-pointer whitespace-nowrap shrink-0 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-gold)]"
 							>
 								<RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
 								<span>Replay Cutover</span>
@@ -432,7 +493,7 @@ export function DashboardMigrationView({
 								type="button"
 								disabled={isBusy}
 								onClick={() => completeCutoverMutation.mutate()}
-								className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold rounded-lg bg-[var(--accent-gold)] text-[#050505] hover:bg-[#fae29e] transition-colors cursor-pointer whitespace-nowrap shrink-0 disabled:opacity-50"
+								className="inline-flex items-center justify-center gap-2 px-4 py-2 text-xs font-semibold rounded-lg bg-[var(--cta-bg)] text-[var(--cta-ink)] hover:bg-[var(--cta-hover)] transition-colors cursor-pointer whitespace-nowrap shrink-0 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-gold)] focus-visible:ring-offset-1 focus-visible:ring-offset-[var(--surface-obsidian)]"
 							>
 								<ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
 								<span>Complete Stream v2 Cutover</span>
@@ -443,7 +504,7 @@ export function DashboardMigrationView({
 							type="button"
 							disabled={verifyParityMutation.isPending}
 							onClick={() => verifyParityMutation.mutate()}
-							className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium rounded-lg border border-[var(--border-clover-strong)] bg-[#0a0908] text-[var(--accent-silver)] hover:border-[var(--accent-gold)] hover:text-[var(--accent-gold)] transition-colors cursor-pointer whitespace-nowrap shrink-0 disabled:opacity-50"
+							className="inline-flex items-center justify-center gap-2 px-4 py-2 text-xs font-medium rounded-lg border border-[var(--border-clover-strong)] bg-[var(--surface-control)] text-[var(--accent-silver)] hover:border-[var(--accent-gold)] hover:text-[var(--accent-gold)] transition-colors cursor-pointer whitespace-nowrap shrink-0 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-gold)]"
 						>
 							<RefreshCw
 								className={`w-3.5 h-3.5 ${verifyParityMutation.isPending ? "animate-spin" : ""}`}
@@ -456,14 +517,15 @@ export function DashboardMigrationView({
 
 				{/* Live Backend Data Source Switcher */}
 				<div className="mt-5 pt-5 border-t border-[var(--border-clover)] flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-					<div className="flex flex-wrap items-center gap-3">
+					<div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2.5 sm:gap-3 w-full lg:w-auto">
 						<span className="text-xs font-medium text-[var(--accent-silver)]">
 							Active Backend Data Source
 						</span>
 						<div
 							role="group"
 							aria-label="Active backend data source"
-							className="inline-flex flex-wrap items-center gap-1 p-1 rounded-lg bg-[#050505] border border-[var(--border-clover)]"
+							data-testid="backend-source-switcher"
+							className="grid grid-cols-1 sm:inline-flex items-stretch sm:items-center gap-1 p-1 rounded-lg bg-[var(--surface-clover-dark)] border border-[var(--border-clover)] w-full sm:w-auto"
 						>
 							{STAGE_OPTIONS.map((opt) => {
 								const active = state.stage === opt.id;
@@ -474,9 +536,9 @@ export function DashboardMigrationView({
 										disabled={switchStageMutation.isPending}
 										onClick={() => switchStageMutation.mutate(opt.id)}
 										aria-pressed={active}
-										className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+										className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap shrink-0 text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-gold)] ${
 											active
-												? "bg-[#1a1610] text-[var(--accent-gold)] border border-[var(--accent-gold-rich)]/55"
+												? "bg-[var(--surface-active)] text-[var(--accent-gold)] border border-[var(--accent-gold-rich)]/55"
 												: "text-[var(--accent-silver-muted)] hover:text-[var(--accent-silver)] border border-transparent"
 										}`}
 									>
@@ -513,63 +575,131 @@ export function DashboardMigrationView({
 						</button>
 					</div>
 				)}
+				</div>
 			</section>
 
 			{/* 4-Column Full-Width KPI Strip */}
 			<section
 				aria-label="Migration readiness metrics"
-				className="bg-[var(--surface-clover-secondary)] border border-[var(--border-clover)] rounded-xl grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-[var(--border-clover)]"
+				data-testid="pipeline-status-cards"
+				data-pipeline-stage={state.stage}
+				className="bg-[var(--surface-clover-secondary)] border border-[var(--border-clover)] rounded-xl grid grid-cols-2 lg:grid-cols-4 divide-x divide-y lg:divide-y-0 divide-[var(--border-silver)] overflow-hidden"
 			>
-				<div className="p-5">
-					<p className="text-xs text-[var(--accent-silver-muted)]">
-						Contract Field Parity
-					</p>
-					<p className="mt-2 text-2xl font-semibold font-mono tabular-nums text-[var(--accent-gold)]">
-						{summary.parityPct}%
-					</p>
-					<p className="mt-1 text-xs text-[var(--accent-silver-muted)] tabular-nums">
-						{state.records.length} of {state.records.length} widgets verified
-					</p>
+				<div
+					key={`parity-${pipelineStateKey}`}
+					data-testid="pipeline-status-card"
+					className="p-4 sm:p-5 flex flex-col justify-between transition-colors hover:bg-[var(--surface-clover-elevated)]/45 pipeline-status-card-fade"
+				>
+					<div>
+						<p className="text-xs text-[var(--accent-silver-muted)]">
+							Contract Field Parity
+						</p>
+						<p className="mt-2.5 text-2xl sm:text-[1.75rem] leading-none tracking-tight font-semibold font-mono tabular-nums text-[var(--accent-gold)]">
+							{summary.parityPct}%
+						</p>
+					</div>
+					<div className="mt-3.5 space-y-1.5">
+						<div className="h-1 w-full rounded-full bg-[var(--surface-clover-elevated)] overflow-hidden">
+							<div
+								className="h-full rounded-full bg-gradient-to-r from-[var(--accent-gold-rich)] to-[var(--accent-gold)] transition-[width] duration-300 ease-out"
+								style={{ width: `${Math.min(100, summary.parityPct)}%` }}
+							/>
+						</div>
+						<p className="text-xs text-[var(--accent-silver-muted)] tabular-nums">
+							{state.records.length} of {state.records.length} widgets verified
+						</p>
+					</div>
 				</div>
 
-				<div className="p-5">
-					<p className="text-xs text-[var(--accent-silver-muted)]">
-						Existing Workflows Intact
-					</p>
-					<p className="mt-2 text-2xl font-semibold font-mono tabular-nums text-[var(--accent-silver)]">
-						{summary.intactWorkflows}/{summary.totalWorkflows}
-					</p>
-					<p className="mt-1 text-xs text-[var(--accent-silver-muted)]">
-						Zero remounts across cutover
-					</p>
+				<div
+					key={`workflows-${pipelineStateKey}`}
+					data-testid="pipeline-status-card"
+					className="p-4 sm:p-5 flex flex-col justify-between transition-colors hover:bg-[var(--surface-clover-elevated)]/45 pipeline-status-card-fade pipeline-status-card-delay-1"
+				>
+					<div>
+						<p className="text-xs text-[var(--accent-silver-muted)]">
+							Existing Workflows Intact
+						</p>
+						<p className="mt-2.5 text-2xl sm:text-[1.75rem] leading-none tracking-tight font-semibold font-mono tabular-nums text-[var(--accent-silver-brighter)]">
+							{summary.intactWorkflows}/{summary.totalWorkflows}
+						</p>
+					</div>
+					<div className="mt-3.5 space-y-1.5">
+						<div className="h-1 w-full rounded-full bg-[var(--surface-clover-elevated)] overflow-hidden">
+							<div
+								className="h-full rounded-full bg-[var(--accent-silver)] transition-[width] duration-300 ease-out"
+								style={{
+									width: `${Math.round((summary.intactWorkflows / Math.max(1, summary.totalWorkflows)) * 100)}%`,
+								}}
+							/>
+						</div>
+						<p className="text-xs text-[var(--accent-silver-muted)]">
+							Zero remounts across cutover
+						</p>
+					</div>
 				</div>
 
-				<div className="p-5">
-					<p className="text-xs text-[var(--accent-silver-muted)]">
-						Paired BE + FE Tasks
-					</p>
-					<p className="mt-2 text-2xl font-semibold font-mono tabular-nums text-[var(--accent-gold)]">
-						{summary.verifiedTasks}/{summary.totalTasks}
-					</p>
-					<p className="mt-1 text-xs text-[var(--accent-silver-muted)] tabular-nums">
-						{summary.remainingMinutes === 0
-							? "Backlog cleared in 3.6 hrs"
-							: `${summary.remainingMinutes} min remaining`}
-					</p>
+				<div
+					key={`tasks-${pipelineStateKey}`}
+					data-testid="pipeline-status-card"
+					className="p-4 sm:p-5 flex flex-col justify-between transition-colors hover:bg-[var(--surface-clover-elevated)]/45 pipeline-status-card-fade pipeline-status-card-delay-2"
+				>
+					<div>
+						<p className="text-xs text-[var(--accent-silver-muted)]">
+							Paired BE + FE Tasks
+						</p>
+						<p className="mt-2.5 text-2xl sm:text-[1.75rem] leading-none tracking-tight font-semibold font-mono tabular-nums text-[var(--accent-gold)]">
+							{summary.verifiedTasks}/{summary.totalTasks}
+						</p>
+					</div>
+					<div className="mt-3.5 space-y-1.5">
+						<div className="h-1 w-full rounded-full bg-[var(--surface-clover-elevated)] overflow-hidden">
+							<div
+								className="h-full rounded-full bg-gradient-to-r from-[var(--accent-gold-rich)] via-[var(--accent-gold)] to-[var(--accent-copper)] transition-[width] duration-300 ease-out"
+								style={{
+									width: `${Math.round((summary.verifiedTasks / Math.max(1, summary.totalTasks)) * 100)}%`,
+								}}
+							/>
+						</div>
+						<p className="text-xs text-[var(--accent-silver-muted)] tabular-nums">
+							{summary.remainingMinutes === 0
+								? "Backlog cleared in 3.6 hrs"
+								: `${summary.remainingMinutes} min remaining`}
+						</p>
+					</div>
 				</div>
 
-				<div className="p-5">
-					<p className="text-xs text-[var(--accent-silver-muted)]">
-						Active Source p95 Latency
-					</p>
-					<p className="mt-2 text-2xl font-semibold font-mono tabular-nums text-[var(--accent-copper)]">
-						{summary.activeP95LatencyMs} ms
-					</p>
-					<p className="mt-1 text-xs text-[var(--accent-silver-muted)] tabular-nums">
-						{summary.latencyReductionPct > 0
-							? `${summary.latencyReductionPct}% faster than REST v1`
-							: "Baseline REST v1 polling"}
-					</p>
+				<div
+					key={`latency-${pipelineStateKey}`}
+					data-testid="pipeline-status-card"
+					className="p-4 sm:p-5 flex flex-col justify-between transition-colors hover:bg-[var(--surface-clover-elevated)]/45 pipeline-status-card-fade pipeline-status-card-delay-3"
+				>
+					<div>
+						<p className="text-xs text-[var(--accent-silver-muted)]">
+							Active Source p95 Latency
+						</p>
+						<p className="mt-2.5 text-2xl sm:text-[1.75rem] leading-none tracking-tight font-semibold font-mono tabular-nums text-[var(--accent-copper)]">
+							{summary.activeP95LatencyMs}{" "}
+							<span className="text-base font-medium text-[var(--accent-copper)]/85">
+								ms
+							</span>
+						</p>
+					</div>
+					<div className="mt-3.5 space-y-1.5">
+						<div className="h-1 w-full rounded-full bg-[var(--surface-clover-elevated)] overflow-hidden">
+							<div
+								className="h-full rounded-full bg-gradient-to-r from-[var(--accent-copper-rich)] to-[var(--accent-copper)] transition-[width] duration-300 ease-out"
+								style={{
+									width: `${Math.max(12, Math.min(100, 100 - summary.latencyReductionPct))}%`,
+								}}
+							/>
+						</div>
+						<p className="text-xs text-[var(--accent-silver-muted)] tabular-nums">
+							{summary.latencyReductionPct > 0
+								? `${summary.latencyReductionPct}% faster than REST v1`
+								: "Baseline REST v1 polling"}
+						</p>
+					</div>
 				</div>
 			</section>
 
@@ -587,7 +717,7 @@ export function DashboardMigrationView({
 			{(diagnosisError || diagnosisResult) && (
 				<section
 					aria-label="AI pipeline latency and cutover diagnosis"
-					className="bg-[var(--surface-clover-secondary)] border border-[var(--border-clover)] rounded-xl p-5 space-y-3"
+					className="bg-[var(--surface-clover-secondary)] border border-[var(--border-clover)] rounded-xl p-5 space-y-3 pipeline-status-card-fade"
 				>
 					<div className="flex flex-wrap items-center justify-between gap-2">
 						<div className="flex items-center gap-2">
@@ -614,14 +744,14 @@ export function DashboardMigrationView({
 					{diagnosisError && (
 						<div
 							role="alert"
-							className="p-3 rounded-lg border border-[var(--accent-copper)]/60 bg-[#1a110c] text-xs text-[var(--accent-copper)]"
+							className="p-3 rounded-lg border border-[var(--accent-copper)]/60 bg-[var(--surface-critical)] text-xs text-[var(--accent-copper)]"
 						>
 							{diagnosisError}
 						</div>
 					)}
 
 					{diagnosisResult && (
-						<div className="rounded-lg border border-[var(--accent-gold-rich)]/55 bg-[#0c0a08] p-4 space-y-3">
+						<div className="rounded-lg border border-[var(--accent-gold-rich)]/55 bg-[var(--surface-clover-elevated)] p-4 space-y-3">
 							<div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-clover)] pb-2.5">
 								<div className="flex flex-wrap items-center gap-2.5 text-xs">
 									<span
@@ -705,7 +835,7 @@ export function DashboardMigrationView({
 						<div
 							role="group"
 							aria-label="Filter tasks by architecture layer"
-							className="inline-flex flex-wrap items-center gap-1 p-1 rounded-lg bg-[#050505] border border-[var(--border-clover)]"
+							className="inline-flex flex-wrap items-center gap-1 p-1 rounded-lg bg-[var(--surface-clover-dark)] border border-[var(--border-clover)]"
 						>
 							{LAYER_FILTERS.map((opt) => {
 								const active = layerFilter === opt.id;
@@ -716,7 +846,7 @@ export function DashboardMigrationView({
 										onClick={() => setLayerFilter(opt.id)}
 										className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
 											active
-												? "bg-[#1a1610] text-[var(--accent-gold)]"
+												? "bg-[var(--surface-active)] text-[var(--accent-gold)]"
 												: "text-[var(--accent-silver-muted)] hover:text-[var(--accent-silver)]"
 										}`}
 									>
@@ -735,7 +865,9 @@ export function DashboardMigrationView({
 								<div
 									key={item.id}
 									className={`px-5 py-3.5 transition-colors ${
-										isSelected ? "bg-[#15120e]" : "hover:bg-[#110f0c]"
+										isSelected
+											? "bg-[var(--surface-active)]"
+											: "hover:bg-[var(--surface-clover-elevated)]"
 									}`}
 								>
 									<div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -772,7 +904,7 @@ export function DashboardMigrationView({
 												})
 											}
 											aria-label={`Cycle status for ${item.code} (${statusMeta.label})`}
-											className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md border border-[var(--border-clover)] bg-[#090807] hover:border-[var(--accent-gold-rich)] transition-colors cursor-pointer whitespace-nowrap shrink-0 ${statusMeta.textClass}`}
+											className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md border border-[var(--border-clover)] bg-[var(--surface-control)] hover:border-[var(--accent-gold-rich)] transition-colors cursor-pointer whitespace-nowrap shrink-0 ${statusMeta.textClass}`}
 										>
 											{item.status === "verified" && (
 												<Check className="w-3.5 h-3.5" aria-hidden="true" />
@@ -787,7 +919,7 @@ export function DashboardMigrationView({
 
 					{/* Selected Task Contract Diff Preview */}
 					{selectedWorkItem && (
-						<div className="mt-auto border-t border-[var(--border-clover)] bg-[#080706] p-5 space-y-3">
+						<div className="mt-auto border-t border-[var(--border-clover)] bg-[var(--surface-clover-elevated)] p-5 space-y-3">
 							<div className="flex flex-wrap items-center justify-between gap-2 text-xs">
 								<span className="font-medium text-[var(--accent-gold)]">
 									{selectedWorkItem.code} Paired Contract Diff
@@ -801,7 +933,7 @@ export function DashboardMigrationView({
 								{selectedWorkItem.summary}
 							</p>
 							<div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-								<div className="rounded-lg border border-[var(--accent-copper)]/35 bg-[#0e0a08] p-3">
+								<div className="rounded-lg border border-[var(--accent-copper)]/35 bg-[var(--surface-critical)] p-3">
 									<p className="text-xs font-medium text-[var(--accent-copper)] mb-1.5">
 										Before (Deprecated REST v1)
 									</p>
@@ -809,7 +941,7 @@ export function DashboardMigrationView({
 										{selectedWorkItem.beforeSnippet}
 									</pre>
 								</div>
-								<div className="rounded-lg border border-[var(--accent-gold-rich)]/45 bg-[#100e09] p-3">
+								<div className="rounded-lg border border-[var(--accent-gold-rich)]/45 bg-[var(--surface-warning)] p-3">
 									<p className="text-xs font-medium text-[var(--accent-gold)] mb-1.5">
 										After (Unified Stream v2)
 									</p>
@@ -824,11 +956,12 @@ export function DashboardMigrationView({
 
 				{/* Right: Live Pipeline Adapter & Schema Contract Inspector */}
 				<section
+					ref={inspectorSectionRef}
 					aria-label="Live backend payload and schema contract inspector"
-					className="xl:col-span-5 bg-[var(--surface-clover-secondary)] border border-[var(--border-clover)] rounded-xl overflow-hidden flex flex-col"
+					className="xl:col-span-5 bg-[var(--surface-clover-secondary)] border border-[var(--border-clover)] rounded-xl overflow-hidden flex flex-col scroll-mt-24"
 				>
 					<div className="px-5 py-4 border-b border-[var(--border-clover)] flex flex-wrap items-center justify-between gap-2">
-						<div>
+						<div className="min-w-0">
 							<h2 className="text-sm font-semibold text-[var(--accent-silver)]">
 								Live Pipeline Adapter Inspector
 							</h2>
@@ -837,48 +970,80 @@ export function DashboardMigrationView({
 							</p>
 						</div>
 
-						<div
-							role="group"
-							aria-label="Inspector view mode"
-							className="inline-flex items-center gap-1 p-1 rounded-lg bg-[#050505] border border-[var(--border-clover)]"
-						>
-							<button
-								type="button"
-								onClick={() => setInspectorTab("raw")}
-								className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
-									inspectorTab === "raw"
-										? "bg-[#1a1610] text-[var(--accent-gold)]"
-										: "text-[var(--accent-silver-muted)] hover:text-[var(--accent-silver)]"
-								}`}
+						<div className="flex flex-wrap items-center gap-2">
+							{inspectorTab !== "mapping" && (
+								<button
+									type="button"
+									onClick={() => void handleCopyInspectorJson()}
+									data-testid="copy-inspector-json-btn"
+									className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-lg border transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-gold)] ${
+										copiedInspectorJson
+											? "border-[var(--accent-gold)] bg-[var(--surface-active)] text-[var(--accent-gold)]"
+											: "border-[var(--border-clover)] bg-[var(--surface-control)] text-[var(--accent-silver-muted)] hover:text-[var(--accent-silver-brighter)] hover:border-[var(--border-clover-strong)]"
+									}`}
+								>
+									{copiedInspectorJson ? (
+										<>
+											<Check className="w-3.5 h-3.5" aria-hidden="true" />
+											<span>Copied</span>
+										</>
+									) : (
+										<>
+											<Copy className="w-3.5 h-3.5" aria-hidden="true" />
+											<span>Copy JSON</span>
+										</>
+									)}
+								</button>
+							)}
+							<div
+								role="group"
+								aria-label="Inspector view mode"
+								className="inline-flex items-center gap-1 p-1 rounded-lg bg-[var(--surface-clover-dark)] border border-[var(--border-clover)]"
 							>
-								Raw Source
-							</button>
-							<button
-								type="button"
-								onClick={() => setInspectorTab("normalized")}
-								className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
-									inspectorTab === "normalized"
-										? "bg-[#1a1610] text-[var(--accent-gold)]"
-										: "text-[var(--accent-silver-muted)] hover:text-[var(--accent-silver)]"
-								}`}
-							>
-								UI Contract
-							</button>
-							<button
-								type="button"
-								onClick={() => setInspectorTab("mapping")}
-								className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
-									inspectorTab === "mapping"
-										? "bg-[#1a1610] text-[var(--accent-gold)]"
-										: "text-[var(--accent-silver-muted)] hover:text-[var(--accent-silver)]"
-								}`}
-							>
-								Field Map
-							</button>
+								<button
+									type="button"
+									onClick={() => {
+										setInspectorTab("raw");
+										setCopiedInspectorJson(false);
+									}}
+									className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
+										inspectorTab === "raw"
+											? "bg-[var(--surface-active)] text-[var(--accent-gold)]"
+											: "text-[var(--accent-silver-muted)] hover:text-[var(--accent-silver)]"
+									}`}
+								>
+									Raw Source
+								</button>
+								<button
+									type="button"
+									onClick={() => {
+										setInspectorTab("normalized");
+										setCopiedInspectorJson(false);
+									}}
+									className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
+										inspectorTab === "normalized"
+											? "bg-[var(--surface-active)] text-[var(--accent-gold)]"
+											: "text-[var(--accent-silver-muted)] hover:text-[var(--accent-silver)]"
+									}`}
+								>
+									UI Contract
+								</button>
+								<button
+									type="button"
+									onClick={() => setInspectorTab("mapping")}
+									className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
+										inspectorTab === "mapping"
+											? "bg-[var(--surface-active)] text-[var(--accent-gold)]"
+											: "text-[var(--accent-silver-muted)] hover:text-[var(--accent-silver)]"
+									}`}
+								>
+									Field Map
+								</button>
+							</div>
 						</div>
 					</div>
 
-					<div className="p-4 flex-1 overflow-auto bg-[#080706]">
+					<div className="p-4 flex-1 overflow-auto bg-[var(--surface-clover-elevated)]">
 						{inspectorTab === "mapping" ? (
 							<div className="overflow-x-auto">
 								<table className="w-full text-left border-collapse text-xs">
@@ -914,7 +1079,7 @@ export function DashboardMigrationView({
 					</div>
 
 					{/* Recent Parity Verification Log */}
-					<div className="border-t border-[var(--border-clover)] px-5 py-3.5 bg-[#0a0908]">
+					<div className="border-t border-[var(--border-clover)] px-5 py-3.5 bg-[var(--surface-clover-dark)]">
 						<p className="text-xs font-medium text-[var(--accent-gold)] mb-2">
 							Recent Parity &amp; Cutover Verification
 						</p>
@@ -959,7 +1124,7 @@ export function DashboardMigrationView({
 						{state.workflows.map((wf) => (
 							<div
 								key={wf.id}
-								className="px-5 py-3 flex items-center justify-between gap-3 hover:bg-[#110f0c] transition-colors"
+								className="px-5 py-3 flex items-center justify-between gap-3 hover:bg-[var(--surface-clover-elevated)] transition-colors"
 							>
 								<div className="min-w-0">
 									<p className="text-sm font-medium text-[var(--accent-silver)] truncate">
@@ -976,7 +1141,7 @@ export function DashboardMigrationView({
 									disabled={triggerWorkflowMutation.isPending}
 									onClick={() => triggerWorkflowMutation.mutate(wf.id)}
 									aria-label={`Run workflow ${wf.name}`}
-									className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md border border-[var(--border-clover-strong)] bg-[#090807] text-[var(--accent-gold)] hover:bg-[#1a1610] transition-colors cursor-pointer whitespace-nowrap shrink-0 disabled:opacity-50"
+									className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md border border-[var(--border-clover-strong)] bg-[var(--surface-control)] text-[var(--accent-gold)] hover:bg-[var(--surface-active)] transition-colors cursor-pointer whitespace-nowrap shrink-0 disabled:opacity-50"
 								>
 									<Play className="w-3 h-3" aria-hidden="true" />
 									<span>Run</span>
@@ -1004,8 +1169,8 @@ export function DashboardMigrationView({
 						</p>
 					</div>
 
-					<div className="flex flex-wrap items-center gap-2.5">
-						<div className="relative">
+					<div className="flex flex-wrap items-center gap-2.5 w-full lg:w-auto">
+						<div className="relative flex-1 sm:flex-none">
 							<Search
 								className="w-3.5 h-3.5 text-[var(--accent-silver-muted)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
 								aria-hidden="true"
@@ -1015,12 +1180,23 @@ export function DashboardMigrationView({
 							</label>
 							<input
 								id="migration-widget-search"
-								type="search"
+								type="text"
 								value={searchQuery}
 								onChange={(e) => setSearchQuery(e.target.value)}
 								placeholder="Filter widget, team, domain..."
-								className="h-9 w-56 pl-8 pr-3 text-xs rounded-lg bg-[#050505] border border-[var(--border-clover)] text-[var(--accent-silver)] placeholder:text-[var(--accent-silver-muted)] focus:outline-none focus:border-[var(--accent-gold)]"
+								className="h-9 w-full sm:w-56 pl-8 pr-8 text-xs rounded-lg bg-[var(--surface-control)] border border-[var(--border-clover)] text-[var(--accent-silver)] placeholder:text-[var(--accent-silver-muted)] focus:outline-none focus:border-[var(--accent-gold)]"
 							/>
+							{searchQuery.length > 0 && (
+								<button
+									type="button"
+									onClick={() => setSearchQuery("")}
+									aria-label="Clear widget search"
+									data-testid="clear-widget-search-btn"
+									className="absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded text-[var(--accent-silver-muted)] hover:text-[var(--accent-gold)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-gold)]"
+								>
+									<X className="w-3 h-3" aria-hidden="true" />
+								</button>
+							)}
 						</div>
 
 						<label htmlFor="migration-domain-filter" className="sr-only">
@@ -1034,7 +1210,7 @@ export function DashboardMigrationView({
 									e.target.value as "all" | DashboardWidgetRecord["domain"],
 								)
 							}
-							className="h-9 px-3 text-xs rounded-lg bg-[#050505] border border-[var(--border-clover)] text-[var(--accent-silver)] focus:outline-none focus:border-[var(--accent-gold)]"
+							className="h-9 px-3 text-xs rounded-lg bg-[var(--surface-control)] border border-[var(--border-clover)] text-[var(--accent-silver)] focus:outline-none focus:border-[var(--accent-gold)]"
 						>
 							{DOMAIN_OPTIONS.map((dom) => (
 								<option key={dom} value={dom}>
@@ -1043,10 +1219,24 @@ export function DashboardMigrationView({
 							))}
 						</select>
 
+						{(searchQuery.trim().length > 0 || domainFilter !== "all") && (
+							<button
+								type="button"
+								onClick={() => {
+									setSearchQuery("");
+									setDomainFilter("all");
+								}}
+								data-testid="reset-widget-filters-btn"
+								className="h-9 px-2.5 text-xs font-medium rounded-lg border border-[var(--border-clover)] bg-[var(--surface-control)] text-[var(--accent-gold)] hover:border-[var(--accent-gold)] transition-colors cursor-pointer whitespace-nowrap shrink-0"
+							>
+								Reset ({filteredRecords.length}/{state.records.length})
+							</button>
+						)}
+
 						<button
 							type="button"
 							onClick={handleDownloadCsv}
-							className="inline-flex items-center gap-1.5 h-9 px-3.5 text-xs font-medium rounded-lg border border-[var(--border-clover-strong)] bg-[#090807] text-[var(--accent-silver)] hover:text-[var(--accent-gold)] hover:border-[var(--accent-gold)] transition-colors cursor-pointer whitespace-nowrap shrink-0"
+							className="inline-flex items-center gap-1.5 h-9 px-3.5 text-xs font-medium rounded-lg border border-[var(--border-clover-strong)] bg-[var(--surface-control)] text-[var(--accent-silver)] hover:text-[var(--accent-gold)] hover:border-[var(--accent-gold)] transition-colors cursor-pointer whitespace-nowrap shrink-0"
 						>
 							<Download className="w-3.5 h-3.5" aria-hidden="true" />
 							<span>Export CSV</span>
@@ -1069,7 +1259,7 @@ export function DashboardMigrationView({
 								setSearchQuery("");
 								setDomainFilter("all");
 							}}
-							className="mt-4 px-4 py-2 text-xs font-medium rounded-lg border border-[var(--border-clover-strong)] text-[var(--accent-gold)] hover:bg-[#1a1610] cursor-pointer"
+							className="mt-4 px-4 py-2 text-xs font-medium rounded-lg border border-[var(--border-clover-strong)] text-[var(--accent-gold)] hover:bg-[var(--surface-active)] cursor-pointer"
 						>
 							Reset Filters
 						</button>
@@ -1078,7 +1268,7 @@ export function DashboardMigrationView({
 					<div className="overflow-x-auto">
 						<table className="w-full text-left border-collapse text-xs">
 							<thead>
-								<tr className="border-b border-[var(--border-clover)] bg-[#090807] text-[var(--accent-silver-muted)]">
+								<tr className="border-b border-[var(--border-clover)] bg-[var(--surface-clover-dark)] text-[var(--accent-silver-muted)]">
 									<th className="py-2.5 px-5 font-medium">Widget &amp; Owner</th>
 									<th className="py-2.5 px-4 font-medium">Domain</th>
 									<th className="py-2.5 px-4 font-medium text-right">
@@ -1106,17 +1296,24 @@ export function DashboardMigrationView({
 										<tr
 											key={rec.id}
 											className={`transition-colors ${
-												isSelected ? "bg-[#17130e]" : "hover:bg-[#110f0c]"
+												isSelected
+													? "bg-[var(--surface-active)]"
+													: "hover:bg-[var(--surface-clover-elevated)]"
 											}`}
 										>
 											<td className="py-3 px-5">
 												<button
 													type="button"
-													onClick={() => setInspectedWidgetId(rec.id)}
+													onClick={() => handleInspectWidget(rec)}
 													className="text-left group cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--accent-gold)] rounded"
 												>
-													<p className="text-sm font-medium text-[var(--accent-silver)] group-hover:text-[var(--accent-gold)] transition-colors">
-														{rec.widgetName}
+													<p className="text-sm font-medium text-[var(--accent-silver)] group-hover:text-[var(--accent-gold)] transition-colors flex items-center gap-2">
+														<span>{rec.widgetName}</span>
+														{isSelected && (
+															<span className="text-[11px] font-mono text-[var(--accent-gold)]">
+																· Inspecting
+															</span>
+														)}
 													</p>
 													<p className="text-xs text-[var(--accent-silver-muted)]">
 														{rec.ownerTeam}
