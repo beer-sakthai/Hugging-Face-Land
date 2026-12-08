@@ -1,10 +1,12 @@
 import { useMemo, useState } from "react";
 import {
+	BookOpen,
 	Check,
 	CheckSquare,
 	Code2,
 	Copy,
 	FileCode2,
+	FileText,
 	FlaskConical,
 	ListChecks,
 	Loader2,
@@ -47,7 +49,11 @@ import {
 	type SuggestScenariosResponse,
 	type TaskNodeCoverageSummary,
 } from "../../lib/blueprintTestSuggester";
+import { buildBlueprintCoverageReport } from "../../lib/blueprintCoverageReport";
+import { buildDocBuilderPackage } from "../../lib/hfDocBuilderEngine";
 import { copyTextToClipboard } from "../../lib/clipboard";
+import { HfBlueprintSummaryReport } from "./HfBlueprintSummaryReport";
+import { HfDocBuilderView } from "./HfDocBuilderView";
 import type { UxToastItem } from "./UxToastRack";
 
 const NODE_OVERRIDES_STORAGE_KEY = "hf-land-blueprint-node-overrides-v1";
@@ -140,6 +146,9 @@ export function HfBlueprintView({
 	onToggleChecklist,
 	onToast,
 }: HfBlueprintViewProps) {
+	const [activeViewTab, setActiveViewTab] = useState<
+		"editor" | "report" | "doc-builder"
+	>("editor");
 	const [activeFilePath, setActiveFilePath] = useState<string | null>(null);
 	const [copiedPath, setCopiedPath] = useState<string | null>(null);
 	const [isEditing, setIsEditing] = useState(false);
@@ -306,10 +315,66 @@ export function HfBlueprintView({
 		[generatedTestsByTask],
 	);
 
+	const coverageReport = useMemo(
+		() =>
+			buildBlueprintCoverageReport({
+				identity,
+				trainingConfig,
+				servingMode,
+				checklistState,
+				savedOverrides,
+				generatedTestsByTask,
+				pendingScenariosByTask,
+				analysisByKey,
+				lastTestRun,
+			}),
+		[
+			identity,
+			trainingConfig,
+			servingMode,
+			checklistState,
+			savedOverrides,
+			generatedTestsByTask,
+			pendingScenariosByTask,
+			analysisByKey,
+			lastTestRun,
+		],
+	);
+
+	const docBuilderPackage = useMemo(() => {
+		const taskSourcesByTask: Record<
+			string,
+			Array<{ path: string; content: string }>
+		> = {};
+		for (const task of HF_TASKS) {
+			taskSourcesByTask[task.id] = generateTaskArtifacts(
+				task.id,
+				identity,
+				trainingConfig,
+				servingMode,
+			).map((file) => {
+				const key = makeNodeFileKey(task.id, file.path);
+				return {
+					path: file.path,
+					content: savedOverrides[key] ?? file.content,
+				};
+			});
+		}
+		return buildDocBuilderPackage({
+			report: coverageReport,
+			taskSourcesByTask,
+		});
+	}, [coverageReport, identity, trainingConfig, servingMode, savedOverrides]);
+
 	const handleSelectTask = (taskId: string) => {
 		setActiveFilePath(null);
 		setIsEditing(false);
 		onSelectTask(taskId);
+	};
+
+	const handleInspectNodeFromReport = (taskId: string) => {
+		handleSelectTask(taskId);
+		setActiveViewTab("editor");
 	};
 
 	const handleSelectFile = (file: BlueprintDisplayFile) => {
@@ -990,7 +1055,7 @@ export function HfBlueprintView({
 	return (
 		<div className="space-y-6">
 			{/* Page Header */}
-			<div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-5 border-b border-[var(--border-clover)]">
+			<div className="print:hidden flex flex-col md:flex-row md:items-end justify-between gap-4 pb-5 border-b border-[var(--border-clover)]">
 				<div>
 					<h1 className="font-editorial text-2xl sm:text-3xl font-bold tracking-tight text-[var(--accent-silver-brighter)]">
 						Six-Task Execution Blueprint
@@ -1059,7 +1124,109 @@ export function HfBlueprintView({
 				</div>
 			</div>
 
-			{/* Two-column Task Navigator + Active Phase Workspace */}
+			{/* Blueprint Mode Tabs: Task Node Editor vs PDF Coverage Summary Report */}
+			<div className="print:hidden flex flex-wrap items-center justify-between gap-3">
+				<div
+					role="tablist"
+					aria-label="Blueprint workspace views"
+					className="inline-flex max-w-full overflow-x-auto items-center gap-1 p-1 rounded-lg bg-[var(--surface-control)] border border-[var(--border-silver)]"
+				>
+					<button
+						type="button"
+						role="tab"
+						aria-selected={activeViewTab === "editor"}
+						data-testid="blueprint-tab-editor"
+						onClick={() => setActiveViewTab("editor")}
+						className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-gold)] ${
+							activeViewTab === "editor"
+								? "bg-[var(--surface-active)] text-[var(--accent-gold)] border border-[var(--accent-gold-rich)]/55"
+								: "text-[var(--accent-silver)] hover:text-[var(--accent-silver-brighter)] border border-transparent"
+						}`}
+					>
+						<Code2 className="w-3.5 h-3.5" aria-hidden="true" />
+						<span>Task Node Editor</span>
+					</button>
+					<button
+						type="button"
+						role="tab"
+						aria-selected={activeViewTab === "report"}
+						data-testid="blueprint-tab-report"
+						onClick={() => setActiveViewTab("report")}
+						className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-gold)] ${
+							activeViewTab === "report"
+								? "bg-[var(--surface-active)] text-[var(--accent-gold)] border border-[var(--accent-gold-rich)]/55"
+								: "text-[var(--accent-silver)] hover:text-[var(--accent-silver-brighter)] border border-transparent"
+						}`}
+					>
+						<FileText className="w-3.5 h-3.5" aria-hidden="true" />
+						<span>Summary Report</span>
+						{coverageReport.immediateCount > 0 && (
+							<>
+								<span aria-hidden="true" className="text-[var(--accent-silver-muted)]">
+									·
+								</span>
+								<span
+									data-testid="blueprint-report-urgent-count"
+									className="font-mono tabular-nums font-semibold text-red-700 dark:text-red-400"
+								>
+									{coverageReport.immediateCount} urgent
+								</span>
+							</>
+						)}
+					</button>
+					<button
+						type="button"
+						role="tab"
+						aria-selected={activeViewTab === "doc-builder"}
+						data-testid="blueprint-tab-doc-builder"
+						onClick={() => setActiveViewTab("doc-builder")}
+						className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-gold)] ${
+							activeViewTab === "doc-builder"
+								? "bg-[var(--surface-active)] text-[var(--accent-gold)] border border-[var(--accent-gold-rich)]/55"
+								: "text-[var(--accent-silver)] hover:text-[var(--accent-silver-brighter)] border border-transparent"
+						}`}
+					>
+						<BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
+						<span>Doc-Builder</span>
+					</button>
+				</div>
+
+				<div className="text-xs font-mono tabular-nums text-[var(--accent-silver-muted)] flex items-center gap-2">
+					<span>Aggregate Coverage: {coverageReport.overallCoveragePct}%</span>
+					<span aria-hidden="true">·</span>
+					<span>
+						{coverageReport.totalCoveredFiles}/{coverageReport.totalTestableFiles}{" "}
+						testable files covered
+					</span>
+				</div>
+			</div>
+
+			{activeViewTab === "report" ? (
+				<HfBlueprintSummaryReport
+					report={coverageReport}
+					onInspectTaskNode={handleInspectNodeFromReport}
+					onExportSuccess={(fileName) => {
+						onToast?.({
+							message: `Downloaded blueprint report: ${fileName}`,
+							tone: "gold",
+							durationMs: 4200,
+						});
+					}}
+				/>
+			) : activeViewTab === "doc-builder" ? (
+				<HfDocBuilderView
+					docPackage={docBuilderPackage}
+					onInspectTaskNode={handleInspectNodeFromReport}
+					onToast={(message) => {
+						onToast?.({
+							message,
+							tone: "gold",
+							durationMs: 3800,
+						});
+					}}
+				/>
+			) : (
+			/* Two-column Task Navigator + Active Phase Workspace */
 			<div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
 				{/* Left rail: Task 1–6 selector */}
 				<aside
@@ -1749,6 +1916,7 @@ export function HfBlueprintView({
 					)}
 				</div>
 			</div>
+			)}
 		</div>
 	);
 }
