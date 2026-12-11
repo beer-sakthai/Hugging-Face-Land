@@ -1,0 +1,12 @@
+﻿2026-12-11T11:43:48.4726382Z ##[group]Run {
+2026-12-11T11:43:48.4726645Z [36;1m{[0m
+2026-12-11T11:43:48.4726952Z [36;1m  echo "### Secret Guard & Dependency Audit"[0m
+2026-12-11T11:43:48.4727247Z [36;1m  echo ""[0m
+2026-12-11T11:43:48.4727505Z [36;1m  echo "| Check | Status |"[0m
+2026-12-11T11:43:48.4727957Z [36;1m  echo "| --- | --- |"[0m
+2026-12-11T11:43:48.4728382Z [36;1m  echo "| Tracked config guard (\`.env\`, \`firebase-applet-config.json\`) | Passed |"[0m
+2026-12-11T11:43:48.4728821Z [36;1m  echo "| Hardcoded secret pattern scan | Passed |"[0m
+2026-12-11T11:43:48.4729216Z [36;1m  echo "| Frozen lockfile & \`bun audit --audit-level=critical\` | \`success\` |"[0m
+2026-12-11T11:43:48.4729644Z [36;1m} >> "$GITHUB_STEP_SUMMARY"[0m
+2026-12-11T11:43:48.4743361Z shell: /usr/bin/bash -e {0}
+2026-12-11T11:43:48.4743632Z ##[endgroup]

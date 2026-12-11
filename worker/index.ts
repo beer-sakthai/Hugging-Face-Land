@@ -105,9 +105,34 @@ export function createGeminiWorker(
 		if (url.pathname === "/api/workflow/start" && request.method === "POST") {
 			try {
 				const rawBody = await request.text();
-				const parsed = rawBody
-					? (JSON.parse(rawBody) as GeminiWorkflowStartInput)
-					: {};
+				let parsed: GeminiWorkflowStartInput = {};
+				if (rawBody.trim().length > 0) {
+					try {
+						const decoded = JSON.parse(rawBody) as unknown;
+						if (
+							typeof decoded !== "object" ||
+							decoded === null ||
+							Array.isArray(decoded)
+						) {
+							return Response.json(
+								{
+									error: "Request body must be a JSON object.",
+									code: "INVALID_JSON",
+								},
+								{ status: 400 },
+							);
+						}
+						parsed = decoded as GeminiWorkflowStartInput;
+					} catch {
+						return Response.json(
+							{
+								error: "Invalid JSON payload for workflow start",
+								code: "INVALID_JSON",
+							},
+							{ status: 400 },
+						);
+					}
+				}
 
 				if (parsed.model && !isGeminiWorkerModel(parsed.model)) {
 					return Response.json(
@@ -235,10 +260,12 @@ export function createGeminiWorker(
 
 			const encoder = new TextEncoder();
 			let unsubscribe: (() => void) | null = null;
+			let closed = false;
 
 			const stream = new ReadableStream<Uint8Array>({
 				start(controller) {
-					unsubscribe = store.subscribe(instanceId, (snapshot) => {
+					const unsub = store.subscribe(instanceId, (snapshot) => {
+						if (closed) return;
 						controller.enqueue(
 							encoder.encode(`data: ${JSON.stringify(snapshot)}\n\n`),
 						);
@@ -246,13 +273,20 @@ export function createGeminiWorker(
 							snapshot.workflowStatus === "completed" ||
 							snapshot.workflowStatus === "error"
 						) {
+							closed = true;
 							unsubscribe?.();
 							unsubscribe = null;
 							controller.close();
 						}
 					});
+					if (closed) {
+						unsub?.();
+					} else {
+						unsubscribe = unsub;
+					}
 				},
 				cancel() {
+					closed = true;
 					unsubscribe?.();
 					unsubscribe = null;
 				},

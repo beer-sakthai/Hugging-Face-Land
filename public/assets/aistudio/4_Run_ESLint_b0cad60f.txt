@@ -1,0 +1,128 @@
+﻿2026-12-11T11:43:43.9650066Z ##[group]Run npm run lint
+2026-12-11T11:43:43.9650808Z [36;1mnpm run lint[0m
+2026-12-11T11:43:43.9674153Z shell: /usr/bin/bash -e {0}
+2026-12-11T11:43:43.9674562Z ##[endgroup]
+2026-12-11T11:43:44.1310764Z 
+2026-12-11T11:43:44.1311752Z > lint
+2026-12-11T11:43:44.1312311Z > eslint .
+2026-12-11T11:43:44.1312537Z 
+2026-12-11T11:44:03.1981126Z 
+2026-12-11T11:44:03.1982391Z /home/runner/work/Hugging-Face-Land/Hugging-Face-Land/src/App.tsx
+2026-12-11T11:44:03.1983853Z    719:5  error  Error: This value cannot be modified
+2026-12-11T11:44:03.1984315Z 
+2026-12-11T11:44:03.1985427Z Modifying a value previously passed as an argument to a hook is not allowed. Consider moving the modification before calling the hook.
+2026-12-11T11:44:03.1986275Z 
+2026-12-11T11:44:03.1986835Z /home/runner/work/Hugging-Face-Land/Hugging-Face-Land/src/App.tsx:719:5
+2026-12-11T11:44:03.1987658Z   717 | 					);
+2026-12-11T11:44:03.1988181Z   718 | 				}
+2026-12-11T11:44:03.1988844Z > 719 | 				pendingFailedResyncsRef.current = [];
+2026-12-11T11:44:03.1989866Z       | 				^^^^^^^^^^^^^^^^^^^^^^^ `pendingFailedResyncsRef` cannot be modified
+2026-12-11T11:44:03.1990914Z   720 | 				persistLocalErrorLog([]);
+2026-12-11T11:44:03.1991552Z   721 |
+2026-12-11T11:44:03.1993604Z   722 | 				const reader = res.body.getReader();                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    react-hooks/immutability
+2026-12-11T11:44:03.1996018Z   1224:8  error  Error: Calling setState synchronously within an effect can trigger cascading renders
+2026-12-11T11:44:03.1996760Z 
+2026-12-11T11:44:03.1998439Z Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+2026-12-11T11:44:03.2000504Z * Update external systems with the latest state from React.
+2026-12-11T11:44:03.2001856Z * Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+2026-12-11T11:44:03.2002705Z 
+2026-12-11T11:44:03.2003955Z Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+2026-12-11T11:44:03.2005087Z 
+2026-12-11T11:44:03.2005600Z /home/runner/work/Hugging-Face-Land/Hugging-Face-Land/src/App.tsx:1224:8
+2026-12-11T11:44:03.2006501Z   1222 | 	useEffect(() => {
+2026-12-11T11:44:03.2007158Z   1223 | 		const controller = new AbortController();
+2026-12-11T11:44:03.2007985Z > 1224 | 		void loadState(controller.signal);
+2026-12-11T11:44:03.2009081Z        | 		     ^^^^^^^^^ Avoid calling setState() directly within an effect
+2026-12-11T11:44:03.2009845Z   1225 | 		return () => controller.abort();
+2026-12-11T11:44:03.2010665Z   1226 | 	}, [loadState]);
+2026-12-11T11:44:03.2011368Z   1227 |  react-hooks/set-state-in-effect
+2026-12-11T11:44:03.2011728Z 
+2026-12-11T11:44:03.2012476Z /home/runner/work/Hugging-Face-Land/Hugging-Face-Land/src/components/hf/SpatialViewportCanvas.tsx
+2026-12-11T11:44:03.2013738Z    771:2   error  Error: Cannot access refs during render
+2026-12-11T11:44:03.2014212Z 
+2026-12-11T11:44:03.2016084Z React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+2026-12-11T11:44:03.2018261Z 
+2026-12-11T11:44:03.2019277Z /home/runner/work/Hugging-Face-Land/Hugging-Face-Land/src/components/hf/SpatialViewportCanvas.tsx:771:2
+2026-12-11T11:44:03.2020594Z   769 | 	const canvasMountRef = useRef<HTMLDivElement | null>(null);
+2026-12-11T11:44:03.2021721Z   770 | 	const onSelectRef = useRef(onSelectObject);
+2026-12-11T11:44:03.2022482Z > 771 | 	onSelectRef.current = onSelectObject;
+2026-12-11T11:44:03.2023244Z       | 	^^^^^^^^^^^^^^^^^^^ Cannot update ref during render
+2026-12-11T11:44:03.2023925Z   772 |
+2026-12-11T11:44:03.2024486Z   773 | 	const [hudOpen, setHudOpen] = useState(true);
+2026-12-11T11:44:03.2026767Z   774 | 	const [showBounds, setShowBounds] = useState(true);                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             react-hooks/refs
+2026-12-11T11:44:03.2028953Z    791:12  error  Error: Cannot modify local variables after render completes
+2026-12-11T11:44:03.2029439Z 
+2026-12-11T11:44:03.2030915Z This argument is a function which may reassign or mutate `objects` after render, which can cause inconsistent behavior on subsequent renders. Consider using state instead.
+2026-12-11T11:44:03.2031957Z 
+2026-12-11T11:44:03.2032741Z /home/runner/work/Hugging-Face-Land/Hugging-Face-Land/src/components/hf/SpatialViewportCanvas.tsx:791:12
+2026-12-11T11:44:03.2033706Z    789 | 	} | null>(null);
+2026-12-11T11:44:03.2034226Z    790 |
+2026-12-11T11:44:03.2034729Z >  791 | 	useEffect(() => {
+2026-12-11T11:44:03.2035335Z        | 	          ^^^^^^^
+2026-12-11T11:44:03.2036062Z >  792 | 		const container = canvasMountRef.current;
+2026-12-11T11:44:03.2036882Z        | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-11T11:44:03.2037540Z >  793 | 		if (!container) return;
+2026-12-11T11:44:03.2038304Z        …
+2026-12-11T11:44:03.2038891Z        | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-11T11:44:03.2039731Z > 1257 | 		// eslint-disable-next-line react-hooks/exhaustive-deps
+2026-12-11T11:44:03.2040653Z        | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-11T11:44:03.2041234Z > 1258 | 	}, []);
+2026-12-11T11:44:03.2042249Z        | ^^^ This function may (indirectly) reassign or modify `objects` after render
+2026-12-11T11:44:03.2043200Z   1259 |
+2026-12-11T11:44:03.2043812Z   1260 | 	// Sync reactive props into mounted 3D scene
+2026-12-11T11:44:03.2044547Z   1261 | 	useEffect(() => {
+2026-12-11T11:44:03.2044900Z 
+2026-12-11T11:44:03.2045661Z /home/runner/work/Hugging-Face-Land/Hugging-Face-Land/src/components/hf/SpatialViewportCanvas.tsx:1222:4
+2026-12-11T11:44:03.2047010Z   1220 | 		// Perform initial sync immediately so first frame has all props rendered
+2026-12-11T11:44:03.2047849Z   1221 | 		syncScene(
+2026-12-11T11:44:03.2048707Z > 1222 | 			objects,
+2026-12-11T11:44:03.2049361Z        | 			^^^^^^^ This modifies `objects`
+2026-12-11T11:44:03.2050015Z   1223 | 			selectedObjectId,
+2026-12-11T11:44:03.2050776Z   1224 | 			overlapObjectIds,
+2026-12-11T11:44:03.2051513Z   1225 | 			conflictingObjectIds,  react-hooks/immutability
+2026-12-11T11:44:03.2052385Z   1222:4   error  Error: This value cannot be modified
+2026-12-11T11:44:03.2052859Z 
+2026-12-11T11:44:03.2053527Z Modifying component props or hook arguments is not allowed. Consider using a local variable instead.
+2026-12-11T11:44:03.2054257Z 
+2026-12-11T11:44:03.2055071Z /home/runner/work/Hugging-Face-Land/Hugging-Face-Land/src/components/hf/SpatialViewportCanvas.tsx:1222:4
+2026-12-11T11:44:03.2056540Z   1220 | 		// Perform initial sync immediately so first frame has all props rendered
+2026-12-11T11:44:03.2057438Z   1221 | 		syncScene(
+2026-12-11T11:44:03.2058000Z > 1222 | 			objects,
+2026-12-11T11:44:03.2058876Z        | 			^^^^^^^ `objects` cannot be modified
+2026-12-11T11:44:03.2059715Z   1223 | 			selectedObjectId,
+2026-12-11T11:44:03.2060285Z   1224 | 			overlapObjectIds,
+2026-12-11T11:44:03.2063247Z   1225 | 			conflictingObjectIds,                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        react-hooks/immutability
+2026-12-11T11:44:03.2065758Z   1226:4   error  Error: This value cannot be modified
+2026-12-11T11:44:03.2066256Z 
+2026-12-11T11:44:03.2067146Z Modifying a value returned from 'useState()', which should not be modified directly. Use the setter function to update instead.
+2026-12-11T11:44:03.2068040Z 
+2026-12-11T11:44:03.2068814Z /home/runner/work/Hugging-Face-Land/Hugging-Face-Land/src/components/hf/SpatialViewportCanvas.tsx:1226:4
+2026-12-11T11:44:03.2069844Z   1224 | 			overlapObjectIds,
+2026-12-11T11:44:03.2070619Z   1225 | 			conflictingObjectIds,
+2026-12-11T11:44:03.2071285Z > 1226 | 			showBounds,
+2026-12-11T11:44:03.2071900Z        | 			^^^^^^^^^^ `showBounds` cannot be modified
+2026-12-11T11:44:03.2072699Z   1227 | 		);
+2026-12-11T11:44:03.2073323Z   1228 |
+2026-12-11T11:44:03.2076218Z   1229 | 		return () => {                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            react-hooks/immutability
+2026-12-11T11:44:03.2078341Z 
+2026-12-11T11:44:03.2078962Z /home/runner/work/Hugging-Face-Land/Hugging-Face-Land/src/context/AuthContext.tsx
+2026-12-11T11:44:03.2080454Z   19:4  error  Error: Calling setState synchronously within an effect can trigger cascading renders
+2026-12-11T11:44:03.2081207Z 
+2026-12-11T11:44:03.2082807Z Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+2026-12-11T11:44:03.2084558Z * Update external systems with the latest state from React.
+2026-12-11T11:44:03.2085923Z * Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+2026-12-11T11:44:03.2086745Z 
+2026-12-11T11:44:03.2088042Z Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+2026-12-11T11:44:03.2089211Z 
+2026-12-11T11:44:03.2089828Z /home/runner/work/Hugging-Face-Land/Hugging-Face-Land/src/context/AuthContext.tsx:19:4
+2026-12-11T11:44:03.2090919Z   17 | 	useEffect(() => {
+2026-12-11T11:44:03.2091474Z   18 | 		if (!auth) {
+2026-12-11T11:44:03.2092443Z > 19 | 			setFirebaseUser(null);
+2026-12-11T11:44:03.2093211Z      | 			^^^^^^^^^^^^^^^ Avoid calling setState() directly within an effect
+2026-12-11T11:44:03.2093978Z   20 | 			setAuthReady(true);
+2026-12-11T11:44:03.2094517Z   21 | 			return;
+2026-12-11T11:44:03.2095202Z   22 | 		}  react-hooks/set-state-in-effect
+2026-12-11T11:44:03.2095573Z 
+2026-12-11T11:44:03.2096113Z ✖ 7 problems (7 errors, 0 warnings)
+2026-12-11T11:44:03.2096512Z 
+2026-12-11T11:44:03.3782864Z ##[error]Process completed with exit code 1.
