@@ -58,25 +58,25 @@ function LatencyChartTooltip({ active, payload }: CustomTooltipProps) {
 			</p>
 			<dl className="mt-2 space-y-1.5 font-mono tabular-nums">
 				<div className="flex items-center justify-between gap-4">
-					<dt className="text-[var(--accent-silver-muted)]">TTFT</dt>
+					<dt className="text-[var(--accent-silver-muted)]">First Reply</dt>
 					<dd className="font-semibold text-[var(--accent-clover)]">
 						{point.ttftMs} ms
 					</dd>
 				</div>
 				<div className="flex items-center justify-between gap-4">
-					<dt className="text-[var(--accent-silver-muted)]">Decode Time</dt>
+					<dt className="text-[var(--accent-silver-muted)]">Writing Time</dt>
 					<dd className="text-[var(--accent-silver)]">
 						{point.decodeLatencyMs} ms
 					</dd>
 				</div>
 				<div className="flex items-center justify-between gap-4">
-					<dt className="text-[var(--accent-silver-muted)]">Total Latency</dt>
+					<dt className="text-[var(--accent-silver-muted)]">Total Wait</dt>
 					<dd className="font-semibold text-[#FFD21E]">
 						{point.totalLatencyMs} ms
 					</dd>
 				</div>
 				<div className="flex items-center justify-between gap-4">
-					<dt className="text-[var(--accent-silver-muted)]">Throughput</dt>
+					<dt className="text-[var(--accent-silver-muted)]">Writing Speed</dt>
 					<dd className="font-semibold text-[var(--accent-copper)]">
 						{point.tokensPerSec} tok/s
 					</dd>
@@ -138,22 +138,21 @@ export function InferenceLatencyTrendsChart({
 								className="inline-block w-2 h-2 rounded-full bg-[#FFD21E]"
 								aria-hidden="true"
 							/>
-							Hugging Face Inference Telemetry
+							Model Speed Tracker
 						</span>
 						<span aria-hidden="true" className="text-[var(--accent-silver-muted)]/60">
 							·
 						</span>
 						<span className="text-[var(--accent-copper)] font-medium">
-							Active Mode: {activeServingMode}
+							Current Engine: {activeServingMode}
 						</span>
 					</div>
-					<h2 className="font-editorial text-xl sm:text-2xl font-semibold tracking-tight text-[var(--accent-gold)]">
-						Inference Run Latency &amp; Throughput Trends
+					<h2 className="font-editorial text-xl sm:text-2xl font-semibold tracking-tight text-[var(--accent-gold)] text-balance">
+						Model Response Speed Over Time
 					</h2>
 					<p className="text-xs text-[var(--accent-silver-muted)] max-w-2xl">
-						Live Recharts time-series tracking Time-to-First-Token (TTFT),
-						end-to-end latency, and decode speed against official Hugging Face
-						hardware baselines.
+						See how fast your AI starts replying, finishes answers, and writes
+						words per second compared to standard hardware goals.
 					</p>
 				</div>
 
@@ -175,7 +174,7 @@ export function InferenceLatencyTrendsChart({
 									: "text-[var(--accent-silver-muted)] hover:text-[var(--accent-silver)] border border-transparent"
 							}`}
 						>
-							Latency Trend (ms)
+							Response Time (ms)
 						</button>
 						<button
 							type="button"
@@ -188,7 +187,7 @@ export function InferenceLatencyTrendsChart({
 									: "text-[var(--accent-silver-muted)] hover:text-[var(--accent-silver)] border border-transparent"
 							}`}
 						>
-							Throughput (tok/s)
+							Writing Speed (tok/s)
 						</button>
 					</div>
 
@@ -196,7 +195,7 @@ export function InferenceLatencyTrendsChart({
 						data-testid="trend-active-filter-badge"
 						className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[var(--border-clover)] bg-[var(--surface-clover-dark)] text-xs font-mono text-[var(--accent-gold)]"
 					>
-						<span className="text-[var(--accent-silver-muted)]">Scope:</span>
+						<span className="text-[var(--accent-silver-muted)]">View:</span>
 						<span>{activeFilterLabel}</span>
 					</div>
 				</div>
@@ -210,7 +209,7 @@ export function InferenceLatencyTrendsChart({
 					className="card-clover-interactive surface-clover-secondary border rounded-xl p-3.5 focus-visible:outline-none"
 				>
 					<p className="text-[11px] text-[var(--accent-silver-muted)]">
-						Avg TTFT ({summary.count} runs)
+						Avg First Reply ({summary.count} runs)
 					</p>
 					<div className="mt-1 flex items-baseline justify-between gap-2">
 						<p
@@ -240,7 +239,7 @@ export function InferenceLatencyTrendsChart({
 					className="card-clover-interactive surface-clover-secondary border rounded-xl p-3.5 focus-visible:outline-none"
 				>
 					<p className="text-[11px] text-[var(--accent-silver-muted)]">
-						P95 TTFT / Best
+						Slowest 5% / Fastest
 					</p>
 					<p
 						data-testid="latency-p95-ttft"
@@ -259,7 +258,7 @@ export function InferenceLatencyTrendsChart({
 					className="card-clover-interactive surface-clover-secondary border rounded-xl p-3.5 focus-visible:outline-none"
 				>
 					<p className="text-[11px] text-[var(--accent-silver-muted)]">
-						Avg Total Latency
+						Avg Full Reply
 					</p>
 					<p
 						data-testid="latency-avg-total"
@@ -275,7 +274,7 @@ export function InferenceLatencyTrendsChart({
 					className="card-clover-interactive surface-clover-secondary border rounded-xl p-3.5 focus-visible:outline-none"
 				>
 					<p className="text-[11px] text-[var(--accent-silver-muted)]">
-						Mean Decode Speed
+						Avg Writing Speed
 					</p>
 					<p
 						data-testid="latency-avg-speed"
@@ -297,21 +296,21 @@ export function InferenceLatencyTrendsChart({
 										className="w-2.5 h-2.5 rounded-xs bg-[#FFD21E]"
 										aria-hidden="true"
 									/>
-									Total Latency (ms)
+									Full Reply Time (ms)
 								</span>
 								<span className="inline-flex items-center gap-1.5 text-[var(--accent-clover)] font-medium">
 									<span
 										className="w-2.5 h-0.5 bg-[var(--accent-clover)]"
 										aria-hidden="true"
 									/>
-									TTFT (ms)
+									First Reply (ms)
 								</span>
 								<span className="inline-flex items-center gap-1.5 text-[var(--accent-copper)] font-medium">
 									<span
 										className="w-3 border-t border-dashed border-[var(--accent-copper)]"
 										aria-hidden="true"
 									/>
-									{activeHardware.name} Target ({activeHardware.targetTtftMs} ms)
+									{activeHardware.name} Goal ({activeHardware.targetTtftMs} ms)
 								</span>
 							</>
 						) : (
@@ -321,21 +320,21 @@ export function InferenceLatencyTrendsChart({
 										className="w-2.5 h-2.5 rounded-xs bg-[var(--accent-clover)]"
 										aria-hidden="true"
 									/>
-									Streaming Throughput (tok/s)
+									Writing Speed (tok/s)
 								</span>
 								<span className="inline-flex items-center gap-1.5 text-[var(--accent-copper)] font-medium">
 									<span
 										className="w-3 border-t border-dashed border-[var(--accent-copper)]"
 										aria-hidden="true"
 									/>
-									{activeHardware.name} Target ({activeHardware.targetTokPerSec}{" "}
+									{activeHardware.name} Goal ({activeHardware.targetTokPerSec}{" "}
 									tok/s)
 								</span>
 							</>
 						)}
 					</div>
 					<span className="font-mono text-[11px] text-[var(--accent-silver-muted)]">
-						Chronological · oldest → newest
+						Oldest → newest
 					</span>
 				</div>
 
@@ -423,7 +422,7 @@ export function InferenceLatencyTrendsChart({
 											strokeDasharray="5 4"
 											strokeWidth={1.5}
 											label={{
-												value: `SLO ${activeHardware.targetTtftMs}ms`,
+												value: `Goal ${activeHardware.targetTtftMs}ms`,
 												position: "insideTopRight",
 												dy: -10,
 												fill: "#E59363",
@@ -433,7 +432,7 @@ export function InferenceLatencyTrendsChart({
 										<Area
 											type="monotone"
 											dataKey="totalLatencyMs"
-											name="Total Latency"
+											name="Full Reply Time"
 											stroke="#F5D887"
 											strokeWidth={2.2}
 											fill="url(#hfGoldLatencyFill)"
@@ -453,7 +452,7 @@ export function InferenceLatencyTrendsChart({
 										<Line
 											type="monotone"
 											dataKey="ttftMs"
-											name="TTFT"
+											name="First Reply"
 											stroke="#E8ECF2"
 											strokeWidth={2.4}
 											dot={{
@@ -478,7 +477,7 @@ export function InferenceLatencyTrendsChart({
 											strokeDasharray="5 4"
 											strokeWidth={1.5}
 											label={{
-												value: `Target ${activeHardware.targetTokPerSec} t/s`,
+												value: `Goal ${activeHardware.targetTokPerSec} t/s`,
 												position: "insideTopRight",
 												dy: -10,
 												fill: "#E59363",
@@ -570,7 +569,7 @@ export function InferenceLatencyTrendsChart({
 									{hw.hourlyPriceLabel}
 								</p>
 								<p className="mt-1 text-[11px] text-[var(--accent-silver-muted)] font-mono tabular-nums">
-									SLO {hw.targetTtftMs}ms · {hw.targetTokPerSec} t/s
+									Goal {hw.targetTtftMs}ms · {hw.targetTokPerSec} t/s
 								</p>
 							</button>
 						);

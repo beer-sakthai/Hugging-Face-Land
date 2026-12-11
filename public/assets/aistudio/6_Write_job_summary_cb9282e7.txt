@@ -1,0 +1,9 @@
+﻿2026-12-11T11:44:03.3854520Z ##[group]Run {
+2026-12-11T11:44:03.3854966Z [36;1m{[0m
+2026-12-11T11:44:03.3855426Z [36;1m  echo "### Lint & TypeScript Quality Gate"[0m
+2026-12-11T11:44:03.3855867Z [36;1m  echo ""[0m
+2026-12-11T11:44:03.3856267Z [36;1m  echo "- **ESLint** (\`npm run lint\`): Verified"[0m
+2026-12-11T11:44:03.3856885Z [36;1m  echo "- **TypeScript** (\`tsc -b\` + \`tsconfig.worker.json\`): \`failure\`"[0m
+2026-12-11T11:44:03.3857497Z [36;1m} >> "$GITHUB_STEP_SUMMARY"[0m
+2026-12-11T11:44:03.3880020Z shell: /usr/bin/bash -e {0}
+2026-12-11T11:44:03.3880677Z ##[endgroup]

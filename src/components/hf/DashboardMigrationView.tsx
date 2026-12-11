@@ -55,9 +55,9 @@ const STAGE_OPTIONS: Array<{
 	label: string;
 	shortTag: string;
 }> = [
-	{ id: "legacy-v1", label: "Old Feed (v1)", shortTag: "Retiring" },
-	{ id: "dual-write", label: "Safe Test Mode (Both)", shortTag: "Comparing" },
-	{ id: "stream-v2", label: "New Fast Stream (v2)", shortTag: "Recommended" },
+	{ id: "legacy-v1", label: "Old Data Feed", shortTag: "Retiring" },
+	{ id: "dual-write", label: "Safe Test Mode", shortTag: "Comparing" },
+	{ id: "stream-v2", label: "New Fast Feed", shortTag: "Recommended" },
 ];
 
 const LAYER_FILTERS: Array<{ id: "all" | WorkItemLayer; label: string }> = [
@@ -119,9 +119,9 @@ function formatHealthLabel(health: DashboardWidgetRecord["health"]): {
 }
 
 function formatStageDisplay(stage: MigrationStage): string {
-	if (stage === "legacy-v1") return "Old Feed (v1)";
-	if (stage === "dual-write") return "Safe Test Mode (Both)";
-	return "New Fast Stream (v2)";
+	if (stage === "legacy-v1") return "Old Data Feed";
+	if (stage === "dual-write") return "Safe Test Mode";
+	return "New Fast Feed";
 }
 
 function formatLayerDisplay(layer: WorkItemLayer): string {
@@ -143,7 +143,8 @@ export function DashboardMigrationView({
 	const [selectedWorkItemId, setSelectedWorkItemId] = useState<string>("mig-1");
 	const [inspectorTab, setInspectorTab] = useState<
 		"raw" | "normalized" | "mapping"
-	>("raw");
+	>("mapping");
+	const [showCodePreview, setShowCodePreview] = useState(false);
 	const [inspectedWidgetId, setInspectedWidgetId] = useState<string>(
 		INITIAL_DASHBOARD_RECORDS[0].id,
 	);
@@ -318,7 +319,7 @@ export function DashboardMigrationView({
 		onSuccess: (next) => {
 			queryClient.setQueryData(["dashboard-migration-state"], next);
 			setActionFeedback(
-				"Upgrade complete! Now running on New Fast Stream (v2) with all 5 features working.",
+				"Upgrade complete! You are now using the New Fast Feed with all 5 features working.",
 			);
 		},
 		onError: (err: Error) => {
@@ -335,7 +336,7 @@ export function DashboardMigrationView({
 		onSuccess: (next) => {
 			queryClient.setQueryData(["dashboard-migration-state"], next);
 			setActionFeedback(
-				"Reset back to Old Feed (v1) so you can walk through the upgrade again.",
+				"Reset back to the Old Data Feed so you can try the upgrade again.",
 			);
 		},
 		onError: (err: Error) => {
@@ -451,22 +452,22 @@ export function DashboardMigrationView({
 	}
 
 	return (
-		<div className="space-y-6">
-			{/* Hero Header & Primary Cutover Bar */}
+		<div className="space-y-7">
+			{/* Hero Header & Primary Upgrade Bar */}
 			<section className="bg-gradient-to-br from-[var(--surface-clover-secondary)] via-[var(--surface-clover-secondary)] to-[var(--surface-active)]/35 border border-[var(--border-clover)] rounded-xl overflow-hidden">
 				<div className="h-px w-full metallic-hairline" aria-hidden="true" />
-				<div className="p-4 sm:p-6">
+				<div className="p-5 sm:p-6">
 				<div className="flex flex-col xl:flex-row xl:items-end justify-between gap-5">
 					<div className="max-w-3xl">
 						<div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-[var(--accent-silver-muted)]">
 							<span className="text-[var(--accent-gold)] font-medium">
-								Data Upgrade
+								Home Dashboard
 							</span>
 							<span aria-hidden="true">·</span>
 							<span className="text-[var(--accent-copper)] font-medium">
 								{state.deprecationDaysRemaining === 0
-									? "Old feed retired"
-									: `Old feed turns off in ${state.deprecationDaysRemaining} days`}
+									? "Old feed turned off"
+									: `Old feed ends in ${state.deprecationDaysRemaining} days`}
 							</span>
 							<span aria-hidden="true">·</span>
 							<span className="font-mono tabular-nums">
@@ -478,14 +479,13 @@ export function DashboardMigrationView({
 							</span>
 						</div>
 
-						<h1 className="mt-2.5 font-editorial text-2xl sm:text-3xl lg:text-[2rem] leading-[1.15] font-semibold tracking-tight text-[var(--accent-gold)]">
-							Safe Data Upgrade &amp; App Health
+						<h1 className="mt-2.5 font-editorial text-2xl sm:text-3xl lg:text-[2rem] leading-[1.15] font-semibold tracking-tight text-[var(--accent-gold)] text-balance">
+							Dashboard Health &amp; Easy Data Upgrade
 						</h1>
 
 						<p className="mt-2.5 text-sm text-[var(--accent-silver-muted)] leading-relaxed max-w-2xl">
-							Move your dashboard from the old data feed (v1) to the faster live
-							stream (v2) step by step—without breaking any screens or everyday
-							actions.
+							Switch your dashboard from the old data feed to the faster live
+							feed in three simple steps—with nothing breaking along the way.
 						</p>
 					</div>
 
@@ -495,20 +495,20 @@ export function DashboardMigrationView({
 								type="button"
 								disabled={isBusy}
 								onClick={() => resetMutation.mutate()}
-								className="inline-flex items-center justify-center gap-2 px-4 py-2 text-xs font-medium rounded-lg border border-[var(--border-clover-strong)] bg-[var(--surface-clover-elevated)] text-[var(--accent-silver)] hover:text-[var(--accent-gold)] transition-colors cursor-pointer whitespace-nowrap shrink-0 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-gold)]"
+								className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-medium rounded-lg border border-[var(--border-clover-strong)] bg-[var(--surface-clover-elevated)] text-[var(--accent-silver)] hover:text-[var(--accent-gold)] transition-colors cursor-pointer whitespace-nowrap shrink-0 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-gold)]"
 							>
 								<RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-								<span>Replay Upgrade</span>
+								<span>Start Over</span>
 							</button>
 						) : (
 							<button
 								type="button"
 								disabled={isBusy}
 								onClick={() => completeCutoverMutation.mutate()}
-								className="inline-flex items-center justify-center gap-2 px-4 py-2 text-xs font-semibold rounded-lg bg-[var(--cta-bg)] text-[var(--cta-ink)] hover:bg-[var(--cta-hover)] transition-colors cursor-pointer whitespace-nowrap shrink-0 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-gold)] focus-visible:ring-offset-1 focus-visible:ring-offset-[var(--surface-obsidian)]"
+								className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-semibold rounded-lg bg-[var(--cta-bg)] text-[var(--cta-ink)] hover:bg-[var(--cta-hover)] transition-colors cursor-pointer whitespace-nowrap shrink-0 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-gold)] focus-visible:ring-offset-1 focus-visible:ring-offset-[var(--surface-obsidian)]"
 							>
 								<ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
-								<span>Finish Upgrade to v2</span>
+								<span>Switch to New Fast Feed</span>
 							</button>
 						)}
 
@@ -516,7 +516,7 @@ export function DashboardMigrationView({
 							type="button"
 							disabled={verifyParityMutation.isPending}
 							onClick={() => verifyParityMutation.mutate()}
-							className="inline-flex items-center justify-center gap-2 px-4 py-2 text-xs font-medium rounded-lg border border-[var(--border-clover-strong)] bg-[var(--surface-control)] text-[var(--accent-silver)] hover:border-[var(--accent-gold)] hover:text-[var(--accent-gold)] transition-colors cursor-pointer whitespace-nowrap shrink-0 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-gold)]"
+							className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-medium rounded-lg border border-[var(--border-clover-strong)] bg-[var(--surface-control)] text-[var(--accent-silver)] hover:border-[var(--accent-gold)] hover:text-[var(--accent-gold)] transition-colors cursor-pointer whitespace-nowrap shrink-0 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-gold)]"
 						>
 							<RefreshCw
 								className={`w-3.5 h-3.5 ${verifyParityMutation.isPending ? "animate-spin" : ""}`}
@@ -527,11 +527,51 @@ export function DashboardMigrationView({
 					</div>
 				</div>
 
+				{/* Simple 3-Step Quick Guide */}
+				<ol
+					aria-label="How to use this dashboard"
+					className="mt-5 pt-4 border-t border-[var(--border-clover)]/75 grid grid-cols-1 md:grid-cols-3 gap-3 text-xs"
+				>
+					<li className="flex items-start gap-2.5">
+						<span className="font-mono font-semibold text-[var(--accent-gold)] shrink-0">
+							01.
+						</span>
+						<span className="text-[var(--accent-silver-muted)] leading-relaxed">
+							<strong className="text-[var(--accent-silver)] font-medium">
+								Pick a data feed below
+							</strong>{" "}
+							to compare the old feed with the faster live feed.
+						</span>
+					</li>
+					<li className="flex items-start gap-2.5">
+						<span className="font-mono font-semibold text-[var(--accent-gold)] shrink-0">
+							02.
+						</span>
+						<span className="text-[var(--accent-silver-muted)] leading-relaxed">
+							<strong className="text-[var(--accent-silver)] font-medium">
+								Click Check Data Match
+							</strong>{" "}
+							to make sure every dashboard card shows the exact same numbers.
+						</span>
+					</li>
+					<li className="flex items-start gap-2.5">
+						<span className="font-mono font-semibold text-[var(--accent-gold)] shrink-0">
+							03.
+						</span>
+						<span className="text-[var(--accent-silver-muted)] leading-relaxed">
+							<strong className="text-[var(--accent-silver)] font-medium">
+								Switch to New Fast Feed
+							</strong>{" "}
+							whenever everything looks healthy and green.
+						</span>
+					</li>
+				</ol>
+
 				{/* Live Backend Data Source Switcher */}
-				<div className="mt-5 pt-5 border-t border-[var(--border-clover)] flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+				<div className="mt-4 pt-4 border-t border-[var(--border-clover)] flex flex-col lg:flex-row lg:items-center justify-between gap-4">
 					<div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2.5 sm:gap-3 w-full lg:w-auto">
 						<span className="text-xs font-medium text-[var(--accent-silver)]">
-							Current Data Feed
+							Choose Data Feed
 						</span>
 						<div
 							role="group"
@@ -548,7 +588,7 @@ export function DashboardMigrationView({
 										disabled={switchStageMutation.isPending}
 										onClick={() => switchStageMutation.mutate(opt.id)}
 										aria-pressed={active}
-										className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap shrink-0 text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-gold)] ${
+										className={`px-3.5 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap shrink-0 text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-gold)] ${
 											active
 												? "bg-[var(--surface-active)] text-[var(--accent-gold)] border border-[var(--accent-gold-rich)]/55"
 												: "text-[var(--accent-silver-muted)] hover:text-[var(--accent-silver)] border border-transparent"
@@ -932,39 +972,44 @@ export function DashboardMigrationView({
 						})}
 					</div>
 
-					{/* Selected Task Before/After Preview */}
+					{/* Selected Task Summary & Optional Code Preview */}
 					{selectedWorkItem && (
 						<div className="mt-auto border-t border-[var(--border-clover)] bg-[var(--surface-clover-elevated)] p-5 space-y-3">
 							<div className="flex flex-wrap items-center justify-between gap-2 text-xs">
 								<span className="font-medium text-[var(--accent-gold)]">
-									{selectedWorkItem.code} Before &amp; After
+									What {selectedWorkItem.code} Does
 								</span>
-								<span className="text-[var(--accent-silver-muted)] font-mono truncate">
-									{selectedWorkItem.backendFiles[0]} +{" "}
-									{selectedWorkItem.frontendFiles[0]}
-								</span>
+								<button
+									type="button"
+									onClick={() => setShowCodePreview((prev) => !prev)}
+									className="px-2.5 py-1 rounded-md border border-[var(--border-clover)] bg-[var(--surface-control)] text-[11px] font-medium text-[var(--accent-silver)] hover:text-[var(--accent-gold)] hover:border-[var(--accent-gold)] transition-colors cursor-pointer whitespace-nowrap"
+								>
+									{showCodePreview ? "Hide Code Example" : "Show Code Example"}
+								</button>
 							</div>
-							<p className="text-xs text-[var(--accent-silver-muted)]">
+							<p className="text-xs text-[var(--accent-silver-muted)] leading-relaxed">
 								{selectedWorkItem.summary}
 							</p>
-							<div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-								<div className="rounded-lg border border-[var(--accent-copper)]/35 bg-[var(--surface-critical)] p-3">
-									<p className="text-xs font-medium text-[var(--accent-copper)] mb-1.5">
-										Before (Old v1 Feed)
-									</p>
-									<pre className="text-xs font-mono text-[var(--accent-silver-muted)] whitespace-pre-wrap break-words leading-5">
-										{selectedWorkItem.beforeSnippet}
-									</pre>
+							{showCodePreview && (
+								<div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
+									<div className="rounded-lg border border-[var(--accent-copper)]/35 bg-[var(--surface-critical)] p-3">
+										<p className="text-xs font-medium text-[var(--accent-copper)] mb-1.5">
+											Before (Old Data Feed)
+										</p>
+										<pre className="text-xs font-mono text-[var(--accent-silver-muted)] whitespace-pre-wrap break-words leading-5">
+											{selectedWorkItem.beforeSnippet}
+										</pre>
+									</div>
+									<div className="rounded-lg border border-[var(--accent-gold-rich)]/45 bg-[var(--surface-warning)] p-3">
+										<p className="text-xs font-medium text-[var(--accent-gold)] mb-1.5">
+											After (New Fast Feed)
+										</p>
+										<pre className="text-xs font-mono text-[var(--accent-silver)] whitespace-pre-wrap break-words leading-5">
+											{selectedWorkItem.afterSnippet}
+										</pre>
+									</div>
 								</div>
-								<div className="rounded-lg border border-[var(--accent-gold-rich)]/45 bg-[var(--surface-warning)] p-3">
-									<p className="text-xs font-medium text-[var(--accent-gold)] mb-1.5">
-										After (New v2 Stream)
-									</p>
-									<pre className="text-xs font-mono text-[var(--accent-silver)] whitespace-pre-wrap break-words leading-5">
-										{selectedWorkItem.afterSnippet}
-									</pre>
-								</div>
-							</div>
+							)}
 						</div>
 					)}
 				</section>
@@ -1017,17 +1062,14 @@ export function DashboardMigrationView({
 							>
 								<button
 									type="button"
-									onClick={() => {
-										setInspectorTab("raw");
-										setCopiedInspectorJson(false);
-									}}
+									onClick={() => setInspectorTab("mapping")}
 									className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
-										inspectorTab === "raw"
+										inspectorTab === "mapping"
 											? "bg-[var(--surface-active)] text-[var(--accent-gold)]"
 											: "text-[var(--accent-silver-muted)] hover:text-[var(--accent-silver)]"
 									}`}
 								>
-									Raw Feed
+									Field Guide
 								</button>
 								<button
 									type="button"
@@ -1041,18 +1083,21 @@ export function DashboardMigrationView({
 											: "text-[var(--accent-silver-muted)] hover:text-[var(--accent-silver)]"
 									}`}
 								>
-									App Format
+									Clean Data
 								</button>
 								<button
 									type="button"
-									onClick={() => setInspectorTab("mapping")}
+									onClick={() => {
+										setInspectorTab("raw");
+										setCopiedInspectorJson(false);
+									}}
 									className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
-										inspectorTab === "mapping"
+										inspectorTab === "raw"
 											? "bg-[var(--surface-active)] text-[var(--accent-gold)]"
 											: "text-[var(--accent-silver-muted)] hover:text-[var(--accent-silver)]"
 									}`}
 								>
-									Field Guide
+									Raw JSON
 								</button>
 							</div>
 						</div>
@@ -1061,12 +1106,16 @@ export function DashboardMigrationView({
 					<div className="p-4 flex-1 overflow-auto bg-[var(--surface-clover-elevated)]">
 						{inspectorTab === "mapping" ? (
 							<div className="overflow-x-auto">
+								<p className="text-xs text-[var(--accent-silver-muted)] mb-3 leading-relaxed">
+									How each value from the old and new feeds maps to what you see
+									on screen:
+								</p>
 								<table className="w-full text-left border-collapse text-xs">
 									<thead>
 										<tr className="border-b border-[var(--border-clover)] text-[var(--accent-silver-muted)]">
-											<th className="py-2 pr-3 font-medium">Old Feed (v1)</th>
-											<th className="py-2 px-2 font-medium">New Stream (v2)</th>
-											<th className="py-2 pl-2 font-medium">App Field</th>
+											<th className="py-2 pr-3 font-medium">Old Name</th>
+											<th className="py-2 px-2 font-medium">New Name</th>
+											<th className="py-2 pl-2 font-medium">App Label</th>
 										</tr>
 									</thead>
 									<tbody className="divide-y divide-[var(--border-clover)]/60">
