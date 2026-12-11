@@ -400,29 +400,28 @@ export function HfEcosystemHubView({
 					<div className="max-w-3xl">
 						<div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-[var(--accent-silver-muted)]">
 							<span className="text-[var(--accent-gold)] font-medium">
-								Hugging Face Ecosystem Directory
+								Hugging Face Tool Guide
 							</span>
 							<span aria-hidden="true">·</span>
-							<span className="font-mono tabular-nums">5 Core Pillars</span>
+							<span className="font-mono tabular-nums">5 Categories</span>
 							<span aria-hidden="true">·</span>
 							<span className="font-mono tabular-nums">
-								{HF_ECOSYSTEM_PRODUCTS.length} Official Tools &amp; Libraries
+								{HF_ECOSYSTEM_PRODUCTS.length} Official Tools
 							</span>
 							<span aria-hidden="true">·</span>
 							<span className="font-mono tabular-nums">
-								{selectedStackIds.length} Selected in Stack
+								{selectedStackIds.length} In Your Stack
 							</span>
 						</div>
 
 						<h1 className="mt-2.5 font-editorial text-2xl sm:text-3xl font-semibold tracking-tight text-[var(--accent-gold)]">
-							Hugging Face Documentation &amp; Ecosystem Architecture
+							Hugging Face Tools &amp; Stack Builder
 						</h1>
 
 						<p className="mt-2 text-sm text-[var(--accent-silver-muted)] leading-relaxed">
-							Explore every library, deployment runtime, training optimizer, and
-							collaboration tool across the Hugging Face platform—from Hub,
-							Transformers, and Inference Providers to PEFT, TRL, OpenEnv,
-							Gradio, Trackio, smolagents, LeRobot, Reachy Mini, and Xet.
+							Browse every official Hugging Face library and app in plain
+							language—from Hub, Transformers, and Gradio to training helpers,
+							AI agents, and robotics tools.
 						</p>
 					</div>
 
@@ -436,7 +435,7 @@ export function HfEcosystemHubView({
 							}}
 							className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-lg border border-[var(--accent-gold-rich)]/65 bg-[var(--surface-active)] text-[var(--accent-gold)] hover:bg-[var(--surface-clover-hover)] transition-colors cursor-pointer whitespace-nowrap shrink-0"
 						>
-							<span>Live Hub Data</span>
+							<span>Live Hub Stats</span>
 							<ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
 						</button>
 						<button
@@ -444,7 +443,7 @@ export function HfEcosystemHubView({
 							onClick={() => setInspectorMode("stack")}
 							className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold rounded-lg bg-[var(--cta-bg)] text-[var(--cta-ink)] hover:bg-[var(--cta-hover)] transition-colors cursor-pointer whitespace-nowrap shrink-0"
 						>
-							<span>View Stack Bundle ({selectedStackIds.length})</span>
+							<span>My Stack ({selectedStackIds.length})</span>
 						</button>
 						<button
 							type="button"
@@ -452,7 +451,7 @@ export function HfEcosystemHubView({
 								void handleCopy(
 									"stack-hero",
 									stackBundle.script,
-									"stack bootstrap script",
+									"install script",
 								)
 							}
 							className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-lg border border-[var(--border-clover-strong)] bg-[var(--surface-clover-secondary)] text-[var(--accent-silver)] hover:text-[var(--accent-gold)] hover:border-[var(--accent-gold)] transition-colors cursor-pointer whitespace-nowrap shrink-0"
@@ -463,7 +462,7 @@ export function HfEcosystemHubView({
 								<Copy className="w-3.5 h-3.5" aria-hidden="true" />
 							)}
 							<span>
-								{copiedKey === "stack-hero" ? "Copied Script" : "Copy Bootstrap"}
+								{copiedKey === "stack-hero" ? "Copied Script" : "Copy Install Script"}
 							</span>
 						</button>
 					</div>
@@ -623,10 +622,10 @@ export function HfEcosystemHubView({
 								aria-hidden="true"
 							/>
 							<span className="font-semibold text-[var(--accent-gold)]">
-								AI Stack &amp; Model Advisor
+								Smart Tool Helper
 							</span>
 							<span className="text-[11px] font-mono text-[var(--accent-silver-muted)]">
-								Free-tier Gemini 4 Flash · Recommends tools + Hub models
+								Free built-in helper · Suggests matching tools &amp; models
 							</span>
 						</div>
 
@@ -671,7 +670,7 @@ export function HfEcosystemHubView({
 							type="text"
 							value={advisorInput}
 							onChange={(e) => setAdvisorInput(e.target.value)}
-							placeholder="Describe task, GPU VRAM, or latency budget (e.g. Fine-tune 8B chat model on 24GB L4 with QLoRA)..."
+							placeholder="Describe what you want to build or your computer/GPU (e.g. Build a small chat app on one GPU)..."
 							className="flex-1 h-9 px-3 text-xs rounded-lg bg-[var(--surface-control)] border border-[var(--border-clover)] text-[var(--accent-silver)] placeholder:text-[var(--accent-silver-muted)] focus:outline-none focus:border-[var(--accent-gold)]"
 						/>
 						<button
@@ -952,7 +951,7 @@ export function HfEcosystemHubView({
 										: "text-[var(--accent-silver-muted)] hover:text-[var(--accent-silver)]"
 								}`}
 							>
-								Tool Dossier
+								Tool Details
 							</button>
 							<button
 								type="button"

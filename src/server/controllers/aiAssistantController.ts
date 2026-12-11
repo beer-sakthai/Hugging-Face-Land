@@ -30,6 +30,14 @@ import {
 	streamFreeModel,
 	Type,
 } from "../services/geminiClient.ts";
+import {
+	generateLocalDesignDocText,
+	generateLocalOpsTriageText,
+	generateLocalPipelineDiagnosis,
+	generateLocalQuizTutor,
+	generateLocalStackRecommendation,
+	streamLocalCompareResponse,
+} from "../services/localKeylessEngine.ts";
 
 const designDocSchema = z.object({
 	action: z.enum(["draft-section", "explain-drift", "summarize-review"]),
@@ -111,12 +119,30 @@ const quizTutorSchema = z.object({
 	learnerQuestion: z.string().max(400).optional(),
 });
 
-export function createAiAssistantRouter(): express.Router {
+export interface AiAssistantControllerDeps {
+	generateFreeJson: typeof generateFreeJson;
+	generateFreeText: typeof generateFreeText;
+	isGeminiConfigured: typeof isGeminiConfigured;
+	streamFreeModel: typeof streamFreeModel;
+}
+
+export function createAiAssistantRouter(
+	deps: Partial<AiAssistantControllerDeps> = {},
+): express.Router {
+	const checkGeminiConfigured = deps.isGeminiConfigured ?? isGeminiConfigured;
+	const runGenerateFreeText = deps.generateFreeText ?? generateFreeText;
+	const runGenerateFreeJson = deps.generateFreeJson ?? generateFreeJson;
+	const runStreamFreeModel = deps.streamFreeModel ?? streamFreeModel;
+	const hasCustomTextGenerator = Boolean(deps.generateFreeText);
+	const hasCustomJsonGenerator = Boolean(deps.generateFreeJson);
 	const router = express.Router();
 
 	router.get("/status", (_req, res) => {
+		const configured = checkGeminiConfigured();
 		const payload: AiStatusResponse = {
-			configured: isGeminiConfigured(),
+			configured,
+			mode: configured ? "gemini" : "local-keyless",
+			keylessReady: true,
 			freeTierOnly: true,
 			models: FREE_GEMINI_MODELS,
 		};
@@ -134,15 +160,27 @@ export function createAiAssistantRouter(): express.Router {
 		}
 
 		try {
-			const { systemInstruction, userPrompt } = buildDesignDocAiPrompt(
-				parsed.data,
-			);
 			const model =
 				parsed.data.action === "summarize-review"
 					? DEFAULT_FAST_MODEL
 					: DEFAULT_REASONING_MODEL;
 
-			const result = await generateFreeText({
+			if (!hasCustomTextGenerator && !checkGeminiConfigured()) {
+				const payload: DesignDocAiResponse = {
+					action: parsed.data.action,
+					model,
+					content: generateLocalDesignDocText(parsed.data),
+					suggestedTarget: parsed.data.targetSection,
+					generatedAt: new Date().toISOString(),
+				};
+				res.json(payload);
+				return;
+			}
+
+			const { systemInstruction, userPrompt } = buildDesignDocAiPrompt(
+				parsed.data,
+			);
+			const result = await runGenerateFreeText({
 				model,
 				systemInstruction,
 				userPrompt,
@@ -176,10 +214,25 @@ export function createAiAssistantRouter(): express.Router {
 		}
 
 		try {
+			if (!hasCustomJsonGenerator && !checkGeminiConfigured()) {
+				const local = generateLocalPipelineDiagnosis(parsed.data);
+				const payload: PipelineDiagnosisResponse = {
+					severity: local.severity,
+					headline: local.headline,
+					rootCause: local.rootCause,
+					recommendedActions: local.recommendedActions.slice(0, 5),
+					safeToCutover: local.safeToCutover,
+					model: DEFAULT_REASONING_MODEL,
+					generatedAt: new Date().toISOString(),
+				};
+				res.json(payload);
+				return;
+			}
+
 			const { systemInstruction, userPrompt } = buildPipelineDiagnosisPrompt(
 				parsed.data,
 			);
-			const { data, model } = await generateFreeJson<{
+			const { data, model } = await runGenerateFreeJson<{
 				severity: PipelineSeverity;
 				headline: string;
 				rootCause: string;
@@ -252,13 +305,35 @@ export function createAiAssistantRouter(): express.Router {
 			}));
 			const validIds = HF_ECOSYSTEM_PRODUCTS.map((item) => item.id);
 
+			if (!hasCustomJsonGenerator && !checkGeminiConfigured()) {
+				const local = generateLocalStackRecommendation({
+					requirements: parsed.data.requirements,
+					currentStackIds: parsed.data.currentStackIds,
+					catalogSummary,
+				});
+				const payload: StackAdvisorResponse = {
+					summary: local.summary,
+					recommendedToolIds: filterValidEcosystemToolIds(
+						local.recommendedToolIds,
+						validIds,
+						6,
+					),
+					suggestedHubModels: sanitizeHubModelIds(local.suggestedHubModels, 4),
+					vramEstimateNote: local.vramEstimateNote,
+					model: DEFAULT_REASONING_MODEL,
+					generatedAt: new Date().toISOString(),
+				};
+				res.json(payload);
+				return;
+			}
+
 			const { systemInstruction, userPrompt } = buildStackAdvisorPrompt({
 				requirements: parsed.data.requirements,
 				currentStackIds: parsed.data.currentStackIds,
 				catalogSummary,
 			});
 
-			const { data, model } = await generateFreeJson<{
+			const { data, model } = await runGenerateFreeJson<{
 				summary: string;
 				recommendedToolIds: string[];
 				suggestedHubModels: string[];
@@ -324,16 +399,7 @@ export function createAiAssistantRouter(): express.Router {
 			return;
 		}
 
-		if (!isGeminiConfigured()) {
-			const classified = classifyGeminiApiError(
-				new Error("GEMINI_API_KEY is not configured"),
-			);
-			res.status(classified.status).json({
-				error: classified.message,
-				code: classified.code,
-			});
-			return;
-		}
+		const useLocalStream = !checkGeminiConfigured();
 
 		res.setHeader("Content-Type", "text/event-stream; charset=utf-8");
 		res.setHeader("Cache-Control", "no-cache, no-transform");
@@ -356,17 +422,29 @@ export function createAiAssistantRouter(): express.Router {
 		await Promise.all(
 			models.map(async (model) => {
 				try {
-					const metrics = await streamFreeModel({
-						model,
-						prompt: parsed.data.prompt,
-						onDelta: (delta) => {
-							sendEvent({
-								type: "delta",
+					const metrics = useLocalStream
+						? await streamLocalCompareResponse({
 								model,
-								delta,
+								prompt: parsed.data.prompt,
+								onDelta: (delta) => {
+									sendEvent({
+										type: "delta",
+										model,
+										delta,
+									});
+								},
+							})
+						: await runStreamFreeModel({
+								model,
+								prompt: parsed.data.prompt,
+								onDelta: (delta) => {
+									sendEvent({
+										type: "delta",
+										model,
+										delta,
+									});
+								},
 							});
-						},
-					});
 					sendEvent({
 						type: "model-done",
 						model,
@@ -407,24 +485,36 @@ export function createAiAssistantRouter(): express.Router {
 		}
 
 		try {
-			const { systemInstruction, userPrompt } = buildOpsTriagePrompt(
-				parsed.data,
-			);
 			const model =
 				parsed.data.action === "draft-cleanup-pr"
 					? DEFAULT_REASONING_MODEL
 					: DEFAULT_FAST_MODEL;
-			const result = await generateFreeText({
-				model,
-				systemInstruction,
-				userPrompt,
-			});
-
 			const titleMap = {
 				"summarize-flakes": "Flake Cluster Root-Cause Brief",
 				"draft-cleanup-pr": "Cleanup & Stabilization PR Draft",
 				"audit-blockers": "Release Go / No-Go Blocker Audit",
 			} as const;
+
+			if (!hasCustomTextGenerator && !checkGeminiConfigured()) {
+				const payload: OpsTriageResponse = {
+					action: parsed.data.action,
+					model,
+					title: titleMap[parsed.data.action],
+					content: generateLocalOpsTriageText(parsed.data),
+					generatedAt: new Date().toISOString(),
+				};
+				res.json(payload);
+				return;
+			}
+
+			const { systemInstruction, userPrompt } = buildOpsTriagePrompt(
+				parsed.data,
+			);
+			const result = await runGenerateFreeText({
+				model,
+				systemInstruction,
+				userPrompt,
+			});
 
 			const payload: OpsTriageResponse = {
 				action: parsed.data.action,
@@ -453,10 +543,22 @@ export function createAiAssistantRouter(): express.Router {
 		}
 
 		try {
+			if (!hasCustomJsonGenerator && !checkGeminiConfigured()) {
+				const local = generateLocalQuizTutor(parsed.data);
+				const payload: QuizTutorResponse = {
+					model: DEFAULT_FAST_MODEL,
+					explanation: local.explanation,
+					keyTakeaway: local.keyTakeaway,
+					generatedAt: new Date().toISOString(),
+				};
+				res.json(payload);
+				return;
+			}
+
 			const { systemInstruction, userPrompt } = buildQuizTutorPrompt(
 				parsed.data,
 			);
-			const { data, model } = await generateFreeJson<{
+			const { data, model } = await runGenerateFreeJson<{
 				explanation: string;
 				keyTakeaway: string;
 			}>({

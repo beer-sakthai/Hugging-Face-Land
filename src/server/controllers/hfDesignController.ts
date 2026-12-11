@@ -1,4 +1,4 @@
-import { Router, type Response } from "express";
+import { Router, type RequestHandler, type Response } from "express";
 import { ZodError } from "zod";
 import {
 	requireAuth,
@@ -16,6 +16,12 @@ import {
 	DomainError,
 	hfDesignService,
 } from "../services/hfDesignService.ts";
+
+export interface HfDesignControllerDeps {
+	service: typeof hfDesignService;
+	authMiddleware: RequestHandler;
+	roleMiddleware: typeof requireRole;
+}
 
 function parsePositiveIntParam(raw: string | string[] | undefined): number | null {
 	const value = Array.isArray(raw) ? raw[0] : raw;
@@ -63,18 +69,23 @@ function sendError(res: Response, error: unknown): void {
 	});
 }
 
-export function createHfDesignRouter(): Router {
+export function createHfDesignRouter(
+	deps: Partial<HfDesignControllerDeps> = {},
+): Router {
+	const service = deps.service ?? hfDesignService;
+	const authMiddleware = deps.authMiddleware ?? requireAuth;
+	const roleMiddleware = deps.roleMiddleware ?? requireRole;
 	const router = Router();
 
 	// Public curated showcase (read-only) for visitors prior to Google Sign-In
 	router.get("/showcase", (_req, res) => {
-		res.status(200).json(hfDesignService.getPublicShowcase());
+		res.status(200).json(service.getPublicShowcase());
 	});
 
 	// Authenticated multi-tenant workspace loader
-	router.get("/projects", requireAuth, async (req: AuthRequest, res) => {
+	router.get("/projects", authMiddleware, async (req: AuthRequest, res) => {
 		try {
-			const payload = await hfDesignService.getWorkspaceForUser(req.authUser!);
+			const payload = await service.getWorkspaceForUser(req.authUser!);
 			res.status(200).json(payload);
 		} catch (error) {
 			sendError(res, error);
@@ -83,12 +94,12 @@ export function createHfDesignRouter(): Router {
 
 	router.post(
 		"/projects",
-		requireAuth,
-		requireRole(["admin", "architect"]),
+		authMiddleware,
+		roleMiddleware(["admin", "architect"]),
 		async (req: AuthRequest, res) => {
 			try {
 				const parsed = CreateHfProjectSchema.parse(req.body);
-				const project = await hfDesignService.createProject(
+				const project = await service.createProject(
 					req.authUser!,
 					parsed,
 				);
@@ -101,8 +112,8 @@ export function createHfDesignRouter(): Router {
 
 	router.patch(
 		"/projects/:id",
-		requireAuth,
-		requireRole(["admin", "architect"]),
+		authMiddleware,
+		roleMiddleware(["admin", "architect"]),
 		async (req: AuthRequest, res) => {
 			try {
 				const projectId = parsePositiveIntParam(req.params.id);
@@ -116,7 +127,7 @@ export function createHfDesignRouter(): Router {
 					return;
 				}
 				const parsed = UpdateHfProjectSchema.parse(req.body);
-				const project = await hfDesignService.updateProject(
+				const project = await service.updateProject(
 					req.authUser!,
 					projectId,
 					parsed,
@@ -130,8 +141,8 @@ export function createHfDesignRouter(): Router {
 
 	router.delete(
 		"/projects/:id",
-		requireAuth,
-		requireRole(["admin", "architect"]),
+		authMiddleware,
+		roleMiddleware(["admin", "architect"]),
 		async (req: AuthRequest, res) => {
 			try {
 				const projectId = parsePositiveIntParam(req.params.id);
@@ -144,7 +155,7 @@ export function createHfDesignRouter(): Router {
 					});
 					return;
 				}
-				await hfDesignService.deleteProject(req.authUser!, projectId);
+				await service.deleteProject(req.authUser!, projectId);
 				res.status(200).json({ deletedId: projectId });
 			} catch (error) {
 				sendError(res, error);
@@ -154,8 +165,8 @@ export function createHfDesignRouter(): Router {
 
 	router.post(
 		"/projects/:id/features",
-		requireAuth,
-		requireRole(["admin", "architect"]),
+		authMiddleware,
+		roleMiddleware(["admin", "architect"]),
 		async (req: AuthRequest, res) => {
 			try {
 				const projectId = parsePositiveIntParam(req.params.id);
@@ -169,7 +180,7 @@ export function createHfDesignRouter(): Router {
 					return;
 				}
 				const parsed = CreateHfFeatureSchema.parse(req.body);
-				const feature = await hfDesignService.addFeature(
+				const feature = await service.addFeature(
 					req.authUser!,
 					projectId,
 					parsed,
@@ -183,8 +194,8 @@ export function createHfDesignRouter(): Router {
 
 	router.patch(
 		"/projects/:id/features/:featureId",
-		requireAuth,
-		requireRole(["admin", "architect"]),
+		authMiddleware,
+		roleMiddleware(["admin", "architect"]),
 		async (req: AuthRequest, res) => {
 			try {
 				const projectId = parsePositiveIntParam(req.params.id);
@@ -199,7 +210,7 @@ export function createHfDesignRouter(): Router {
 					return;
 				}
 				const parsed = UpdateHfFeatureSchema.parse(req.body);
-				const feature = await hfDesignService.updateFeature(
+				const feature = await service.updateFeature(
 					req.authUser!,
 					projectId,
 					featureId,
@@ -214,8 +225,8 @@ export function createHfDesignRouter(): Router {
 
 	router.delete(
 		"/projects/:id/features/:featureId",
-		requireAuth,
-		requireRole(["admin", "architect"]),
+		authMiddleware,
+		roleMiddleware(["admin", "architect"]),
 		async (req: AuthRequest, res) => {
 			try {
 				const projectId = parsePositiveIntParam(req.params.id);
@@ -229,7 +240,7 @@ export function createHfDesignRouter(): Router {
 					});
 					return;
 				}
-				await hfDesignService.deleteFeature(
+				await service.deleteFeature(
 					req.authUser!,
 					projectId,
 					featureId,
@@ -243,7 +254,7 @@ export function createHfDesignRouter(): Router {
 
 	router.post(
 		"/projects/:id/reviews",
-		requireAuth,
+		authMiddleware,
 		async (req: AuthRequest, res) => {
 			try {
 				const projectId = parsePositiveIntParam(req.params.id);
@@ -257,7 +268,7 @@ export function createHfDesignRouter(): Router {
 					return;
 				}
 				const parsed = CreateHfReviewSchema.parse(req.body);
-				const reviewNote = await hfDesignService.addReviewNote(
+				const reviewNote = await service.addReviewNote(
 					req.authUser!,
 					projectId,
 					parsed,

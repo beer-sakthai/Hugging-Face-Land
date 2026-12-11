@@ -137,23 +137,23 @@ interface QaAndShipViewProps {
 }
 
 const PRIMARY_TABS: Array<{ id: PrimaryOpsTab; label: string }> = [
-	{ id: "capital-modeling", label: "Capital Modeling" },
-	{ id: "docs-pr", label: "Docs PR" },
-	{ id: "mcp-context", label: "MCP Context" },
-	{ id: "pipeline-audit", label: "Pipeline Audit" },
-	{ id: "territory-sync", label: "Territory Sync" },
-	{ id: "codebase-qa", label: "Codebase & QA" },
+	{ id: "capital-modeling", label: "Budget & Plans" },
+	{ id: "docs-pr", label: "Fix Docs" },
+	{ id: "mcp-context", label: "Connect Tools" },
+	{ id: "pipeline-audit", label: "Data Check" },
+	{ id: "territory-sync", label: "Weekly Sync" },
+	{ id: "codebase-qa", label: "Checks & Launch" },
 ];
 
 const CODEBASE_QA_TABS: Array<{ id: CodebaseQaSubTab; label: string }> = [
-	{ id: "bug-audit", label: "Bug Audit" },
-	{ id: "feature-removal", label: "Feature Removal" },
-	{ id: "legacy-decommission", label: "Legacy Decommission" },
-	{ id: "scheduler-graph", label: "Scheduler Graph" },
-	{ id: "flakes-cli", label: "Flake Triage & CLI" },
-	{ id: "combinatorial-ci", label: "Combinatorial CI" },
-	{ id: "mobile-adb", label: "Mobile ADB" },
-	{ id: "canvas-audio", label: "Canvas & Audio" },
+	{ id: "bug-audit", label: "Bug Check" },
+	{ id: "feature-removal", label: "Remove Old Features" },
+	{ id: "legacy-decommission", label: "Retire Old Tools" },
+	{ id: "scheduler-graph", label: "Schedule Map" },
+	{ id: "flakes-cli", label: "Fix Flaky Tests" },
+	{ id: "combinatorial-ci", label: "Combo Tests" },
+	{ id: "mobile-adb", label: "Mobile Tests" },
+	{ id: "canvas-audio", label: "Audio & Visual" },
 	{ id: "cloud-launch", label: "Cloud Launch" },
 ];
 
@@ -269,13 +269,12 @@ export function QaAndShipView({
 			<div className="space-y-4">
 				<div>
 					<h1 className="text-2xl font-bold tracking-tight text-slate-950">
-						Capital Modeling, Business Systems & Engineering Ops
+						Launch Readiness, Planning &amp; Quality Checks
 					</h1>
 					<p className="mt-1 text-sm text-slate-600 max-w-3xl">
-						Switch infrastructure capital scenarios across 320 indexed programs,
-						resolve 12 public docs linter errors, synthesize MCP context, audit
-						SQL & concurrency discrepancies, and run cursor-paginated territory
-						capacity syncs.
+						Compare budget plans, clean up doc errors, gather tool notes,
+						double-check your data, run weekly syncs, and verify everything is
+						ready to launch.
 					</p>
 				</div>
 
@@ -318,12 +317,12 @@ export function QaAndShipView({
 							aria-hidden="true"
 						/>
 						<span className="font-semibold text-slate-950">
-							AI Ops &amp; QA Triage Brief
+							Quick Launch Summary
 						</span>
 						<span className="font-mono text-slate-500">
-							Free-tier Gemini · {flakeTickets.filter((f) => f.status === "open").length}{" "}
-							open flakes ·{" "}
-							{legacyRefs.filter((r) => !r.decoupled).length} pending legacy refs
+							Free helper · {flakeTickets.filter((f) => f.status === "open").length}{" "}
+							flaky tests ·{" "}
+							{legacyRefs.filter((r) => !r.decoupled).length} old links left
 						</span>
 					</div>
 
@@ -334,7 +333,7 @@ export function QaAndShipView({
 							onClick={() => void handleRunOpsTriage("summarize-flakes")}
 							className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-950 text-white hover:bg-slate-800 transition-colors cursor-pointer whitespace-nowrap disabled:opacity-50"
 						>
-							Summarize Flake Clusters
+							Summarize Flaky Tests
 						</button>
 						<button
 							type="button"
@@ -342,7 +341,7 @@ export function QaAndShipView({
 							onClick={() => void handleRunOpsTriage("draft-cleanup-pr")}
 							className="px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-300 bg-white text-slate-800 hover:border-amber-700 hover:text-amber-900 transition-colors cursor-pointer whitespace-nowrap disabled:opacity-50"
 						>
-							Draft Cleanup PR
+							Draft Cleanup Note
 						</button>
 						<button
 							type="button"
@@ -350,7 +349,7 @@ export function QaAndShipView({
 							onClick={() => void handleRunOpsTriage("audit-blockers")}
 							className="px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-300 bg-white text-slate-800 hover:border-amber-700 hover:text-amber-900 transition-colors cursor-pointer whitespace-nowrap disabled:opacity-50"
 						>
-							Audit Ship Blockers
+							Check Launch Blockers
 						</button>
 					</div>
 				</div>

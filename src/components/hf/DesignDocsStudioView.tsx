@@ -720,31 +720,29 @@ export function DesignDocsStudioView({ onToast }: DesignDocsStudioViewProps) {
 					<div className="max-w-3xl">
 						<div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-[var(--accent-silver-muted)]">
 							<span className="text-[var(--accent-gold)] font-medium">
-								Repository-Grounded Design Docs
+								Project Design Docs
 							</span>
 							<span aria-hidden="true">·</span>
 							<span className="font-mono tabular-nums">
-								{state.schemas.length} Protobuf Schemas
+								{state.schemas.length} Data Schemas
 							</span>
 							<span aria-hidden="true">·</span>
 							<span className="font-mono tabular-nums">
-								{state.services.length} Service Definitions
+								{state.services.length} App Services
 							</span>
 							<span aria-hidden="true">·</span>
 							<span className="font-mono tabular-nums">
-								Indexed {formatShortTimestamp(state.lastRepoScanAt)}
+								Updated {formatShortTimestamp(state.lastRepoScanAt)}
 							</span>
 						</div>
 
 						<h1 className="mt-2.5 font-editorial text-2xl sm:text-3xl font-semibold tracking-tight text-[var(--accent-gold)] text-balance">
-							Engineering Design Documentation &amp; Interface Alignment Studio
+							Design Docs &amp; API Checker
 						</h1>
 
 						<p className="mt-2 text-sm text-[var(--accent-silver-muted)] leading-relaxed">
-							Draft architectural RFCs directly against live repository service
-							definitions and protobuf schemas. Continuous symbol verification
-							catches contract drift before review so teams sign off with
-							confidence.
+							Write clear feature plans and automatically check that they match
+							your real code and data formats before your team reviews them.
 						</p>
 					</div>
 
@@ -758,7 +756,7 @@ export function DesignDocsStudioView({ onToast }: DesignDocsStudioViewProps) {
 							className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold rounded-lg bg-[var(--cta-bg)] text-[var(--cta-ink)] hover:bg-[var(--cta-hover)] transition-colors cursor-pointer whitespace-nowrap shrink-0"
 						>
 							<Plus className="w-3.5 h-3.5" aria-hidden="true" />
-							<span>New Grounded RFC</span>
+							<span>New Design Doc</span>
 						</button>
 
 						<button
@@ -771,7 +769,7 @@ export function DesignDocsStudioView({ onToast }: DesignDocsStudioViewProps) {
 								className={`w-3.5 h-3.5 ${scanRepoMutation.isPending ? "animate-spin" : ""}`}
 								aria-hidden="true"
 							/>
-							<span>Scan Repository Context</span>
+							<span>Refresh Code Check</span>
 						</button>
 					</div>
 				</div>
@@ -787,7 +785,7 @@ export function DesignDocsStudioView({ onToast }: DesignDocsStudioViewProps) {
 							}
 						>
 							{isError
-								? "Could not reach the Design Docs API — displaying local repository defaults."
+								? "Server offline — showing saved local design docs."
 								: actionFeedback}
 						</p>
 						{isError && (
@@ -796,28 +794,27 @@ export function DesignDocsStudioView({ onToast }: DesignDocsStudioViewProps) {
 								onClick={() => void refetch()}
 								className="text-[var(--accent-gold)] underline cursor-pointer"
 							>
-								Retry Connection
+								Try Again
 							</button>
 						)}
 					</div>
 				)}
 			</section>
 
-			{/* Inline New Grounded RFC Composer Drawer */}
+			{/* Inline New Design Doc Composer Drawer */}
 			{showNewModal && (
 				<section
-					aria-label="Generate a new repository-grounded RFC"
+					aria-label="Create a new design doc"
 					className="bg-[var(--surface-clover-secondary)] border border-[var(--accent-gold-rich)]/65 rounded-xl p-6 space-y-5"
 				>
 					<div className="flex items-start justify-between gap-4 border-b border-[var(--border-clover)] pb-4">
 						<div>
 							<h2 className="text-base font-semibold text-[var(--accent-gold)]">
-								Draft New Repository-Grounded RFC
+								Create a New Design Doc
 							</h2>
 							<p className="text-xs text-[var(--accent-silver-muted)] mt-0.5">
-								Select the protobuf schemas and repository services this design
-								must align with; RPC signatures and message fields are populated
-								automatically.
+								Pick the data formats and services this plan uses—fields and
+								endpoints are filled in for you automatically.
 							</p>
 						</div>
 						<button

@@ -33,18 +33,18 @@ const SERVING_MODES: Array<{
 }> = [
 	{
 		id: "inference-providers",
-		label: "Inference Providers",
-		detail: "Serverless dev routing across hosted Hub models",
+		label: "Shared Cloud",
+		detail: "Quick pay-as-you-go routing to hosted Hugging Face models",
 	},
 	{
 		id: "inference-endpoints",
-		label: "Inference Endpoints",
-		detail: "Dedicated managed GPU endpoint via HF_ENDPOINT_URL",
+		label: "Private Server",
+		detail: "Your own dedicated GPU server for steady speed",
 	},
 	{
 		id: "tei-embeddings",
-		label: "Text Embeddings (TEI)",
-		detail: "High-throughput dense vectors & semantic reranking",
+		label: "Search Vectors",
+		detail: "Fast text matching and smart search ranking",
 	},
 ];
 
@@ -362,13 +362,12 @@ export function HfInferenceLabView({
 			<div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
 				<div>
 					<h1 className="text-2xl font-bold tracking-tight text-slate-950">
-						Inference Serving & Client AI Lab
+						Test Models &amp; Speed Lab
 					</h1>
 					<p className="mt-1 text-sm text-slate-600">
-						Test server-side SSE streaming via{" "}
-						<span className="font-mono text-slate-800">POST /api/hf/inference</span>{" "}
-						with environment-based serving toggles and instant client-side
-						preprocessing.
+						Try out live streaming replies, switch hosting options, and see how
+						fast your model answers—with zero API key required in free sandbox
+						mode.
 					</p>
 				</div>
 
@@ -397,11 +396,11 @@ export function HfInferenceLabView({
 				</div>
 			</div>
 
-			{/* Security & Health Strip */}
+			{/* Connection & Mode Strip */}
 			<section className="bg-white border border-slate-200 rounded-xl px-5 py-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
 				<div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-600">
 					<span className="font-semibold text-slate-950">
-						Backend Proxy Security
+						Safe Server Connection
 					</span>
 					<span aria-hidden="true">·</span>
 					<span className="font-mono text-slate-700">
@@ -410,8 +409,8 @@ export function HfInferenceLabView({
 					<span aria-hidden="true">·</span>
 					<span>
 						{hfTokenConfigured
-							? "HF_TOKEN loaded server-side (live upstream enabled)"
-							: "Local sandbox streaming active (add HF_TOKEN to server env for live Hub calls)"}
+							? "Connected to live Hugging Face account"
+							: "Free built-in test mode is active (no API key needed)"}
 					</span>
 				</div>
 

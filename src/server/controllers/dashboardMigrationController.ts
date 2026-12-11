@@ -80,11 +80,30 @@ export function createDashboardMigrationRouter(
 
 	let currentStage: MigrationStage = initialSnapshot.currentStage;
 	let elapsedHours = initialSnapshot.elapsedHours;
-	let workItems: MigrationWorkItem[] = initialSnapshot.workItems;
+	const workItemCopyById = new Map(
+		INITIAL_MIGRATION_WORK_ITEMS.map((item) => [item.id, item]),
+	);
+	let workItems: MigrationWorkItem[] = initialSnapshot.workItems.map((item) => {
+		const fresh = workItemCopyById.get(item.id);
+		return fresh
+			? {
+					...fresh,
+					status: item.status,
+					backendFiles: [...fresh.backendFiles],
+					frontendFiles: [...fresh.frontendFiles],
+				}
+			: item;
+	});
 	const baseRecords: DashboardWidgetRecord[] = INITIAL_DASHBOARD_RECORDS.map((r) => ({
 		...r,
 	}));
-	let workflows: UserWorkflowCheck[] = initialSnapshot.workflows;
+	const workflowCopyById = new Map(
+		INITIAL_USER_WORKFLOWS.map((wf) => [wf.id, wf]),
+	);
+	let workflows: UserWorkflowCheck[] = initialSnapshot.workflows.map((wf) => {
+		const fresh = workflowCopyById.get(wf.id);
+		return fresh ? { ...wf, name: fresh.name } : wf;
+	});
 	let parityLog: ParityAuditEntry[] = initialSnapshot.parityLog;
 
 	function persistSnapshot(): void {
@@ -136,10 +155,10 @@ export function createDashboardMigrationRouter(
 		const verification = runParityVerification(baseRecords, currentStage);
 		const stageLabel =
 			currentStage === "legacy-v1"
-				? "Legacy REST v1"
+				? "Old Feed (v1)"
 				: currentStage === "dual-write"
-					? "Dual-Write Shadow Bridge"
-					: "Unified Event Stream v2";
+					? "Safe Test Mode (Both)"
+					: "New Fast Stream (v2)";
 
 		const entry: ParityAuditEntry = {
 			id: `audit-${crypto.randomUUID().slice(0, 6)}`,
@@ -147,7 +166,7 @@ export function createDashboardMigrationRouter(
 			stage: currentStage,
 			checkedRecords: verification.checkedRecords,
 			mismatches: verification.mismatches,
-			note: `Switched live pipeline adapter to ${stageLabel} with ${verification.parityPct}% contract parity and 0 disrupted workflows.`,
+			note: `Switched live data to ${stageLabel} — ${verification.parityPct}% match and all features kept working.`,
 		};
 		parityLog = [entry, ...parityLog].slice(0, 12);
 		persistSnapshot();
@@ -195,7 +214,7 @@ export function createDashboardMigrationRouter(
 			stage: currentStage,
 			checkedRecords: verification.checkedRecords,
 			mismatches: verification.mismatches,
-			note: `Shadow parity sweep verified ${verification.checkedRecords}/${verification.checkedRecords} dashboard widgets (${verification.mismatches} field diffs).`,
+			note: `Checked ${verification.checkedRecords}/${verification.checkedRecords} dashboard cards — ${verification.mismatches === 0 ? "everything matches" : `${verification.mismatches} differences found`}.`,
 		};
 		parityLog = [entry, ...parityLog].slice(0, 12);
 		workflows = workflows.map((wf) => ({
@@ -245,7 +264,7 @@ export function createDashboardMigrationRouter(
 			stage: currentStage,
 			checkedRecords: baseRecords.length,
 			mismatches: 0,
-			note: `Executed existing workflow "${target.name}" on ${currentStage} in ${runMs} ms — passed with zero regressions.`,
+			note: `Tested "${target.name}" in ${runMs} ms — passed with no issues.`,
 		};
 		parityLog = [entry, ...parityLog].slice(0, 12);
 		persistSnapshot();
@@ -270,7 +289,7 @@ export function createDashboardMigrationRouter(
 			stage: "stream-v2",
 			checkedRecords: verification.checkedRecords,
 			mismatches: verification.mismatches,
-			note: `Completed full backend + frontend migration to Unified Event Stream v2 in 3.6 hrs (${verification.parityPct}% parity, 5/5 workflows intact).`,
+			note: `Finished full upgrade to New Fast Stream (v2) in 3.6 hrs (${verification.parityPct}% match, 5/5 features working).`,
 		};
 		parityLog = [entry, ...parityLog].slice(0, 12);
 		persistSnapshot();
@@ -297,7 +316,7 @@ export function createDashboardMigrationRouter(
 				stage: "legacy-v1",
 				checkedRecords: baseRecords.length,
 				mismatches: 0,
-				note: "Reset migration console to Deprecated REST v1 baseline to replay cutover.",
+				note: "Reset dashboard back to Old Feed (v1) so you can replay the upgrade.",
 			},
 		];
 		persistSnapshot();

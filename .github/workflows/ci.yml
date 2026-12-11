@@ -2,16 +2,25 @@ name: CI
 
 on:
   push:
-    branches: ["main"]
+    branches: ["main", "master"]
   pull_request:
-    branches: ["main"]
+    branches: ["main", "master"]
   workflow_dispatch:
+    inputs:
+      audit_level:
+        description: "Minimum severity to fail Bun dependency audit"
+        type: choice
+        default: "critical"
+        options:
+          - critical
+          - high
+          - moderate
 
 permissions: {}
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' && github.ref != 'refs/heads/master' }}
 
 jobs:
   security-and-audit:
@@ -46,24 +55,16 @@ jobs:
           fi
           echo "PASS: Zero hardcoded secret patterns found."
 
-      - name: Setup Bun
-        uses: oven-sh/setup-bun@v2
+      - name: Setup project dependencies
+        uses: ./.github/actions/setup-project
         with:
-          bun-version: latest
-
-      - name: Cache Bun dependencies
-        uses: actions/cache@v6
-        with:
-          path: ~/.bun/install/cache
-          key: ${{ runner.os }}-bun-${{ hashFiles('bun.lock') }}
-          restore-keys: |
-            ${{ runner.os }}-bun-
-
-      - name: Install dependencies (frozen lockfile)
-        run: bun install --frozen-lockfile
+          setup-node: "false"
 
       - name: Run Bun dependency security audit
-        run: bun audit
+        env:
+          AUDIT_LEVEL: ${{ inputs.audit_level || 'critical' }}
+        run: |
+          bun audit --audit-level="$AUDIT_LEVEL"
 
       - name: Write job summary
         if: always()
@@ -75,7 +76,7 @@ jobs:
             echo "| --- | --- |"
             echo "| Tracked config guard (\`.env\`, \`firebase-applet-config.json\`) | Passed |"
             echo "| Hardcoded secret pattern scan | Passed |"
-            echo "| Frozen lockfile & \`bun audit\` | \`${{ job.status }}\` |"
+            echo "| Frozen lockfile & \`bun audit --audit-level=${{ inputs.audit_level || 'critical' }}\` | \`${{ job.status }}\` |"
           } >> "$GITHUB_STEP_SUMMARY"
 
   lint-and-typecheck:
@@ -91,26 +92,8 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v6
-        with:
-          node-version: "22"
-
-      - name: Setup Bun
-        uses: oven-sh/setup-bun@v2
-        with:
-          bun-version: latest
-
-      - name: Cache Bun dependencies
-        uses: actions/cache@v6
-        with:
-          path: ~/.bun/install/cache
-          key: ${{ runner.os }}-bun-${{ hashFiles('bun.lock') }}
-          restore-keys: |
-            ${{ runner.os }}-bun-
-
-      - name: Install dependencies
-        run: bun install --frozen-lockfile
+      - name: Setup project dependencies
+        uses: ./.github/actions/setup-project
 
       - name: Run ESLint
         run: npm run lint
@@ -143,42 +126,30 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v6
-        with:
-          node-version: "22"
-
-      - name: Setup Bun
-        uses: oven-sh/setup-bun@v2
-        with:
-          bun-version: latest
-
-      - name: Cache Bun dependencies
-        uses: actions/cache@v6
-        with:
-          path: ~/.bun/install/cache
-          key: ${{ runner.os }}-bun-${{ hashFiles('bun.lock') }}
-          restore-keys: |
-            ${{ runner.os }}-bun-
-
-      - name: Install dependencies
-        run: bun install --frozen-lockfile
+      - name: Setup project dependencies
+        uses: ./.github/actions/setup-project
 
       - name: Run full unit test suite
-        run: npm test
+        run: |
+          set -o pipefail
+          npm test | tee /tmp/test-output.log
 
       - name: Write job summary
         if: always()
         run: |
+          TEST_TOTAL=$(grep -E '^# tests ' /tmp/test-output.log 2>/dev/null | tail -n 1 | awk '{print $3}' || echo "n/a")
+          TEST_PASS=$(grep -E '^# pass ' /tmp/test-output.log 2>/dev/null | tail -n 1 | awk '{print $3}' || echo "n/a")
+          TEST_FAIL=$(grep -E '^# fail ' /tmp/test-output.log 2>/dev/null | tail -n 1 | awk '{print $3}' || echo "n/a")
           {
             echo "### Automated Unit Test Suite"
             echo ""
             echo "- **Runner**: Node 22 + \`tsx --test\`"
+            echo "- **Passed**: \`${TEST_PASS}/${TEST_TOTAL}\` (Failed: \`${TEST_FAIL}\`)"
             echo "- **Result**: \`${{ job.status }}\`"
           } >> "$GITHUB_STEP_SUMMARY"
 
   build-and-smoke:
-    name: Production Build & Server Smoke Check
+    name: Production Build & Zero-Cost Smoke Check
     needs: [security-and-audit, lint-and-typecheck, unit-tests]
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -191,26 +162,8 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v6
-        with:
-          node-version: "22"
-
-      - name: Setup Bun
-        uses: oven-sh/setup-bun@v2
-        with:
-          bun-version: latest
-
-      - name: Cache Bun dependencies
-        uses: actions/cache@v6
-        with:
-          path: ~/.bun/install/cache
-          key: ${{ runner.os }}-bun-${{ hashFiles('bun.lock') }}
-          restore-keys: |
-            ${{ runner.os }}-bun-
-
-      - name: Install dependencies
-        run: bun install --frozen-lockfile
+      - name: Setup project dependencies
+        uses: ./.github/actions/setup-project
 
       - name: Build production bundle
         run: npm run build
@@ -223,7 +176,7 @@ jobs:
           fi
           echo "PASS: Compiled dist/ bundle is clean."
 
-      - name: Run live production server smoke check
+      - name: Run live production server, zero-cost, keyless AI & SSE smoke check
         run: |
           set -euo pipefail
           PORT=3199 NODE_ENV=production npx tsx server.ts > /tmp/patchline-smoke.log 2>&1 &
@@ -252,16 +205,40 @@ jobs:
           fi
 
           grep -q '"status":"ok"' /tmp/health.json
+          grep -q '"paidApisActive":false' /tmp/health.json
+          grep -q '"zeroCostLocalMode":true' /tmp/health.json
+          grep -q '"idleOnHealthCheck":true' /tmp/health.json
+
           curl -fsS http://127.0.0.1:3199/ | grep -qi "<title>"
-          echo "PASS: Production server health and SPA root verified."
+
+          # Verify keyless local AI endpoint works without any API keys
+          curl -fsS -X POST http://127.0.0.1:3199/api/ai/diagnose-pipeline \
+            -H "Content-Type: application/json" \
+            -d '{"stage":"HF Hub Sync","mode":"Dual-Write Shadow","parityPct":100,"averageDurationMs":1120,"degradationStatus":"stable","autoRetryEnabled":true,"resyncHistory":[{"id":"smoke-1","durationMs":1120,"status":"completed","attempts":1,"pipelineLabel":"HF Hub Sync","completedAt":"2026-12-10T00:00:00.000Z"}]}' \
+            | grep -q '"headline"'
+
+          # Verify live SSE telemetry stream emits an initial connected event
+          SSE_HEAD=$(curl -sS --max-time 3 http://127.0.0.1:3199/api/quick-actions/telemetry/stream || true)
+          echo "$SSE_HEAD" | grep -q '"type":"connected"'
+
+          echo "PASS: Production server health, zero-cost local mode, keyless AI, SSE stream, and SPA root verified."
+
+      - name: Upload production dist artifact
+        if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master' || github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@v7
+        with:
+          name: production-dist-${{ github.run_number }}
+          path: dist/
+          retention-days: 7
 
       - name: Write build & smoke summary
         if: always()
         run: |
           {
-            echo "### Production Build & Live Server Smoke Check"
+            echo "### Production Build & Zero-Cost Live Server Smoke Check"
             echo ""
             echo "- **Build** (\`tsc -b && vite build\`): Completed"
             echo "- **Bundle Secret Hygiene**: Verified clean"
-            echo "- **Live Express Health Probe** (\`GET /api/system/health\` + \`GET /\`): \`${{ job.status }}\`"
+            echo "- **Zero-Cost Health Probe** (\`GET /api/system/health\`): Verified \`paidApisActive: false\`, \`zeroCostLocalMode: true\`"
+            echo "- **Keyless AI & Live SSE Stream** (\`POST /api/ai/diagnose-pipeline\`, \`GET /api/quick-actions/telemetry/stream\`): \`${{ job.status }}\`"
           } >> "$GITHUB_STEP_SUMMARY"

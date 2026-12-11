@@ -185,7 +185,7 @@ export function HfBlueprintSummaryReport({
 					<div
 						role="group"
 						aria-label="Filter report task nodes by intervention status"
-						className="inline-flex max-w-full overflow-x-auto items-center gap-1 p-1 rounded-lg bg-[var(--surface-control)] border border-[var(--border-silver)]"
+						className="flex flex-wrap sm:inline-flex max-w-full items-center gap-1 p-1 rounded-lg bg-[var(--surface-control)] border border-[var(--border-silver)]"
 					>
 						<button
 							type="button"

@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import http from "node:http";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
@@ -196,6 +197,107 @@ test("QuickActionsController: validates PATCH updates, persists state across res
 	assert.equal(afterCiPatch.latestCiRun.status, "failed");
 	assert.equal(afterCiPatch.latestCiRun.passed, 19);
 	assert.equal(afterCiPatch.latestCiRun.failed, 1);
+});
+
+test("QuickActionsController: GET /telemetry/stream delivers connected snapshot and live telemetry SSE frames", async (t) => {
+	const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "qa-sse-"));
+	t.after(() => fs.rmSync(tempDir, { recursive: true, force: true }));
+
+	const srv = await startTestServer(tempDir);
+	t.after(async () => {
+		await srv.close();
+	});
+
+	const controller = new AbortController();
+	const res = await fetch(
+		`${srv.baseUrl}/api/quick-actions/telemetry/stream?intervalMs=800`,
+		{ signal: controller.signal },
+	);
+	assert.equal(res.status, 200);
+	assert.match(res.headers.get("content-type") ?? "", /text\/event-stream/);
+	assert.ok(res.body);
+
+	const reader = res.body.getReader();
+	const decoder = new TextDecoder();
+	let buffer = "";
+	const events: Array<{ type: string; streamedCount?: number; sample?: { id: string } }> = [];
+
+	const deadline = Date.now() + 4500;
+	try {
+		while (Date.now() < deadline && events.length < 2) {
+			const { value, done } = await reader.read();
+			if (done) break;
+			buffer += decoder.decode(value, { stream: true });
+			const chunks = buffer.split("\n\n");
+			buffer = chunks.pop() ?? "";
+			for (const chunk of chunks) {
+				const dataLine = chunk
+					.split("\n")
+					.find((line) => line.startsWith("data: "));
+				if (!dataLine) continue;
+				events.push(JSON.parse(dataLine.slice(6)));
+			}
+		}
+	} finally {
+		controller.abort();
+		await reader.cancel().catch(() => {});
+	}
+
+	assert.ok(events.length >= 2, `Expected >=2 SSE frames, got ${events.length}`);
+	assert.equal(events[0].type, "connected");
+	assert.equal(events[1].type, "telemetry");
+	assert.ok(events[1].sample?.id);
+	assert.equal(events[1].streamedCount, 1);
+});
+
+test("QuickActionsController: enforces maxSubscribers cap with 503 and closes streams on shutdownSignal", async (t) => {
+	const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "qa-sse-cap-"));
+	t.after(() => fs.rmSync(tempDir, { recursive: true, force: true }));
+
+	const store = createWorkspaceStateStore(tempDir);
+	const shutdownController = new AbortController();
+	const app = express();
+	app.use(express.json());
+	app.use(
+		"/api/quick-actions",
+		createQuickActionsRouter(store, {
+			maxSubscribers: 1,
+			shutdownSignal: shutdownController.signal,
+		}),
+	);
+
+	const server = http.createServer(app);
+	await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+	t.after(async () => {
+		shutdownController.abort();
+		await new Promise<void>((resolve) => server.close(() => resolve()));
+	});
+
+	const addr = server.address();
+	const port = typeof addr === "object" && addr ? addr.port : 0;
+	const baseUrl = `http://127.0.0.1:${port}`;
+
+	// First subscriber connects and consumes initial snapshot
+	const firstRes = await fetch(
+		`${baseUrl}/api/quick-actions/telemetry/stream?intervalMs=5000`,
+	);
+	assert.equal(firstRes.status, 200);
+	const reader = firstRes.body!.getReader();
+	const firstChunk = await reader.read();
+	assert.equal(firstChunk.done, false);
+
+	// Second subscriber hits capacity limit -> 503 STREAM_CAPACITY_REACHED
+	const secondRes = await fetch(
+		`${baseUrl}/api/quick-actions/telemetry/stream?intervalMs=5000`,
+	);
+	assert.equal(secondRes.status, 503);
+	const capPayload = (await secondRes.json()) as { error: { code: string } };
+	assert.equal(capPayload.error.code, "STREAM_CAPACITY_REACHED");
+
+	// Aborting shutdownSignal immediately terminates the open SSE stream cleanly
+	shutdownController.abort();
+	const afterShutdown = await reader.read();
+	assert.equal(afterShutdown.done, true);
 });
 
 test("DashboardMigrationController: supports stage cutover, work-item updates, workflow checks, and reset", async (t) => {
@@ -908,6 +1010,113 @@ test("BlueprintAnalysisController: suggest-scenarios validates payload, returns 
 	const errJson = (await errRes.json()) as { code: string; error: string };
 	assert.equal(errJson.code, "MISSING_API_KEY");
 });
+
+test("BlueprintAnalysisController: runs analyze-node, auto-fix-coverage, suggest-scenarios, and run-tests completely keyless when GEMINI_API_KEY is unset", async (t) => {
+	const originalKey = process.env.GEMINI_API_KEY;
+	delete process.env.GEMINI_API_KEY;
+	t.after(() => {
+		if (originalKey !== undefined) {
+			process.env.GEMINI_API_KEY = originalKey;
+		}
+	});
+
+	const app = express();
+	app.use(requestContextAndSecurityHeaders);
+	app.use(express.json({ limit: "256kb" }));
+	app.use("/api/blueprint", createBlueprintAnalysisRouter());
+	app.use("/api", apiNotFoundHandler);
+	app.use(apiErrorHandler);
+
+	const server = await new Promise<ReturnType<typeof app.listen>>((resolve) => {
+		const s = app.listen(0, "127.0.0.1", () => resolve(s));
+	});
+	t.after(
+		() =>
+			new Promise<void>((resolve, reject) => {
+				server.close((err) => (err ? reject(err) : resolve()));
+			}),
+	);
+	const { port } = server.address() as AddressInfo;
+	const baseUrl = `http://127.0.0.1:${port}`;
+
+	const sampleCode =
+		"export function scoreDatasetBatch(rows: string[]): number {\n  return rows.filter(Boolean).length;\n}\n";
+
+	const analyzeRes = await fetch(`${baseUrl}/api/blueprint/analyze-node`, {
+		method: "POST",
+		headers: { "Content-Type": "application/json" },
+		body: JSON.stringify({
+			taskId: "task-keyless-1",
+			taskTitle: "Keyless Dataset Scorer",
+			filePath: "ml/data/scorer.ts",
+			previousCode: "",
+			currentCode: sampleCode,
+		}),
+	});
+	assert.equal(analyzeRes.status, 200);
+	const analysis = (await analyzeRes.json()) as BlueprintAiAnalysisResult;
+	assert.equal(analysis.hasTestFile, false);
+	assert.equal(analysis.shouldSuggestTests, true);
+	assert.ok(analysis.uncoveredSymbols.includes("scoreDatasetBatch"));
+
+	const autoFixRes = await fetch(`${baseUrl}/api/blueprint/auto-fix-coverage`, {
+		method: "POST",
+		headers: { "Content-Type": "application/json" },
+		body: JSON.stringify({
+			taskId: "task-keyless-1",
+			taskTitle: "Keyless Dataset Scorer",
+			filePath: "ml/data/scorer.ts",
+			currentCode: sampleCode,
+			uncoveredSymbols: analysis.uncoveredSymbols,
+		}),
+	});
+	assert.equal(autoFixRes.status, 200);
+	const autoFix = (await autoFixRes.json()) as BlueprintAutoFixResponse;
+	assert.ok(autoFix.addedTestCount >= 1);
+	assert.ok(autoFix.suite.content.includes("scoreDatasetBatch"));
+
+	const scenariosRes = await fetch(
+		`${baseUrl}/api/blueprint/suggest-scenarios`,
+		{
+			method: "POST",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify({
+				taskId: "task-keyless-1",
+				taskTitle: "Keyless Dataset Scorer",
+				filePath: "ml/data/scorer.ts",
+				currentCode: sampleCode,
+			}),
+		},
+	);
+	assert.equal(scenariosRes.status, 200);
+	const scenarios = (await scenariosRes.json()) as SuggestScenariosResponse;
+	assert.ok(scenarios.scenarios.length >= 3);
+
+	const runRes = await fetch(`${baseUrl}/api/blueprint/run-tests`, {
+		method: "POST",
+		headers: { "Content-Type": "application/json" },
+		body: JSON.stringify({
+			suites: [
+				{
+					taskId: autoFix.suite.taskId,
+					taskTitle: "Keyless Dataset Scorer",
+					sourcePath: autoFix.suite.sourcePath,
+					testPath: autoFix.suite.testPath,
+					language: autoFix.suite.language,
+					framework: autoFix.suite.framework,
+					content: autoFix.suite.content,
+					sourceCode: sampleCode,
+				},
+			],
+		}),
+	});
+	assert.equal(runRes.status, 200);
+	const runSummary = (await runRes.json()) as BlueprintTestRunSummary;
+	assert.equal(runSummary.status, "passed");
+	assert.equal(runSummary.failed, 0);
+	assert.ok(runSummary.passed >= 1);
+});
+
 
 
 

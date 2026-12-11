@@ -1,0 +1,42 @@
+name: "Setup Project Runtime & Dependencies"
+description: "Installs Node.js, Bun, restores the Bun dependency cache, and runs a frozen lockfile install."
+
+inputs:
+  node-version:
+    description: "Node.js version to configure"
+    required: false
+    default: "22"
+  bun-version:
+    description: "Bun version to configure"
+    required: false
+    default: "latest"
+  setup-node:
+    description: "Whether to install Node.js alongside Bun"
+    required: false
+    default: "true"
+
+runs:
+  using: "composite"
+  steps:
+    - name: Setup Node.js
+      if: ${{ inputs.setup-node == 'true' }}
+      uses: actions/setup-node@v6
+      with:
+        node-version: ${{ inputs.node-version }}
+
+    - name: Setup Bun
+      uses: oven-sh/setup-bun@v2
+      with:
+        bun-version: ${{ inputs.bun-version }}
+
+    - name: Cache Bun dependencies
+      uses: actions/cache@v6
+      with:
+        path: ~/.bun/install/cache
+        key: ${{ runner.os }}-bun-${{ hashFiles('bun.lock') }}
+        restore-keys: |
+          ${{ runner.os }}-bun-
+
+    - name: Install dependencies (frozen lockfile)
+      shell: bash
+      run: bun install --frozen-lockfile

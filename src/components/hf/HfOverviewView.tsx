@@ -136,20 +136,19 @@ export function HfOverviewView({
 			<section className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
 				<div className="lg:col-span-6 flex flex-col justify-center py-2">
 					<div className="flex flex-wrap items-center gap-2 text-xs font-medium text-amber-800">
-						<span>Open-Weight Model-to-Web-App Blueprint</span>
+						<span>Model-to-Web-App Guide</span>
 						<span aria-hidden="true">·</span>
-						<span>6 Structured Engineering Phases</span>
+						<span>6 Simple Steps</span>
 					</div>
 
 					<h1 className="mt-4 text-[clamp(2.25rem,3.8vw,3.5rem)] font-bold tracking-tight leading-[1.08] text-slate-950 [text-wrap:balance]">
-						Take any Hugging Face model from dataset to live web app.
+						Turn any Hugging Face model into a live web app.
 					</h1>
 
 					<p className="mt-5 text-base leading-7 text-slate-600 max-w-xl">
-						Configure your model modality, inspect remote splits, size QLoRA
-						training memory, stream server-side inference without exposing{" "}
-						<span className="font-mono text-sm text-slate-800">HF_TOKEN</span>,
-						and generate production containers in one workspace.
+						Pick your model type, preview your dataset, check if your GPU has
+						enough memory, test live responses safely, and get ready-to-launch
+						files in one place.
 					</p>
 
 					<div className="mt-7 flex flex-wrap items-center gap-4">
@@ -158,7 +157,7 @@ export function HfOverviewView({
 							onClick={() => onOpenTask("task-1")}
 							className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-medium text-white bg-slate-950 hover:bg-slate-800 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
 						>
-							<span>Start Task 1 Blueprint</span>
+							<span>Start Step 1</span>
 							<ArrowRight className="w-4 h-4" aria-hidden="true" />
 						</button>
 
@@ -167,18 +166,18 @@ export function HfOverviewView({
 							onClick={() => onNavigate("inference-lab")}
 							className="inline-flex items-center gap-1.5 px-4 py-2.5 text-sm font-medium text-slate-700 hover:text-slate-950 border border-slate-300 bg-white hover:bg-slate-50 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
 						>
-							<span>Test Streaming Inference</span>
+							<span>Try Model Tester</span>
 						</button>
 					</div>
 
 					<div className="mt-7 pt-5 border-t border-slate-200 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500">
-						<span>Active Project: {identity.projectName}</span>
+						<span>Current Project: {identity.projectName}</span>
 						<span aria-hidden="true">·</span>
 						<span className="font-mono text-slate-700">
 							{identity.baseModelId}
 						</span>
 						<span aria-hidden="true">·</span>
-						<span>Safetensors & Server-Side Auth</span>
+						<span>Safe &amp; Ready to Share</span>
 					</div>
 				</div>
 
@@ -212,21 +211,17 @@ export function HfOverviewView({
 				className="bg-white border border-slate-200 rounded-xl grid grid-cols-2 lg:grid-cols-4"
 			>
 				<div className="p-5 border-b border-r border-slate-200 lg:border-b-0">
-					<p className="text-xs font-medium text-slate-500">
-						Blueprint Verification
-					</p>
+					<p className="text-xs font-medium text-slate-500">Checklist Done</p>
 					<p className="mt-2 text-2xl font-bold font-mono tabular-nums text-slate-950">
 						{progress.completed} / {progress.total}
 					</p>
 					<p className="mt-1 text-xs text-slate-500 tabular-nums">
-						{progress.percent}% checklist items verified
+						{progress.percent}% of steps checked off
 					</p>
 				</div>
 
 				<div className="p-5 border-b border-slate-200 lg:border-b-0 lg:border-r">
-					<p className="text-xs font-medium text-slate-500">
-						Selected Modality
-					</p>
+					<p className="text-xs font-medium text-slate-500">Model Type</p>
 					<p className="mt-2 text-lg font-bold text-slate-950 truncate">
 						{modalityRec.label}
 					</p>
@@ -237,7 +232,7 @@ export function HfOverviewView({
 
 				<div className="p-5 border-r border-slate-200">
 					<p className="text-xs font-medium text-slate-500">
-						Estimated Training VRAM
+						GPU Memory Needed
 					</p>
 					<p className="mt-2 text-2xl font-bold font-mono tabular-nums text-slate-950">
 						{trainingEst.totalVramGb} GB
@@ -248,20 +243,18 @@ export function HfOverviewView({
 						}`}
 					>
 						{trainingEst.fitsInGpu
-							? `Fits ${trainingConfig.targetGpu} (${trainingEst.headroomGb} GB headroom)`
-							: `Exceeds ${trainingConfig.targetGpu} limit`}
+							? `Fits ${trainingConfig.targetGpu} (${trainingEst.headroomGb} GB spare)`
+							: `Too large for ${trainingConfig.targetGpu}`}
 					</p>
 				</div>
 
 				<div className="p-5">
-					<p className="text-xs font-medium text-slate-500">
-						Active Serving Mode
-					</p>
+					<p className="text-xs font-medium text-slate-500">Model Run Mode</p>
 					<p className="mt-2 text-lg font-bold text-slate-950 truncate">
 						{formatServingModeLabel(servingMode)}
 					</p>
 					<p className="mt-1 text-xs text-slate-500 truncate">
-						Zero client-side token exposure
+						Safe built-in mode (keys never exposed)
 					</p>
 				</div>
 			</section>

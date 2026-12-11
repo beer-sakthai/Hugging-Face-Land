@@ -123,6 +123,7 @@ import { createBlueprintAnalysisRouter } from "./src/server/controllers/blueprin
 import {
 	apiErrorHandler,
 	apiNotFoundHandler,
+	createResponseCompressionMiddleware,
 	createSlidingWindowRateLimiter,
 	requestContextAndSecurityHeaders,
 } from "./src/server/middleware/apiHardening.ts";
@@ -723,6 +724,7 @@ async function startServer() {
 	const app = express();
 	app.disable("x-powered-by");
 	app.use(requestContextAndSecurityHeaders);
+	app.use(createResponseCompressionMiddleware());
 	app.use(express.json({ limit: "256kb" }));
 
 	// Strict non-wildcard security headers & same-origin CORS guard for authenticated APIs
@@ -1026,6 +1028,7 @@ async function startServer() {
 						max_tokens: maxTokens,
 						stream: false,
 					}),
+					signal: AbortSignal.timeout(15_000),
 				});
 				if (upstream.ok) {
 					const json = (await upstream.json()) as {
@@ -2351,31 +2354,50 @@ async function startServer() {
 		maxRequests: 30,
 		keyPrefix: "quick-actions-resync",
 	});
+	const telemetryStreamRateLimiter = createSlidingWindowRateLimiter({
+		windowMs: 60_000,
+		maxRequests: 60,
+		keyPrefix: "quick-actions-stream",
+	});
 	const aiRateLimiter = createSlidingWindowRateLimiter({
 		windowMs: 60_000,
 		maxRequests: 24,
 		keyPrefix: "ai-assistant",
 	});
+	const shutdownController = new AbortController();
 
-	app.get("/api/system/health", async (_req, res) => {
+	app.get("/api/system/health", async (req, res) => {
 		const storage = workspaceStateStore.getDiagnostics();
 		const dbConfigured = Boolean(process.env.SQL_HOST?.trim());
+		const shouldProbeDb = req.query.probeDb === "1";
 		let dbReachable: boolean | null = null;
 
-		if (dbConfigured) {
+		if (dbConfigured && shouldProbeDb) {
+			let pingTimer: ReturnType<typeof setTimeout> | undefined;
 			try {
 				const pool = createPool();
 				await Promise.race([
 					pool.query("SELECT 1"),
-					new Promise((_, reject) =>
-						setTimeout(() => reject(new Error("DB ping timeout")), 1500),
-					),
+					new Promise((_, reject) => {
+						pingTimer = setTimeout(
+							() => reject(new Error("DB ping timeout")),
+							1500,
+						);
+						pingTimer.unref?.();
+					}),
 				]);
 				dbReachable = true;
 			} catch {
 				dbReachable = false;
+			} finally {
+				if (pingTimer !== undefined) {
+					clearTimeout(pingTimer);
+				}
 			}
 		}
+
+		const geminiConfigured = Boolean(process.env.GEMINI_API_KEY?.trim());
+		const hfTokenConfigured = Boolean(process.env.HF_TOKEN?.trim());
 
 		res.status(storage.writable ? 200 : 503).json({
 			status: storage.writable ? "ok" : "degraded",
@@ -2385,22 +2407,31 @@ async function startServer() {
 			database: {
 				configured: dbConfigured,
 				reachable: dbReachable,
+				idleOnHealthCheck: !shouldProbeDb,
 			},
 			integrations: {
-				geminiConfigured: Boolean(process.env.GEMINI_API_KEY?.trim()),
-				hfTokenConfigured: Boolean(process.env.HF_TOKEN?.trim()),
+				geminiConfigured,
+				hfTokenConfigured,
+				paidApisActive: false,
+				zeroCostLocalMode: !geminiConfigured && !hfTokenConfigured,
 			},
 		});
 	});
 
 	app.use("/api/quick-actions/resync", resyncRateLimiter);
+	app.use("/api/quick-actions/telemetry/stream", telemetryStreamRateLimiter);
 	app.use("/api/ai", aiRateLimiter);
 	app.use("/api/blueprint", aiRateLimiter);
 
 	app.use("/api/dashboard-migration", createDashboardMigrationRouter());
 	app.use("/api/hf/ecosystem", createHfEcosystemRouter());
 	app.use("/api/hf/live", createHfLiveHubRouter());
-	app.use("/api/quick-actions", createQuickActionsRouter());
+	app.use(
+		"/api/quick-actions",
+		createQuickActionsRouter(undefined, {
+			shutdownSignal: shutdownController.signal,
+		}),
+	);
 	app.use("/api/design-docs-studio", createDesignDocsRouter());
 	app.use("/api/ai", createAiAssistantRouter());
 	app.use("/api/blueprint", createBlueprintAnalysisRouter());
@@ -2441,8 +2472,25 @@ async function startServer() {
 
 	if (IS_PROD) {
 		const distDir = path.join(__dirname, "dist");
-		app.use(express.static(distDir));
+		app.use(
+			"/assets",
+			express.static(path.join(distDir, "assets"), {
+				maxAge: "1y",
+				immutable: true,
+			}),
+		);
+		app.use(
+			express.static(distDir, {
+				maxAge: "1h",
+				setHeaders(res, filePath) {
+					if (filePath.endsWith(".html")) {
+						res.setHeader("Cache-Control", "no-cache");
+					}
+				},
+			}),
+		);
 		app.get("/{*splat}", (_req, res) => {
+			res.setHeader("Cache-Control", "no-cache");
 			res.sendFile(path.join(distDir, "index.html"));
 		});
 	} else {
@@ -2467,6 +2515,7 @@ async function startServer() {
 		if (shuttingDown) return;
 		shuttingDown = true;
 		console.log(`Received ${signal}; shutting down Patchline server...`);
+		shutdownController.abort();
 		for (const client of wss.clients) {
 			try {
 				client.close(1001, "Server shutting down");
@@ -2475,6 +2524,7 @@ async function startServer() {
 			}
 		}
 		wss.close();
+		void global._postgresPool?.end().catch(() => {});
 		server.close(() => {
 			process.exit(0);
 		});

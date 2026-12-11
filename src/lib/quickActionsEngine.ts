@@ -787,16 +787,16 @@ const DEFAULT_SEED_TIME = Date.parse("2026-12-01T18:45:00.000Z");
 const DEFAULT_CI_SUITES: CiTestSuiteMetric[] = [
 	{
 		id: "suite-domain-engines",
-		name: "Domain & Pipeline Engines",
-		passed: 72,
+		name: "Domain, Catalog & Data Integrity",
+		passed: 112,
 		failed: 0,
 		skipped: 0,
-		durationMs: 3420,
+		durationMs: 3920,
 	},
 	{
 		id: "suite-api-controllers",
 		name: "Express Controllers & Store",
-		passed: 28,
+		passed: 34,
 		failed: 0,
 		skipped: 0,
 		durationMs: 4180,
@@ -804,7 +804,7 @@ const DEFAULT_CI_SUITES: CiTestSuiteMetric[] = [
 	{
 		id: "suite-auth-security",
 		name: "Auth, RBAC & API Hardening",
-		passed: 24,
+		passed: 26,
 		failed: 0,
 		skipped: 0,
 		durationMs: 1640,
@@ -812,7 +812,7 @@ const DEFAULT_CI_SUITES: CiTestSuiteMetric[] = [
 	{
 		id: "suite-blueprint-suggester",
 		name: "Blueprint Logic & Test Suggester",
-		passed: 18,
+		passed: 22,
 		failed: 0,
 		skipped: 0,
 		durationMs: 1120,
@@ -820,7 +820,7 @@ const DEFAULT_CI_SUITES: CiTestSuiteMetric[] = [
 	{
 		id: "suite-gemini-worker",
 		name: "Workflow Worker & SSE Streams",
-		passed: 15,
+		passed: 21,
 		failed: 0,
 		skipped: 0,
 		durationMs: 2410,
@@ -1488,7 +1488,386 @@ export function computeResyncRetryDecision(
 	const delayMs = 800 * nextAttempt;
 	return {
 		shouldRetry: true,
-		nextAttempt,
+		nextAttempt: safeAttempt + 1,
 		delayMs,
+	};
+}
+
+export type PipelineHealthPulseMode =
+	| "healthy"
+	| "warning"
+	| "critical"
+	| "syncing"
+	| "offline";
+
+export interface PipelineHealthPulseSpec {
+	mode: PipelineHealthPulseMode;
+	tone: "gold" | "copper" | "silver";
+	ringAnimationClass: string;
+	coreAnimationClass: string;
+	compactLabel: string;
+	shouldPulseRing: boolean;
+}
+
+export function getPipelineHealthPulseSpec(input: {
+	status: PipelineSyncStatus;
+	stabilityTier: PipelineStabilityTier;
+	resyncing?: boolean;
+}): PipelineHealthPulseSpec {
+	if (input.resyncing || input.status === "reconnecting") {
+		return {
+			mode: "syncing",
+			tone: "copper",
+			ringAnimationClass: "pipeline-pulse-ring-syncing",
+			coreAnimationClass: "pipeline-pulse-core-syncing",
+			compactLabel: input.resyncing ? "Syncing" : "Reconnecting",
+			shouldPulseRing: true,
+		};
+	}
+
+	if (input.status === "offline") {
+		return {
+			mode: "offline",
+			tone: "silver",
+			ringAnimationClass: "",
+			coreAnimationClass: "pipeline-pulse-core-offline",
+			compactLabel: "Offline",
+			shouldPulseRing: false,
+		};
+	}
+
+	if (input.stabilityTier === "critical") {
+		return {
+			mode: "critical",
+			tone: "copper",
+			ringAnimationClass: "pipeline-pulse-ring-critical",
+			coreAnimationClass: "pipeline-pulse-core-critical",
+			compactLabel: "Critical",
+			shouldPulseRing: true,
+		};
+	}
+
+	if (input.stabilityTier === "warning") {
+		return {
+			mode: "warning",
+			tone: "gold",
+			ringAnimationClass: "pipeline-pulse-ring-warning",
+			coreAnimationClass: "pipeline-pulse-core-warning",
+			compactLabel: "Elevated",
+			shouldPulseRing: true,
+		};
+	}
+
+	return {
+		mode: "healthy",
+		tone: "gold",
+		ringAnimationClass: "pipeline-pulse-ring-healthy",
+		coreAnimationClass: "pipeline-pulse-core-healthy",
+		compactLabel: "Synced",
+		shouldPulseRing: true,
+	};
+}
+
+export interface ExactTelemetryTimestamp {
+	exactDateTime: string;
+	exactTime: string;
+	isoUtc: string;
+}
+
+export function formatExactTelemetryTimestamp(
+	timestampMs: number,
+): ExactTelemetryTimestamp {
+	if (!Number.isFinite(timestampMs)) {
+		return {
+			exactDateTime: "—",
+			exactTime: "—",
+			isoUtc: "—",
+		};
+	}
+	const date = new Date(timestampMs);
+	if (Number.isNaN(date.getTime())) {
+		return {
+			exactDateTime: "—",
+			exactTime: "—",
+			isoUtc: "—",
+		};
+	}
+	const pad2 = (n: number) => String(n).padStart(2, "0");
+	const pad3 = (n: number) => String(n).padStart(3, "0");
+	const months = [
+		"Jan",
+		"Feb",
+		"Mar",
+		"Apr",
+		"May",
+		"Jun",
+		"Jul",
+		"Aug",
+		"Sep",
+		"Oct",
+		"Nov",
+		"Dec",
+	];
+	const year = date.getUTCFullYear();
+	const monthLabel = months[date.getUTCMonth()] ?? "Jan";
+	const day = pad2(date.getUTCDate());
+	const hours = pad2(date.getUTCHours());
+	const minutes = pad2(date.getUTCMinutes());
+	const seconds = pad2(date.getUTCSeconds());
+	const millis = pad3(date.getUTCMilliseconds());
+	const exactTime = `${hours}:${minutes}:${seconds}.${millis} UTC`;
+	const exactDateTime = `${monthLabel} ${day}, ${year} · ${exactTime}`;
+	const isoUtc = date.toISOString();
+	return {
+		exactDateTime,
+		exactTime,
+		isoUtc,
+	};
+}
+
+export function findNearestSparklineSampleIndex(
+	pointerX: number,
+	sampleCount: number,
+	chartWidth: number,
+	padX: number,
+): number {
+	if (sampleCount <= 0 || !Number.isFinite(sampleCount)) return -1;
+	if (sampleCount === 1) return 0;
+	const innerWidth = Math.max(1, chartWidth - padX * 2);
+	const clampedX = Math.max(padX, Math.min(chartWidth - padX, pointerX));
+	const ratio = (clampedX - padX) / innerWidth;
+	return Math.max(
+		0,
+		Math.min(sampleCount - 1, Math.round(ratio * (sampleCount - 1))),
+	);
+}
+
+export interface SparklineEntryAnimationSpec {
+	lineDurationMs: number;
+	areaDelayMs: number;
+	areaDurationMs: number;
+	dotDelayStepMs: number;
+	dotDurationMs: number;
+	animate: boolean;
+}
+
+export function computeSparklineEntryAnimationSpec(
+	sampleCount: number,
+	prefersReducedMotion = false,
+): SparklineEntryAnimationSpec {
+	if (prefersReducedMotion || sampleCount <= 0) {
+		return {
+			lineDurationMs: 0,
+			areaDelayMs: 0,
+			areaDurationMs: 0,
+			dotDelayStepMs: 0,
+			dotDurationMs: 0,
+			animate: false,
+		};
+	}
+	const safeCount = Math.max(1, Math.min(20, Math.floor(sampleCount)));
+	const dotDelayStepMs = Math.max(16, Math.round(180 / safeCount));
+	return {
+		lineDurationMs: 520,
+		areaDelayMs: 110,
+		areaDurationMs: 420,
+		dotDelayStepMs,
+		dotDurationMs: 220,
+		animate: true,
+	};
+}
+
+export type TelemetryStreamStatus =
+	| "paused"
+	| "connecting"
+	| "live"
+	| "reconnecting";
+
+export const TELEMETRY_STREAM_ENABLED_STORAGE_KEY =
+	"hf-land-pipeline-telemetry-stream-enabled";
+
+export interface TelemetryStreamEvent {
+	type: "connected" | "telemetry" | "state";
+	state: QuickActionsState;
+	sample?: ResyncLatencySample;
+	intervalMs?: number;
+	streamedCount?: number;
+	timestamp?: number;
+}
+
+export function parseTelemetryStreamPreference(
+	raw: string | null | undefined,
+	fallback = false,
+): boolean {
+	if (raw === "true" || raw === "1") return true;
+	if (raw === "false" || raw === "0") return false;
+	return fallback;
+}
+
+export function parseTelemetryStreamEvent(
+	rawData: string,
+): TelemetryStreamEvent | null {
+	if (typeof rawData !== "string" || !rawData.trim()) return null;
+	try {
+		const parsed = JSON.parse(rawData) as Record<string, unknown>;
+		if (!parsed || typeof parsed !== "object") return null;
+		const type = parsed.type;
+		if (type !== "connected" && type !== "telemetry" && type !== "state") {
+			return null;
+		}
+		const stateCandidate = parsed.state as Record<string, unknown> | undefined;
+		if (
+			!stateCandidate ||
+			typeof stateCandidate !== "object" ||
+			!Array.isArray(stateCandidate.resyncHistory) ||
+			typeof stateCandidate.lastSyncedAt !== "number"
+		) {
+			return null;
+		}
+		return {
+			type,
+			state: stateCandidate as unknown as QuickActionsState,
+			sample:
+				parsed.sample && typeof parsed.sample === "object"
+					? (parsed.sample as ResyncLatencySample)
+					: undefined,
+			intervalMs:
+				typeof parsed.intervalMs === "number" ? parsed.intervalMs : undefined,
+			streamedCount:
+				typeof parsed.streamedCount === "number"
+					? parsed.streamedCount
+					: undefined,
+			timestamp:
+				typeof parsed.timestamp === "number" ? parsed.timestamp : undefined,
+		};
+	} catch {
+		return null;
+	}
+}
+
+export function mergeStreamedQuickActionsState(
+	current: QuickActionsState,
+	incoming: QuickActionsState,
+	maxSamples = MAX_RESYNC_HISTORY,
+): QuickActionsState {
+	const seenIds = new Set<string>();
+	const mergedHistory: ResyncLatencySample[] = [];
+	const combined = [...(current.resyncHistory ?? []), ...(incoming.resyncHistory ?? [])];
+	for (const item of combined) {
+		if (!item || typeof item.id !== "string" || seenIds.has(item.id)) continue;
+		seenIds.add(item.id);
+		mergedHistory.push(item);
+	}
+	mergedHistory.sort((a, b) => a.timestamp - b.timestamp);
+	const cap = Math.max(1, Math.floor(maxSamples));
+
+	return {
+		...incoming,
+		resyncHistory: mergedHistory.slice(-cap),
+		errorLog: mergeResyncErrorLogs(current.errorLog ?? [], incoming.errorLog ?? []),
+	};
+}
+
+export type SparklineLiveGlowTone = "idle" | "gold" | "copper";
+export type SparklineLiveGlowCadence =
+	| "none"
+	| "steady"
+	| "connecting"
+	| "reconnecting";
+
+export interface SparklineLiveGlowState {
+	active: boolean;
+	tone: SparklineLiveGlowTone;
+	cadence: SparklineLiveGlowCadence;
+	animate: boolean;
+	dataGlowAttr: "idle" | "gold" | "copper" | "connecting" | "reconnecting";
+	shellClassName: string;
+	sheenToneClassName: string;
+	strokeGlowClassName: string;
+	beaconClassName: string;
+}
+
+export function resolveSparklineLiveGlowState(options: {
+	liveStreamEnabled: boolean;
+	liveStreamStatus: TelemetryStreamStatus;
+	isAlert?: boolean;
+	prefersReducedMotion?: boolean;
+}): SparklineLiveGlowState {
+	const {
+		liveStreamEnabled,
+		liveStreamStatus,
+		isAlert = false,
+		prefersReducedMotion = false,
+	} = options;
+
+	if (!liveStreamEnabled || liveStreamStatus === "paused") {
+		return {
+			active: false,
+			tone: "idle",
+			cadence: "none",
+			animate: false,
+			dataGlowAttr: "idle",
+			shellClassName: "",
+			sheenToneClassName: "",
+			strokeGlowClassName: "",
+			beaconClassName: "",
+		};
+	}
+
+	const isReconnecting = liveStreamStatus === "reconnecting";
+	const isConnecting = liveStreamStatus === "connecting";
+	const tone: SparklineLiveGlowTone = isAlert || isReconnecting ? "copper" : "gold";
+	const cadence: SparklineLiveGlowCadence = isReconnecting
+		? "reconnecting"
+		: isConnecting
+			? "connecting"
+			: "steady";
+	const animate = !prefersReducedMotion;
+
+	const dataGlowAttr = isReconnecting
+		? "reconnecting"
+		: isConnecting
+			? "connecting"
+			: tone;
+
+	const shellParts = [
+		"sparkline-live-glow-card",
+		tone === "copper" ? "sparkline-live-glow-copper" : "sparkline-live-glow-gold",
+	];
+	if (!animate) {
+		shellParts.push("sparkline-live-glow-static");
+	} else if (isReconnecting) {
+		shellParts.push("sparkline-live-glow-reconnecting");
+	} else if (isConnecting) {
+		shellParts.push("sparkline-live-glow-connecting");
+	}
+
+	const sheenToneClassName =
+		tone === "copper"
+			? "sparkline-live-sheen-copper"
+			: "sparkline-live-sheen-gold";
+
+	const strokeGlowClassName = animate
+		? tone === "copper"
+			? "sparkline-live-stroke-copper"
+			: "sparkline-live-stroke-gold"
+		: "";
+
+	const beaconClassName = animate
+		? isReconnecting || isConnecting
+			? "sparkline-live-beacon-ring sparkline-live-beacon-ring-fast"
+			: "sparkline-live-beacon-ring"
+		: "";
+
+	return {
+		active: true,
+		tone,
+		cadence,
+		animate,
+		dataGlowAttr,
+		shellClassName: shellParts.join(" "),
+		sheenToneClassName,
+		strokeGlowClassName,
+		beaconClassName,
 	};
 }

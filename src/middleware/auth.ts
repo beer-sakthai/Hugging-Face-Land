@@ -1,6 +1,6 @@
 import type { NextFunction, Request, Response } from "express";
 import type { DecodedIdToken } from "firebase-admin/auth";
-import { adminAuth } from "../lib/firebase-admin.ts";
+import { getAdminAuth } from "../lib/firebase-admin.ts";
 import { getOrCreateUser } from "../db/users.ts";
 import type { AuthUserProfile, UserRole } from "../shared/hfDesignContracts.ts";
 
@@ -67,7 +67,7 @@ export const createRequireAuth =
 	};
 
 export const requireAuth = createRequireAuth({
-	verifyIdToken: (token) => adminAuth.verifyIdToken(token),
+	verifyIdToken: (token) => getAdminAuth().verifyIdToken(token),
 	getOrCreateUser,
 });
 

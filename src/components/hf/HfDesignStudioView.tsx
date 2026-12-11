@@ -428,31 +428,28 @@ export function HfDesignStudioView() {
 			<div className="rounded-2xl border border-[var(--border-clover-strong)] bg-[var(--surface-clover-secondary)] p-5 sm:p-6">
 				<div className="flex flex-col xl:flex-row xl:items-end justify-between gap-5">
 					<div className="space-y-2.5 max-w-3xl">
-						<div className="flex flex-wrap items-center gap-2 text-[11px] font-mono tracking-wider uppercase">
-							<span className="px-2.5 py-0.5 rounded-md bg-[var(--surface-active)] border border-[var(--accent-gold-rich)]/55 text-[var(--accent-gold)] font-semibold">
-								HUGGING FACE DESIGN STUDIO
+						<div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-[var(--accent-silver-muted)]">
+							<span className="font-medium text-[var(--accent-gold)]">
+								Hugging Face Design Studio
 							</span>
-							<span className="px-2.5 py-0.5 rounded-md bg-[var(--surface-clover-elevated)] border border-[var(--border-clover)] text-[var(--accent-silver)]">
-								MODEL CARDS · SPACES UI · INFERENCE WIDGETS
-							</span>
+							<span aria-hidden="true">·</span>
+							<span>Model Cards · App Layouts · Live Demos</span>
+							<span aria-hidden="true">·</span>
 							{currentUser ? (
-								<span className="px-2.5 py-0.5 rounded-md bg-[var(--surface-critical)] border border-[var(--accent-copper)]/55 text-[var(--accent-copper)] font-semibold">
-									ROLE: {currentUser.role.toUpperCase()}
+								<span className="font-medium text-[var(--accent-copper)] capitalize">
+									Role: {currentUser.role}
 								</span>
 							) : (
-								<span className="px-2.5 py-0.5 rounded-md bg-[var(--surface-clover-elevated)] border border-[var(--border-clover)] text-[var(--accent-silver-muted)]">
-									SHOWCASE PREVIEW
-								</span>
+								<span>Preview Mode</span>
 							)}
 						</div>
 
 						<h1 className="font-editorial text-2xl sm:text-3xl font-semibold tracking-tight text-[var(--accent-gold)]">
-							Hugging Face Design Feature Architecture
+							Model Card &amp; App Design Builder
 						</h1>
 						<p className="text-sm text-[var(--accent-silver-muted)] leading-relaxed">
-							Author and govern Hugging Face Hub design specifications—from YAML
-							Model Card frontmatter and Gradio Spaces interfaces to streaming
-							inference widgets, dataset viewers, and metallic brand tokens.
+							Design your Hugging Face model page, Gradio app layout, and color
+							theme in one place—then download a ready-to-use README file.
 						</p>
 					</div>
 
@@ -473,17 +470,17 @@ export function HfDesignStudioView() {
 										type="button"
 										data-testid="hf-new-project-btn"
 										onClick={() => setShowNewProjectForm((v) => !v)}
-										className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold bg-[var(--cta-bg)] text-[var(--cta-ink)] hover:bg-[var(--cta-hover)] transition-colors cursor-pointer"
+										className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold bg-[var(--cta-bg)] text-[var(--cta-ink)] hover:bg-[var(--cta-hover)] transition-colors cursor-pointer whitespace-nowrap shrink-0"
 									>
 										<Plus className="w-3.5 h-3.5" />
-										New HF Design Project
+										New Design Project
 									</button>
 								)}
 								<button
 									type="button"
 									disabled={authBusy}
 									onClick={() => void logout()}
-									className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-medium border border-[var(--border-clover-strong)] bg-[var(--surface-clover-secondary)] text-[var(--accent-silver)] hover:border-[var(--accent-copper)]/60 hover:text-[var(--accent-copper)] transition-colors cursor-pointer"
+									className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-medium border border-[var(--border-clover-strong)] bg-[var(--surface-clover-secondary)] text-[var(--accent-silver)] hover:border-[var(--accent-copper)]/60 hover:text-[var(--accent-copper)] transition-colors cursor-pointer whitespace-nowrap shrink-0"
 								>
 									<LogOut className="w-3.5 h-3.5" />
 									Sign Out
@@ -495,12 +492,12 @@ export function HfDesignStudioView() {
 								data-testid="hf-google-signin-btn"
 								disabled={authBusy}
 								onClick={() => void signInWithGoogle()}
-								className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold bg-[var(--cta-bg)] text-[var(--cta-ink)] hover:bg-[var(--cta-hover)] disabled:opacity-50 transition-colors cursor-pointer shadow-[0_0_24px_-8px_rgba(245,216,135,0.55)]"
+								className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold bg-[var(--cta-bg)] text-[var(--cta-ink)] hover:bg-[var(--cta-hover)] disabled:opacity-50 transition-colors cursor-pointer shadow-[0_0_24px_-8px_rgba(245,216,135,0.55)] whitespace-nowrap shrink-0"
 							>
 								<LogIn className="w-3.5 h-3.5" />
 								{authBusy
 									? "Connecting Google..."
-									: "Sign In with Google to Save & Edit"}
+									: "Sign In with Google to Save"}
 							</button>
 						)}
 
@@ -508,10 +505,10 @@ export function HfDesignStudioView() {
 							type="button"
 							disabled={!activeProject}
 							onClick={handleDownloadModelCard}
-							className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-medium border border-[var(--border-clover-strong)] bg-[var(--surface-clover-secondary)] text-[var(--accent-silver)] hover:border-[var(--accent-gold-rich)]/60 hover:text-[var(--accent-gold)] disabled:opacity-45 transition-colors cursor-pointer"
+							className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-medium border border-[var(--border-clover-strong)] bg-[var(--surface-clover-secondary)] text-[var(--accent-silver)] hover:border-[var(--accent-gold-rich)]/60 hover:text-[var(--accent-gold)] disabled:opacity-45 transition-colors cursor-pointer whitespace-nowrap shrink-0"
 						>
 							<Download className="w-3.5 h-3.5" />
-							Export README.md
+							Download README.md
 						</button>
 					</div>
 				</div>
@@ -720,7 +717,7 @@ export function HfDesignStudioView() {
 			<div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
 				<div className="card-clover-interactive rounded-2xl border border-[var(--border-clover)] bg-[var(--surface-clover-dark)] p-4">
 					<div className="text-[11px] font-mono uppercase tracking-wider text-[var(--accent-silver-muted)]">
-						HF Design Projects
+						Design Projects
 					</div>
 					<div
 						data-testid="kpi-hf-projects"
@@ -729,13 +726,13 @@ export function HfDesignStudioView() {
 						{projects.length}
 					</div>
 					<div className="mt-1 text-xs text-[var(--accent-silver-muted)]">
-						Active Hub blueprints
+						Saved templates
 					</div>
 				</div>
 
 				<div className="card-clover-interactive rounded-2xl border border-[var(--border-clover)] bg-[var(--surface-clover-dark)] p-4">
 					<div className="text-[11px] font-mono uppercase tracking-wider text-[var(--accent-silver-muted)]">
-						Verified Feature Specs
+						Completed Checks
 					</div>
 					<div
 						data-testid="kpi-hf-verified"
@@ -744,13 +741,13 @@ export function HfDesignStudioView() {
 						{totalVerifiedFeatures}/{totalFeatures}
 					</div>
 					<div className="mt-1 text-xs text-[var(--accent-silver-muted)]">
-						Model Cards, Spaces &amp; Widgets
+						Model cards, apps &amp; widgets
 					</div>
 				</div>
 
 				<div className="card-clover-interactive rounded-2xl border border-[var(--border-clover)] bg-[var(--surface-clover-dark)] p-4">
 					<div className="text-[11px] font-mono uppercase tracking-wider text-[var(--accent-silver-muted)]">
-						Selected Readiness
+						Overall Progress
 					</div>
 					<div
 						data-testid="kpi-hf-readiness"
@@ -759,13 +756,13 @@ export function HfDesignStudioView() {
 						{activeProject ? `${activeProject.readinessPct}%` : "0%"}
 					</div>
 					<div className="mt-1 text-xs text-[var(--accent-silver-muted)]">
-						Weighted by P0/P1/P2 priority
+						Based on checklist items
 					</div>
 				</div>
 
 				<div className="card-clover-interactive rounded-2xl border border-[var(--border-clover)] bg-[var(--surface-clover-dark)] p-4">
 					<div className="text-[11px] font-mono uppercase tracking-wider text-[var(--accent-silver-muted)]">
-						Active Hardware Tier
+						Hardware Size
 					</div>
 					<div className="mt-1.5 text-lg font-semibold text-[var(--accent-gold)] truncate">
 						{activeProject
@@ -809,7 +806,7 @@ export function HfDesignStudioView() {
 								<div className="flex items-center gap-2">
 									<Layers className="w-4 h-4 text-[var(--accent-gold)]" />
 									<h2 className="text-sm font-semibold text-[var(--accent-silver)]">
-										Hugging Face Blueprints
+										Saved Projects
 									</h2>
 								</div>
 								<span className="text-[11px] font-mono text-[var(--accent-silver-muted)]">
@@ -867,13 +864,13 @@ export function HfDesignStudioView() {
 							<div className="flex items-center gap-2">
 								<Palette className="w-4 h-4 text-[var(--accent-copper)]" />
 								<h2 className="text-sm font-semibold text-[var(--accent-silver)]">
-									Design System &amp; Hub Config
+									Theme &amp; Hardware Settings
 								</h2>
 							</div>
 
 							<div className="space-y-2">
 								<div className="text-[11px] font-mono uppercase text-[var(--accent-silver-muted)]">
-									Metallic Palette Preset
+									Color Theme
 								</div>
 								<div className="grid grid-cols-1 gap-2">
 									{(
@@ -989,16 +986,16 @@ export function HfDesignStudioView() {
 								<div className="flex items-center gap-2">
 									<FileCode2 className="w-4 h-4 text-[var(--accent-gold)]" />
 									<h2 className="text-sm font-semibold text-[var(--accent-silver)]">
-										Live Hugging Face Hub Preview &amp; Export
+										Live Preview &amp; Download
 									</h2>
 								</div>
 
 								<div className="flex flex-wrap items-center gap-1.5">
 									{(
 										[
-											["visual-card", "Hub Card Preview"],
-											["yaml-markdown", "README.md YAML"],
-											["tokens-json", "Design Tokens JSON"],
+											["visual-card", "Page Preview"],
+											["yaml-markdown", "README File"],
+											["tokens-json", "Color Settings (JSON)"],
 										] as const
 									).map(([tabId, label]) => (
 										<button

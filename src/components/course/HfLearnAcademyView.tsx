@@ -526,32 +526,31 @@ export function HfLearnAcademyView({
 					<div className="space-y-2.5 max-w-3xl">
 						<div className="flex flex-wrap items-center gap-2 text-xs text-[var(--accent-silver-muted)]">
 							<span className="font-semibold text-[var(--accent-gold)]">
-								Hugging Face Learn Academy
+								Hugging Face Learn Hub
 							</span>
 							<span aria-hidden="true" className="text-[var(--accent-silver-muted)]/60">
 								·
 							</span>
 							<span className="font-medium text-[var(--accent-copper)]">
-								12 Official Courses &amp; Cookbook
+								12 Free Courses &amp; Guides
 							</span>
 							<span aria-hidden="true" className="text-[var(--accent-silver-muted)]/60">
 								·
 							</span>
 							<span className="font-medium text-[var(--accent-clover)]">
-								Interactive Labs &amp; Progress Tracking
+								Hands-On Practice
 							</span>
 						</div>
 						<h1
 							className="text-3xl sm:text-4xl font-semibold tracking-tight text-[var(--accent-gold)] leading-[1.12]"
 							style={{ textWrap: "balance" }}
 						>
-							Explore Every Open-Source AI Course on Hugging Face Learn
+							Learn Open-Source AI Step by Step
 						</h1>
 						<p className="text-sm text-[var(--accent-silver)] leading-relaxed">
-							Master Transformers, Agents, Context Engineering, Smol
-							post-training, Diffusion, Computer Vision, 3D Gaussian Splatting,
-							Audio, LeRobot Robotics, Deep RL, ML for Games, and the
-							Open-Source AI Cookbook in one interactive hub.
+							Pick any of the 12 free Hugging Face courses—covering chatbots, AI
+							agents, images, 3D, audio, robotics, and games—with interactive
+							practice right here.
 						</p>
 					</div>
 
@@ -633,7 +632,7 @@ export function HfLearnAcademyView({
 						type="text"
 						value={searchQuery}
 						onChange={(e) => setSearchQuery(e.target.value)}
-						placeholder="Search courses or libraries (e.g. lerobot, mcp)..."
+						placeholder="Search courses or topics (e.g. agents, audio, robotics)..."
 						className="w-full rounded-full border border-[var(--border-clover-strong)] bg-[var(--surface-clover-dark)] pl-9 pr-4 py-2 text-xs text-[var(--accent-silver)] placeholder:text-[var(--accent-silver-muted)]/75 focus:border-[var(--accent-gold-rich)] focus:shadow-[0_0_16px_-4px_rgba(217,167,62,0.38)] focus:outline-none transition-all"
 					/>
 				</div>
@@ -759,7 +758,7 @@ export function HfLearnAcademyView({
 											onClick={() => openCourse(course.id)}
 											className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold btn-metallic-gold rounded-xl whitespace-nowrap shrink-0 cursor-pointer"
 										>
-											<span>Open Workbench</span>
+											<span>Start Learning</span>
 											<ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
 										</button>
 

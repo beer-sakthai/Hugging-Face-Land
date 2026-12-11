@@ -74,19 +74,18 @@ export function HfDataTrainView({
 			<div className="flex flex-col md:flex-row md:items-end justify-between gap-3">
 				<div>
 					<h1 className="text-2xl font-bold tracking-tight text-slate-950">
-						Dataset Viewer & Fine-Tuning Planner
+						Dataset Viewer &amp; Training Planner
 					</h1>
 					<p className="mt-1 text-sm text-slate-600">
-						Inspect remote Hub schema splits for{" "}
+						Preview sample rows from{" "}
 						<span className="font-mono text-slate-800">
 							{identity.datasetId}
 						</span>{" "}
-						and tune PEFT, Bitsandbytes, and TRL memory budgets before launching
-						training.
+						and check how much GPU memory you need before starting training.
 					</p>
 				</div>
 				<div className="text-xs text-slate-500 flex items-center gap-2">
-					<span>Core Library</span>
+					<span>Main Tool</span>
 					<span aria-hidden="true">·</span>
 					<span className="font-mono font-medium text-slate-800">
 						{modalityRec.coreLibrary}
@@ -94,7 +93,7 @@ export function HfDataTrainView({
 				</div>
 			</div>
 
-			{/* Task 2: Memory-Efficient Fine-Tuning Configurator + VRAM Telemetry */}
+			{/* Step 2: Memory & Hardware Checker */}
 			<section
 				aria-label="Training memory and throughput planner"
 				className="bg-white border border-slate-200 rounded-xl overflow-hidden"
@@ -102,11 +101,11 @@ export function HfDataTrainView({
 				<div className="px-6 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
 					<div>
 						<h2 className="text-base font-semibold text-slate-950">
-							Task 02 · QLoRA / PEFT VRAM & Safetensors Sizing
+							GPU Memory &amp; Size Checker
 						</h2>
 						<p className="text-xs text-slate-500 mt-0.5">
-							Adjust quantization, LoRA rank, sequence length, and GPU tier to
-							prevent out-of-memory failures before running dry-run steps
+							Pick your graphics card and training settings to make sure your
+							model fits without running out of memory
 						</p>
 					</div>
 
@@ -116,8 +115,8 @@ export function HfDataTrainView({
 						}`}
 					>
 						{estimate.fitsInGpu
-							? `Safe fit · ${estimate.headroomGb} GB VRAM headroom`
-							: `OOM Risk · Exceeds ${trainingConfig.targetGpu} by ${Math.abs(estimate.headroomGb)} GB`}
+							? `Fits cleanly · ${estimate.headroomGb} GB spare memory`
+							: `Too large · Needs ${Math.abs(estimate.headroomGb)} GB more than ${trainingConfig.targetGpu}`}
 					</span>
 				</div>
 
@@ -128,7 +127,7 @@ export function HfDataTrainView({
 							htmlFor="hf-precision-select"
 							className="block text-xs font-medium text-slate-600 mb-1"
 						>
-							Quantization & Precision
+							Memory Mode
 						</label>
 						<select
 							id="hf-precision-select"
@@ -153,7 +152,7 @@ export function HfDataTrainView({
 							htmlFor="hf-gpu-select"
 							className="block text-xs font-medium text-slate-600 mb-1"
 						>
-							Target GPU Hardware
+							Graphics Card (GPU)
 						</label>
 						<select
 							id="hf-gpu-select"
@@ -178,7 +177,7 @@ export function HfDataTrainView({
 							htmlFor="hf-trainer-select"
 							className="block text-xs font-medium text-slate-600 mb-1"
 						>
-							TRL Trainer
+							Training Style
 						</label>
 						<select
 							id="hf-trainer-select"
@@ -327,35 +326,35 @@ export function HfDataTrainView({
 							/>
 						</div>
 						<div className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-1 text-xs text-slate-500 font-mono tabular-nums">
-							<span>Base Weights: {estimate.baseWeightsGb} GB</span>
-							<span>PEFT Adapters: {estimate.adapterAndGradientsGb} GB</span>
+							<span>Base Model: {estimate.baseWeightsGb} GB</span>
+							<span>Small Add-on: {estimate.adapterAndGradientsGb} GB</span>
 							<span>
-								Optimizer & Activations: {estimate.optimizerAndActivationGb} GB
+								Working Memory: {estimate.optimizerAndActivationGb} GB
 							</span>
 						</div>
 					</div>
 
 					<div className="grid grid-cols-2 lg:grid-cols-4 gap-4 pt-4 border-t border-slate-100">
 						<div>
-							<p className="text-xs text-slate-500">Training Throughput</p>
+							<p className="text-xs text-slate-500">Training Speed</p>
 							<p className="mt-1 text-lg font-bold font-mono tabular-nums text-slate-950">
 								{estimate.tokensPerSec.toLocaleString()} tok/s
 							</p>
 						</div>
 						<div>
-							<p className="text-xs text-slate-500">Est. Epoch Runtime</p>
+							<p className="text-xs text-slate-500">Estimated Time</p>
 							<p className="mt-1 text-lg font-bold font-mono tabular-nums text-slate-950">
 								{estimate.estimatedMinutes} min
 							</p>
 						</div>
 						<div>
-							<p className="text-xs text-slate-500">Safetensors Export</p>
+							<p className="text-xs text-slate-500">Saved Model Size</p>
 							<p className="mt-1 text-lg font-bold font-mono tabular-nums text-slate-950">
 								{estimate.safetensorsSizeGb} GB
 							</p>
 						</div>
 						<div>
-							<p className="text-xs text-slate-500">Dry-Run Check</p>
+							<p className="text-xs text-slate-500">Quick Test Command</p>
 							<p className="mt-1 text-xs font-mono text-slate-800 pt-1">
 								python ml/train/train.py --max_steps 10
 							</p>

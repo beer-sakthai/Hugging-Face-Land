@@ -5,6 +5,7 @@ import {
 	DEGRADED_LATENCY_THRESHOLD_MS,
 	RESYNC_PIPELINE_STAGES,
 	computeStageLatencyDistributions,
+	formatExactTelemetryTimestamp,
 	formatRelativeSyncAge,
 	formatResyncDuration,
 	type PipelineHealthFilter,
@@ -13,7 +14,9 @@ import {
 	type ResyncProgressState,
 	type StageLatencyDistribution,
 	type StageRunPoint,
+	type TelemetryStreamStatus,
 } from "../../lib/quickActionsEngine";
+import { StageTelemetrySparkline } from "./StageTelemetrySparkline";
 
 export type PipelineChartViewMode = "distribution" | "runs";
 
@@ -25,6 +28,9 @@ interface PipelineHealthD3PanelProps {
 	onTriggerResync?: () => void;
 	onDiagnosePipeline?: () => void;
 	diagnosingPipeline?: boolean;
+	liveStreamEnabled?: boolean;
+	liveStreamStatus?: TelemetryStreamStatus;
+	onToggleLiveStream?: () => void;
 }
 
 interface ChartTooltipState {
@@ -32,33 +38,49 @@ interface ChartTooltipState {
 	y: number;
 	title: string;
 	subtitle: string;
+	exactTimestamp: string;
 	primaryValue: string;
 	secondaryMeta: string;
 	tone: "gold" | "copper" | "silver";
 }
 
-const STAGE_PALETTE: Record<string, { fill: string; stroke: string; label: string }> = {
+const STAGE_PALETTE: Record<
+	string,
+	{ fill: string; stroke: string; label: string; description: string }
+> = {
 	"checkpoint-cursor": {
 		fill: "var(--chart-baseline)",
 		stroke: "var(--accent-silver)",
-		label: "Stream Cursors",
+		label: "Save Position",
+		description: "Saving your place in the data stream",
 	},
 	"hf-hub-sync": {
 		fill: "var(--chart-gold)",
 		stroke: "var(--accent-gold)",
-		label: "HF Hub Sync",
+		label: "Fetch HF Data",
+		description: "Fetching latest Hugging Face updates",
 	},
 	"migration-parity": {
 		fill: "var(--chart-gold-rich)",
 		stroke: "var(--accent-gold-rich)",
-		label: "Parity Check",
+		label: "Check Match",
+		description: "Checking that old and new feeds match",
 	},
 	"finalize-cache": {
 		fill: "var(--chart-copper)",
 		stroke: "var(--accent-copper)",
-		label: "Snapshot Commit",
+		label: "Save Update",
+		description: "Saving the refreshed dashboard data",
 	},
 };
+
+function getFriendlyStageLabel(stageId: string, fallback: string): string {
+	return STAGE_PALETTE[stageId]?.label ?? fallback;
+}
+
+function getFriendlyStageDesc(stageId: string, fallback: string): string {
+	return STAGE_PALETTE[stageId]?.description ?? fallback;
+}
 
 function computeGaussianKde(
 	values: number[],
@@ -95,20 +117,20 @@ function formatHealthMeta(health: StageLatencyDistribution["health"]): {
 } {
 	if (health === "degraded") {
 		return {
-			label: "Degraded",
+			label: "Slow",
 			textClass: "text-[var(--accent-copper)]",
 			dotClass: "bg-[var(--accent-copper)]",
 		};
 	}
 	if (health === "elevated") {
 		return {
-			label: "Elevated",
+			label: "Watch",
 			textClass: "text-[var(--accent-silver)]",
 			dotClass: "bg-[var(--accent-silver)]",
 		};
 	}
 	return {
-		label: "Nominal",
+		label: "Healthy",
 		textClass: "text-[var(--accent-gold)]",
 		dotClass: "bg-[var(--accent-gold)]",
 	};
@@ -122,6 +144,9 @@ export function PipelineHealthD3Panel({
 	onTriggerResync,
 	onDiagnosePipeline,
 	diagnosingPipeline = false,
+	liveStreamEnabled = false,
+	liveStreamStatus = "paused",
+	onToggleLiveStream,
 }: PipelineHealthD3PanelProps) {
 	const chartContainerRef = useRef<HTMLDivElement | null>(null);
 	const svgRef = useRef<SVGSVGElement | null>(null);
@@ -318,7 +343,7 @@ export function PipelineHealthD3Panel({
 				.attr("text-anchor", "end")
 				.attr("fill", "var(--accent-silver-muted)")
 				.attr("font-size", "10px")
-				.text("Stage Duration (ms) · dashed tick = SLA budget");
+				.text("Step Time (ms) · dashed line = speed goal");
 
 			const bandH = yScale.bandwidth();
 
@@ -373,7 +398,7 @@ export function PipelineHealthD3Panel({
 					.attr("fill", "var(--accent-silver)")
 					.attr("font-size", isCompact ? "10.5px" : "12px")
 					.attr("font-weight", "500")
-					.text(stage.shortLabel);
+					.text(getFriendlyStageLabel(stage.stageId, stage.shortLabel));
 
 				labelG
 					.append("text")
@@ -385,8 +410,8 @@ export function PipelineHealthD3Panel({
 					.attr("font-family", "var(--font-mono, monospace)")
 					.text(
 						isCompact
-							? `p50 ${stage.medianMs}ms`
-							: `p50 ${stage.medianMs}ms · ${stage.shareOfTotalPct}%`,
+							? `typical ${stage.medianMs}ms`
+							: `typical ${stage.medianMs}ms · ${stage.shareOfTotalPct}%`,
 					);
 
 				// Smoothed KDE density ribbon above the center axis
@@ -537,13 +562,14 @@ export function PipelineHealthD3Panel({
 						setTooltip({
 							x: px,
 							y: py,
-							title: `${stage.shortLabel} · Run #${p.runNumber}`,
+							title: `${getFriendlyStageLabel(stage.stageId, stage.shortLabel)} · Run #${p.runNumber}`,
 							subtitle: formatRelativeSyncAge(p.timestamp),
+							exactTimestamp: formatExactTelemetryTimestamp(p.timestamp).exactDateTime,
 							primaryValue: `${p.durationMs}ms`,
 							secondaryMeta:
 								deltaBudget > 0
-									? `+${deltaBudget}ms over ${stage.budgetMs}ms budget · Total ${formatResyncDuration(p.totalRunMs)}`
-									: `${Math.abs(deltaBudget)}ms under ${stage.budgetMs}ms budget · Total ${formatResyncDuration(p.totalRunMs)}`,
+									? `+${deltaBudget}ms over ${stage.budgetMs}ms goal · Total ${formatResyncDuration(p.totalRunMs)}`
+									: `${Math.abs(deltaBudget)}ms under ${stage.budgetMs}ms goal · Total ${formatResyncDuration(p.totalRunMs)}`,
 							tone:
 								p.status === "error" || p.overBudget ? "copper" : "gold",
 						});
@@ -651,7 +677,7 @@ export function PipelineHealthD3Panel({
 				.attr("fill", "var(--chart-copper)")
 				.attr("font-size", "10px")
 				.attr("font-family", "var(--font-mono, monospace)")
-				.text(`Degraded SLA (${DEGRADED_LATENCY_THRESHOLD_MS}ms)`);
+				.text(`Slow limit (${DEGRADED_LATENCY_THRESHOLD_MS}ms)`);
 
 			// Stacked stage bars (geometry only; opacity focus synced in-place by Effect 2)
 			stackedSeries.forEach((series) => {
@@ -694,6 +720,7 @@ export function PipelineHealthD3Panel({
 							y: py,
 							title: `${palette.label} · Run #${d.data.runNumber}`,
 							subtitle: formatRelativeSyncAge(d.data.timestamp),
+							exactTimestamp: formatExactTelemetryTimestamp(d.data.timestamp).exactDateTime,
 							primaryValue: `${stageMs}ms`,
 							secondaryMeta: `${Math.round((stageMs / Math.max(1, d.data.totalMs)) * 100)}% of ${formatResyncDuration(d.data.totalMs)} total sync`,
 							tone: d.data.status === "ok" ? "gold" : "copper",
@@ -860,30 +887,62 @@ export function PipelineHealthD3Panel({
 							aria-hidden="true"
 						/>
 						<h2 className="text-base font-semibold tracking-tight text-[var(--accent-gold)]">
-							Pipeline Health
+							Sync Speed &amp; Health
 						</h2>
 						<span aria-hidden="true" className="text-[var(--accent-silver-muted)]">
 							·
 						</span>
 						<span
-							className={`inline-flex items-center gap-1.5 text-xs font-medium ${overallHealthMeta.textClass}`}
+							data-testid="pipeline-health-panel-status"
+							className={`inline-flex items-center gap-2 text-xs font-medium transition-colors duration-250 ${overallHealthMeta.textClass}`}
 						>
 							<span
-								className={`h-1.5 w-1.5 rounded-full ${overallHealthMeta.dotClass}`}
+								className="relative inline-flex h-2 w-2 items-center justify-center shrink-0"
 								aria-hidden="true"
-							/>
-							{overallHealthMeta.label}
+							>
+								<span
+									className={`absolute inset-0 rounded-full ${overallHealthMeta.dotClass} ${
+										isResyncing
+											? "pipeline-pulse-ring-syncing"
+											: healthSummary.overallHealth === "degraded"
+												? "pipeline-pulse-ring-critical"
+												: healthSummary.overallHealth === "elevated"
+													? "pipeline-pulse-ring-warning"
+													: "pipeline-pulse-ring-healthy"
+									} motion-reduce:animate-none`}
+								/>
+								<span
+									className={`relative h-1.5 w-1.5 rounded-full transition-colors duration-250 ${overallHealthMeta.dotClass} ${
+										isResyncing
+											? "pipeline-pulse-core-syncing"
+											: healthSummary.overallHealth === "degraded"
+												? "pipeline-pulse-core-critical"
+												: healthSummary.overallHealth === "elevated"
+													? "pipeline-pulse-core-warning"
+													: "pipeline-pulse-core-healthy"
+									} motion-reduce:animate-none`}
+								/>
+							</span>
+							<span
+								key={`${overallHealthMeta.label}-${isResyncing ? "syncing" : "idle"}`}
+								className="pipeline-state-swap"
+							>
+								{isResyncing ? "Syncing" : overallHealthMeta.label}
+							</span>
 						</span>
 						<span aria-hidden="true" className="text-[var(--accent-silver-muted)]">
 							·
 						</span>
-						<span className="text-xs font-mono tabular-nums text-[var(--accent-silver-muted)]">
+						<span
+							key={`${syncStatusLabel}-${lastSyncedAt}`}
+							className="text-xs font-mono tabular-nums text-[var(--accent-silver-muted)] pipeline-state-swap transition-colors duration-200"
+						>
 							{syncStatusLabel} · {formatRelativeSyncAge(lastSyncedAt)}
 						</span>
 					</div>
 					<p className="text-xs text-[var(--accent-silver-muted)]">
-						Per-stage sync latency distributions with Q1–Q3 spread, median, p95
-						tail, and SLA budget targets.
+						See how long each sync step takes, which step is slowest, and
+						whether speeds stay on target.
 					</p>
 				</div>
 
@@ -902,7 +961,7 @@ export function PipelineHealthD3Panel({
 							<span>
 								{isResyncing
 									? `${resyncProgress?.progressPct ?? 0}% · ${resyncProgress?.stageLabel ?? "Syncing"}`
-									: "Run Sync Sample"}
+									: "Run Speed Test"}
 							</span>
 						</button>
 					)}
@@ -916,37 +975,42 @@ export function PipelineHealthD3Panel({
 						>
 							<Sparkles className="w-3.5 h-3.5 text-[var(--accent-gold)]" aria-hidden="true" />
 							<span>
-								{diagnosingPipeline ? "Diagnosing..." : "AI Diagnose"}
+								{diagnosingPipeline ? "Checking..." : "Smart Check"}
 							</span>
 						</button>
 					)}
 				</div>
 			</div>
 
-			{/* Compact Telemetry & View Controls Bar (Single-Elevation, Zero Orphan Wrapping) */}
+			{/* Compact Telemetry & View Controls Bar */}
 			<div className="px-5 py-3 border-b border-[var(--border-clover)] bg-[var(--surface-clover-dark)] flex flex-col xl:flex-row xl:items-center justify-between gap-3 text-xs">
 				<div className="flex flex-wrap items-center gap-x-5 gap-y-1.5">
 					<div>
-						<span className="text-[var(--accent-silver-muted)]">Median Sync </span>
+						<span className="text-[var(--accent-silver-muted)]">Typical Sync </span>
 						<span className="font-mono tabular-nums font-semibold text-[var(--accent-gold)]">
 							{formatResyncDuration(healthSummary.overallMedianMs)}
 						</span>
 					</div>
 					<div>
-						<span className="text-[var(--accent-silver-muted)]">End-to-End P95 </span>
+						<span className="text-[var(--accent-silver-muted)]">Slowest 5% </span>
 						<span className="font-mono tabular-nums font-semibold text-[var(--accent-silver)]">
 							{formatResyncDuration(healthSummary.overallP95Ms)}
 						</span>
 					</div>
 					<div>
-						<span className="text-[var(--accent-silver-muted)]">Primary Bottleneck </span>
+						<span className="text-[var(--accent-silver-muted)]">Slowest Step </span>
 						<span className="font-medium text-[var(--accent-copper)]">
-							{healthSummary.bottleneckStageLabel ?? "—"}
+							{healthSummary.bottleneckStageId
+								? getFriendlyStageLabel(
+										healthSummary.bottleneckStageId,
+										healthSummary.bottleneckStageLabel ?? "—",
+									)
+								: (healthSummary.bottleneckStageLabel ?? "—")}
 						</span>
 						{healthSummary.bottleneckSharePct > 0 && (
 							<span className="font-mono tabular-nums text-[var(--accent-silver-muted)]">
 								{" "}
-								({healthSummary.bottleneckSharePct}% share)
+								({healthSummary.bottleneckSharePct}% of total)
 							</span>
 						)}
 					</div>
@@ -956,7 +1020,7 @@ export function PipelineHealthD3Panel({
 					{/* Chart View Switcher */}
 					<div
 						role="group"
-						aria-label="Pipeline Health visualization mode"
+						aria-label="Chart view mode"
 						className="inline-flex items-center gap-1 p-1 rounded-lg bg-[var(--surface-control)] border border-[var(--border-clover)]"
 					>
 						<button
@@ -972,7 +1036,7 @@ export function PipelineHealthD3Panel({
 									: "text-[var(--accent-silver-muted)] hover:text-[var(--accent-silver)] border border-transparent"
 							}`}
 						>
-							Stage Distribution
+							By Step
 						</button>
 						<button
 							type="button"
@@ -987,7 +1051,7 @@ export function PipelineHealthD3Panel({
 									: "text-[var(--accent-silver-muted)] hover:text-[var(--accent-silver)] border border-transparent"
 							}`}
 						>
-							Run Breakdown
+							By Run
 						</button>
 					</div>
 
@@ -1003,7 +1067,7 @@ export function PipelineHealthD3Panel({
 								{ id: "healthy", label: "Healthy" },
 								{
 									id: "flagged",
-									label: `Slow / Err (${healthSummary.flaggedRunsCount})`,
+									label: `Slow / Error (${healthSummary.flaggedRunsCount})`,
 								},
 							] as const
 						).map((opt) => {
@@ -1031,14 +1095,14 @@ export function PipelineHealthD3Panel({
 				</div>
 			</div>
 
-			{/* Stage Selector Strip (Keyboard & Touch Accessible Stage Locking) */}
+			{/* Step Selector Strip */}
 			<div className="px-5 py-2 border-b border-[var(--border-clover)]/75 bg-[var(--surface-clover-elevated)] flex flex-wrap items-center justify-between gap-2 text-xs">
 				<span className="text-[11px] text-[var(--accent-silver-muted)]">
-					Inspect Stage
+					Pick a Step
 				</span>
 				<div
 					role="group"
-					aria-label="Inspect individual sync stage"
+					aria-label="Inspect individual sync step"
 					className="flex flex-wrap items-center gap-1.5"
 				>
 					{healthSummary.stages.map((stage) => {
@@ -1068,14 +1132,14 @@ export function PipelineHealthD3Panel({
 									style={{ backgroundColor: swatch }}
 									aria-hidden="true"
 								/>
-								<span>{stage.shortLabel}</span>
+								<span>{getFriendlyStageLabel(stage.stageId, stage.shortLabel)}</span>
 							</button>
 						);
 					})}
 				</div>
 			</div>
 
-			{/* Main Body: 8-Col Interactive D3 Visualization + 4-Col Stage Telemetry Inspector */}
+			{/* Main Body: 8-Col Interactive D3 Visualization + 4-Col Step Details */}
 			<div className="grid grid-cols-1 xl:grid-cols-12 divide-y xl:divide-y-0 xl:divide-x divide-[var(--border-clover)]">
 				{/* Left: Interactive D3 Chart Canvas */}
 				<div
@@ -1091,13 +1155,13 @@ export function PipelineHealthD3Panel({
 						<div className="h-[296px] flex flex-col items-center justify-center text-center px-4">
 							<p className="text-sm font-medium text-[var(--accent-silver)]">
 								{statusFilter === "flagged"
-									? "Zero slow or failed sync runs in this window"
-									: "No pipeline sync telemetry recorded yet"}
+									? "No slow or failed runs found"
+									: "No sync runs recorded yet"}
 							</p>
 							<p className="mt-1 text-xs text-[var(--accent-silver-muted)] max-w-md">
 								{statusFilter === "flagged"
-									? "Every recorded sync run completed within the nominal SLA threshold. Switch back to All Runs to inspect full per-stage distributions."
-									: "Trigger a live sync sample to capture per-stage latency distributions across all 4 backend stages."}
+									? "Every recent sync finished within its speed goal. Switch back to All to see every step."
+									: "Click Run Speed Test to measure how fast each of the 4 sync steps runs."}
 							</p>
 							<div className="mt-4 flex flex-wrap items-center justify-center gap-2.5">
 								{statusFilter !== "all" && (
@@ -1115,7 +1179,7 @@ export function PipelineHealthD3Panel({
 										onClick={onTriggerResync}
 										className="px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-[var(--cta-bg)] text-[var(--cta-ink)] hover:bg-[var(--cta-hover)] transition-colors cursor-pointer"
 									>
-										Run Sync Sample
+										Run Speed Test
 									</button>
 								)}
 							</div>
@@ -1134,10 +1198,11 @@ export function PipelineHealthD3Panel({
 							{tooltip && (
 								<div
 									role="tooltip"
-									className="pointer-events-none absolute z-30 w-60 rounded-lg border border-[var(--border-clover-strong)] bg-[var(--surface-popover)] px-3 py-2 shadow-[var(--shadow-elevated)]"
+									data-testid="pipeline-health-d3-tooltip"
+									className="sparkline-tooltip-enter pointer-events-none absolute z-30 w-64 rounded-lg border border-[var(--border-clover-strong)] bg-[var(--surface-popover)] px-3 py-2 shadow-[var(--shadow-elevated)]"
 									style={{
-										left: `${Math.max(8, Math.min(containerWidth - 248, tooltip.x - 120))}px`,
-										top: `${Math.max(6, tooltip.y - 76)}px`,
+										left: `${Math.max(8, Math.min(containerWidth - 264, tooltip.x - 128))}px`,
+										top: `${Math.max(6, tooltip.y - 92)}px`,
 									}}
 								>
 									<div className="flex items-center justify-between gap-2 text-[11px]">
@@ -1148,6 +1213,12 @@ export function PipelineHealthD3Panel({
 											{tooltip.subtitle}
 										</span>
 									</div>
+									<p
+										data-testid="pipeline-health-d3-exact-timestamp"
+										className="mt-0.5 font-mono tabular-nums text-[10px] text-[var(--accent-silver-muted)]"
+									>
+										{tooltip.exactTimestamp}
+									</p>
 									<p
 										className={`mt-1 font-mono tabular-nums text-sm font-semibold ${
 											tooltip.tone === "copper"
@@ -1172,28 +1243,28 @@ export function PipelineHealthD3Panel({
 												className="inline-block w-3 h-2 rounded-[2px] border border-[var(--chart-gold)] bg-[var(--surface-active)]"
 												aria-hidden="true"
 											/>
-											Q1–Q3 Box
+											Middle Half
 										</span>
 										<span className="inline-flex items-center gap-1.5">
 											<span
 												className="inline-block w-0.5 h-3 bg-[var(--chart-median-tick)]"
 												aria-hidden="true"
 											/>
-											Median (p50)
+											Typical
 										</span>
 										<span className="inline-flex items-center gap-1.5">
 											<span
 												className="inline-block w-2 h-2 rotate-45 border border-[var(--chart-gold)]"
 												aria-hidden="true"
 											/>
-											P95 Tail
+											Slowest 5%
 										</span>
 										<span className="inline-flex items-center gap-1.5">
 											<span
 												className="inline-block w-2 h-2 rounded-full bg-[var(--chart-copper)]"
 												aria-hidden="true"
 											/>
-											Over Budget / Err
+											Over Goal / Error
 										</span>
 									</div>
 								) : (
@@ -1212,22 +1283,22 @@ export function PipelineHealthD3Panel({
 													}}
 													aria-hidden="true"
 												/>
-												{stage.shortLabel}
+												{getFriendlyStageLabel(stage.id, stage.shortLabel)}
 											</span>
 										))}
 									</div>
 								)}
 								<span className="font-mono text-[10px]">
 									{lockedStageId
-										? "Click stage again to unlock"
-										: "Click any stage to lock inspector"}
+										? "Click step again to unlock"
+										: "Click any step to lock details"}
 								</span>
 							</div>
 						</div>
 					)}
 				</div>
 
-				{/* Right: Stage Telemetry Inspector */}
+				{/* Right: Step Details Inspector */}
 				<div className="xl:col-span-4 p-4 sm:p-5 flex flex-col justify-between gap-4 bg-[var(--surface-clover-elevated)]">
 					{activeStage && healthSummary.sampleCount > 0 ? (
 						<>
@@ -1235,13 +1306,13 @@ export function PipelineHealthD3Panel({
 								<div className="flex items-start justify-between gap-3">
 									<div>
 										<p className="text-[11px] font-mono text-[var(--accent-silver-muted)]">
-											Stage Inspector {lockedStageId === activeStage.stageId ? "· Locked" : "· Live Focus"}
+											Step Details {lockedStageId === activeStage.stageId ? "· Locked" : "· Live"}
 										</p>
 										<h3 className="mt-0.5 text-sm font-semibold text-[var(--accent-silver)]">
-											{activeStage.shortLabel}
+											{getFriendlyStageLabel(activeStage.stageId, activeStage.shortLabel)}
 										</h3>
 										<p className="text-xs text-[var(--accent-silver-muted)] mt-0.5">
-											{activeStage.label}
+											{getFriendlyStageDesc(activeStage.stageId, activeStage.label)}
 										</p>
 									</div>
 									<span
@@ -1251,11 +1322,11 @@ export function PipelineHealthD3Panel({
 									</span>
 								</div>
 
-								{/* 6-Metric Percentile Breakdown */}
+								{/* 6-Metric Speed Breakdown */}
 								<div className="grid grid-cols-3 gap-x-3 gap-y-2.5 pt-2.5 border-t border-[var(--border-clover)] text-xs">
 									<div>
 										<p className="text-[11px] text-[var(--accent-silver-muted)]">
-											Min
+											Fastest
 										</p>
 										<p className="font-mono tabular-nums font-medium text-[var(--accent-silver)] mt-0.5">
 											{activeStage.minMs}ms
@@ -1263,7 +1334,7 @@ export function PipelineHealthD3Panel({
 									</div>
 									<div>
 										<p className="text-[11px] text-[var(--accent-silver-muted)]">
-											Q1 (p25)
+											Fast 25%
 										</p>
 										<p className="font-mono tabular-nums font-medium text-[var(--accent-silver)] mt-0.5">
 											{activeStage.q1Ms}ms
@@ -1271,7 +1342,7 @@ export function PipelineHealthD3Panel({
 									</div>
 									<div>
 										<p className="text-[11px] text-[var(--accent-silver-muted)]">
-											Median (p50)
+											Typical
 										</p>
 										<p className="font-mono tabular-nums font-semibold text-[var(--accent-gold)] mt-0.5">
 											{activeStage.medianMs}ms
@@ -1279,7 +1350,7 @@ export function PipelineHealthD3Panel({
 									</div>
 									<div>
 										<p className="text-[11px] text-[var(--accent-silver-muted)]">
-											Q3 (p75)
+											Slow 25%
 										</p>
 										<p className="font-mono tabular-nums font-medium text-[var(--accent-silver)] mt-0.5">
 											{activeStage.q3Ms}ms
@@ -1287,7 +1358,7 @@ export function PipelineHealthD3Panel({
 									</div>
 									<div>
 										<p className="text-[11px] text-[var(--accent-silver-muted)]">
-											P95 Tail
+											Slowest 5%
 										</p>
 										<p
 											className={`font-mono tabular-nums font-semibold mt-0.5 ${
@@ -1301,7 +1372,7 @@ export function PipelineHealthD3Panel({
 									</div>
 									<div>
 										<p className="text-[11px] text-[var(--accent-silver-muted)]">
-											Max
+											Slowest
 										</p>
 										<p className="font-mono tabular-nums font-medium text-[var(--accent-silver)] mt-0.5">
 											{activeStage.maxMs}ms
@@ -1309,14 +1380,14 @@ export function PipelineHealthD3Panel({
 									</div>
 								</div>
 
-								{/* Budget & Share Progress Rule */}
+								{/* Goal & Share Progress Rule */}
 								<div className="pt-2.5 border-t border-[var(--border-clover)] space-y-1.5 text-xs">
 									<div className="flex items-center justify-between gap-2">
 										<span className="text-[var(--accent-silver-muted)]">
-											SLA Budget vs P95
+											Speed Goal
 										</span>
 										<span className="font-mono tabular-nums text-[var(--accent-silver)]">
-											{activeStage.budgetMs}ms target ·{" "}
+											{activeStage.budgetMs}ms goal ·{" "}
 											<span
 												className={
 													activeStage.overBudgetCount > 0
@@ -1330,7 +1401,7 @@ export function PipelineHealthD3Panel({
 									</div>
 									<div className="flex items-center justify-between gap-2">
 										<span className="text-[var(--accent-silver-muted)]">
-											Share of End-to-End Sync
+											Share of Total Time
 										</span>
 										<span className="font-mono tabular-nums text-[var(--accent-gold)] font-medium">
 											{activeStage.shareOfTotalPct}% (avg {activeStage.meanMs}ms)
@@ -1339,10 +1410,20 @@ export function PipelineHealthD3Panel({
 								</div>
 							</div>
 
-							{/* Recent Runs for Active Stage */}
+							{/* Interactive Stage Telemetry Sparkline with Smooth Entry, Exact Timestamp Hover & Live Stream Toggle */}
+							<StageTelemetrySparkline
+								stage={activeStage}
+								hoveredRunId={hoveredRunId}
+								onHoverRunId={setHoveredRunId}
+								liveStreamEnabled={liveStreamEnabled}
+								liveStreamStatus={liveStreamStatus}
+								onToggleLiveStream={onToggleLiveStream}
+							/>
+
+							{/* Recent Runs for Active Step */}
 							<div className="pt-2.5 border-t border-[var(--border-clover)]">
 								<p className="text-[11px] font-medium text-[var(--accent-silver-muted)] mb-2">
-									Latest Runs · {activeStage.shortLabel}
+									Recent Runs · {getFriendlyStageLabel(activeStage.stageId, activeStage.shortLabel)}
 								</p>
 								<div className="space-y-1">
 									{activeStage.points
@@ -1382,8 +1463,8 @@ export function PipelineHealthD3Panel({
 						</>
 					) : (
 						<div className="my-auto text-xs text-[var(--accent-silver-muted)]">
-							Select or trigger a sync run to inspect per-stage quartiles, p95
-							tail latency, and SLA budget adherence.
+							Click Run Speed Test to see how fast each step runs and whether it
+							stays within its speed goal.
 						</div>
 					)}
 				</div>

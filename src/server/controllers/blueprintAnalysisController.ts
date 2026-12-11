@@ -27,7 +27,16 @@ import {
 	type RawSuggestedScenario,
 	type SuggestScenariosResponse,
 } from "../../lib/blueprintTestSuggester.ts";
-import { generateFreeJson, Type } from "../services/geminiClient.ts";
+import {
+	generateFreeJson,
+	isGeminiConfigured,
+	Type,
+} from "../services/geminiClient.ts";
+import {
+	generateLocalBlueprintAnalysis,
+	generateLocalBlueprintAutoFix,
+	generateLocalBlueprintScenarios,
+} from "../services/localKeylessEngine.ts";
 
 const analyzeNodeSchema = z.object({
 	taskId: z.string().min(1).max(80),
@@ -209,6 +218,7 @@ function tryRunSandboxedNodeTestSuite(suite: {
 
 export interface BlueprintAnalysisRouterOptions {
 	generateJson?: typeof generateFreeJson;
+	isGeminiConfigured?: typeof isGeminiConfigured;
 	model?: FreeGeminiModelId;
 }
 
@@ -217,6 +227,9 @@ export function createBlueprintAnalysisRouter(
 ): express.Router {
 	const router = express.Router();
 	const runJsonModel = options.generateJson ?? generateFreeJson;
+	const checkGeminiConfigured =
+		options.isGeminiConfigured ?? isGeminiConfigured;
+	const hasCustomGenerator = Boolean(options.generateJson);
 	const model = options.model ?? DEFAULT_FAST_MODEL;
 
 	router.post("/analyze-node", async (req, res) => {
@@ -248,6 +261,22 @@ export function createBlueprintAnalysisRouter(
 		);
 
 		try {
+			if (!hasCustomGenerator && !checkGeminiConfigured()) {
+				const localRaw = generateLocalBlueprintAnalysis(
+					staticContext,
+					diff,
+					payload.filePath,
+				);
+				const normalized: BlueprintAiAnalysisResult =
+					normalizeBlueprintAiAnalysis(localRaw, {
+						staticContext,
+						diff,
+						model,
+					});
+				res.json(normalized);
+				return;
+			}
+
 			const { data, model: usedModel } =
 				await runJsonModel<RawBlueprintAiAnalysis>({
 					model,
@@ -320,27 +349,40 @@ export function createBlueprintAnalysisRouter(
 			buildAutoFixCoveragePrompt(payload);
 
 		try {
-			const { data, model: usedModel } = await runJsonModel<RawAutoFixPayload>({
-				model,
-				systemInstruction,
-				userPrompt,
-				responseSchema: {
-					type: Type.OBJECT,
-					properties: {
-						appendedTestCode: {
-							type: Type.STRING,
-							description:
-								"Clean runnable unit test code targeting the uncovered logic block, ready to append to the test file.",
-						},
-						coveredSymbols: {
-							type: Type.ARRAY,
-							items: { type: Type.STRING },
-						},
-						summary: { type: Type.STRING },
-					},
-					required: ["appendedTestCode", "coveredSymbols", "summary"],
-				},
-			});
+			const { data, model: usedModel } =
+				!hasCustomGenerator && !checkGeminiConfigured()
+					? {
+							model,
+							data: generateLocalBlueprintAutoFix({
+								filePath: payload.filePath,
+								currentCode: payload.currentCode,
+								uncoveredSymbols: payload.uncoveredSymbols,
+								language,
+								framework,
+								testPath,
+							}),
+						}
+					: await runJsonModel<RawAutoFixPayload>({
+							model,
+							systemInstruction,
+							userPrompt,
+							responseSchema: {
+								type: Type.OBJECT,
+								properties: {
+									appendedTestCode: {
+										type: Type.STRING,
+										description:
+											"Clean runnable unit test code targeting the uncovered logic block, ready to append to the test file.",
+									},
+									coveredSymbols: {
+										type: Type.ARRAY,
+										items: { type: Type.STRING },
+									},
+									summary: { type: Type.STRING },
+								},
+								required: ["appendedTestCode", "coveredSymbols", "summary"],
+							},
+						});
 
 			const generatedCode = data.appendedTestCode?.trim() ?? "";
 			if (!generatedCode) {
@@ -447,48 +489,56 @@ export function createBlueprintAnalysisRouter(
 
 		try {
 			const { data, model: usedModel } =
-				await runJsonModel<RawSuggestScenariosPayload>({
-					model,
-					systemInstruction,
-					userPrompt,
-					responseSchema: {
-						type: Type.OBJECT,
-						properties: {
-							scenarios: {
-								type: Type.ARRAY,
-								items: {
-									type: Type.OBJECT,
-									properties: {
-										title: { type: Type.STRING },
-										targetSymbol: { type: Type.STRING },
-										category: {
-											type: Type.STRING,
-											enum: [
-												"boundary",
-												"malformed",
-												"empty",
-												"concurrency",
-												"security",
-												"regression",
+				!hasCustomGenerator && !checkGeminiConfigured()
+					? {
+							model,
+							data: generateLocalBlueprintScenarios({
+								filePath: payload.filePath,
+								currentCode: payload.currentCode,
+							}),
+						}
+					: await runJsonModel<RawSuggestScenariosPayload>({
+							model,
+							systemInstruction,
+							userPrompt,
+							responseSchema: {
+								type: Type.OBJECT,
+								properties: {
+									scenarios: {
+										type: Type.ARRAY,
+										items: {
+											type: Type.OBJECT,
+											properties: {
+												title: { type: Type.STRING },
+												targetSymbol: { type: Type.STRING },
+												category: {
+													type: Type.STRING,
+													enum: [
+														"boundary",
+														"malformed",
+														"empty",
+														"concurrency",
+														"security",
+														"regression",
+													],
+												},
+												sampleInput: { type: Type.STRING },
+												expectedBehavior: { type: Type.STRING },
+											},
+											required: [
+												"title",
+												"targetSymbol",
+												"category",
+												"sampleInput",
+												"expectedBehavior",
 											],
 										},
-										sampleInput: { type: Type.STRING },
-										expectedBehavior: { type: Type.STRING },
 									},
-									required: [
-										"title",
-										"targetSymbol",
-										"category",
-										"sampleInput",
-										"expectedBehavior",
-									],
+									summary: { type: Type.STRING },
 								},
+								required: ["scenarios", "summary"],
 							},
-							summary: { type: Type.STRING },
-						},
-						required: ["scenarios", "summary"],
-					},
-				});
+						});
 
 			const generatedAt = new Date().toISOString();
 			const scenarios = normalizeSuggestedScenarios(data.scenarios ?? [], {

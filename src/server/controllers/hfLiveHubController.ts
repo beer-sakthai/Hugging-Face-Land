@@ -51,15 +51,23 @@ interface CacheEntry {
 	payload: HfLiveHubResponse;
 }
 
-const responseCache = new Map<string, CacheEntry>();
+export interface HfLiveHubControllerDeps {
+	fetchImpl: typeof fetch;
+	now: () => number;
+}
 
-function setCache(key: string, payload: HfLiveHubResponse): void {
-	if (responseCache.size >= MAX_CACHE_ENTRIES) {
-		const oldestKey = responseCache.keys().next().value;
-		if (oldestKey) responseCache.delete(oldestKey);
+function setCache(
+	cache: Map<string, CacheEntry>,
+	key: string,
+	payload: HfLiveHubResponse,
+	now: () => number,
+): void {
+	if (cache.size >= MAX_CACHE_ENTRIES) {
+		const oldestKey = cache.keys().next().value;
+		if (oldestKey) cache.delete(oldestKey);
 	}
-	responseCache.set(key, {
-		expiresAt: Date.now() + CACHE_TTL_MS,
+	cache.set(key, {
+		expiresAt: now() + CACHE_TTL_MS,
 		payload,
 	});
 }
@@ -94,18 +102,25 @@ function buildAllowlistedHfApiUrl(
 	return url;
 }
 
-async function fetchLiveFromHuggingFace(params: {
-	kind: HfHubKind;
-	sort: HfHubSort;
-	search: string;
-	filter: string;
-	limit: number;
-	bypassCache?: boolean;
-}): Promise<HfLiveHubResponse> {
+async function fetchLiveFromHuggingFace(
+	params: {
+		kind: HfHubKind;
+		sort: HfHubSort;
+		search: string;
+		filter: string;
+		limit: number;
+		bypassCache?: boolean;
+	},
+	runtime: {
+		cache: Map<string, CacheEntry>;
+		fetchImpl: typeof fetch;
+		now: () => number;
+	},
+): Promise<HfLiveHubResponse> {
 	const cacheKey = `${params.kind}|${params.sort}|${params.search.toLowerCase()}|${params.filter.toLowerCase()}|${params.limit}`;
 	if (!params.bypassCache) {
-		const cached = responseCache.get(cacheKey);
-		if (cached && cached.expiresAt > Date.now()) {
+		const cached = runtime.cache.get(cacheKey);
+		if (cached && cached.expiresAt > runtime.now()) {
 			return { ...cached.payload, cached: true };
 		}
 	}
@@ -127,7 +142,7 @@ async function fetchLiveFromHuggingFace(params: {
 		headers.Authorization = `Bearer ${token}`;
 	}
 
-	const upstream = await fetch(url, {
+	const upstream = await runtime.fetchImpl(url, {
 		method: "GET",
 		headers,
 		signal: AbortSignal.timeout(7000),
@@ -177,16 +192,23 @@ async function fetchLiveFromHuggingFace(params: {
 		sort: params.sort,
 		query: params.search,
 		filter: params.filter || null,
-		fetchedAt: new Date().toISOString(),
+		fetchedAt: new Date(runtime.now()).toISOString(),
 		cached: false,
 		items,
 	};
 
-	setCache(cacheKey, payload);
+	setCache(runtime.cache, cacheKey, payload, runtime.now);
 	return payload;
 }
 
-export function createHfLiveHubRouter(): express.Router {
+export function createHfLiveHubRouter(
+	deps: Partial<HfLiveHubControllerDeps> = {},
+): express.Router {
+	const runtime = {
+		cache: new Map<string, CacheEntry>(),
+		fetchImpl: deps.fetchImpl ?? fetch,
+		now: deps.now ?? Date.now,
+	};
 	const router = express.Router();
 
 	router.get("/hub", async (req, res) => {
@@ -202,14 +224,17 @@ export function createHfLiveHubRouter(): express.Router {
 		}
 
 		try {
-			const data = await fetchLiveFromHuggingFace({
-				kind: parsed.data.kind,
-				sort: parsed.data.sort,
-				search: parsed.data.search,
-				filter: parsed.data.filter,
-				limit: parsed.data.limit,
-				bypassCache: parsed.data.refresh === "1",
-			});
+			const data = await fetchLiveFromHuggingFace(
+				{
+					kind: parsed.data.kind,
+					sort: parsed.data.sort,
+					search: parsed.data.search,
+					filter: parsed.data.filter,
+					limit: parsed.data.limit,
+					bypassCache: parsed.data.refresh === "1",
+				},
+				runtime,
+			);
 			res.json(data);
 		} catch {
 			res.status(502).json({
@@ -236,13 +261,16 @@ export function createHfLiveHubRouter(): express.Router {
 
 		const spec = mapEcosystemToolToHubQuery(parsedId.data);
 		try {
-			const data = await fetchLiveFromHuggingFace({
-				kind: spec.kind,
-				sort: spec.sort,
-				search: spec.search ?? "",
-				filter: spec.filter ?? "",
-				limit: 4,
-			});
+			const data = await fetchLiveFromHuggingFace(
+				{
+					kind: spec.kind,
+					sort: spec.sort,
+					search: spec.search ?? "",
+					filter: spec.filter ?? "",
+					limit: 4,
+				},
+				runtime,
+			);
 			res.json({
 				toolId: parsedId.data,
 				label: spec.label,

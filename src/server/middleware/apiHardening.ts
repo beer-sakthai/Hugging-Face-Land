@@ -1,7 +1,132 @@
 import crypto from "crypto";
+import zlib from "node:zlib";
 import type { ErrorRequestHandler, Request, RequestHandler, Response } from "express";
 
 const SAFE_REQUEST_ID_PATTERN = /^[a-zA-Z0-9._-]{4,64}$/;
+
+const COMPRESSIBLE_CONTENT_TYPE =
+	/^(text\/(?!event-stream)|application\/(json|javascript|xml|xhtml\+xml|x-javascript)|image\/svg\+xml)/i;
+
+export type SupportedCompressionEncoding = "br" | "gzip" | null;
+
+export function selectPreferredEncoding(
+	acceptEncodingHeader: unknown,
+): SupportedCompressionEncoding {
+	if (typeof acceptEncodingHeader !== "string" || !acceptEncodingHeader.trim()) {
+		return null;
+	}
+	const normalized = acceptEncodingHeader.toLowerCase();
+	if (/\bbr\b/.test(normalized) && !/\bbr\s*;\s*q=0(?:\.0+)?\b/.test(normalized)) {
+		return "br";
+	}
+	if (/\bgzip\b/.test(normalized) && !/\bgzip\s*;\s*q=0(?:\.0+)?\b/.test(normalized)) {
+		return "gzip";
+	}
+	return null;
+}
+
+export function createResponseCompressionMiddleware(options?: {
+	minBytes?: number;
+}): RequestHandler {
+	const minBytes = Math.max(256, options?.minBytes ?? 1024);
+
+	return (req: Request, res: Response, next) => {
+		if (req.method === "HEAD") {
+			next();
+			return;
+		}
+
+		const encoding = selectPreferredEncoding(req.headers["accept-encoding"]);
+		if (!encoding) {
+			next();
+			return;
+		}
+
+		const originalSend = res.send.bind(res);
+		const originalJson = res.json.bind(res);
+
+		const compressAndSend = (body: unknown): Response => {
+			if (res.headersSent) {
+				return originalSend(body);
+			}
+			const statusCode = res.statusCode;
+			if (statusCode === 204 || statusCode === 304) {
+				return originalSend(body);
+			}
+			if (res.getHeader("content-encoding")) {
+				return originalSend(body);
+			}
+
+			const contentType = String(res.getHeader("content-type") ?? "");
+			if (!COMPRESSIBLE_CONTENT_TYPE.test(contentType)) {
+				return originalSend(body);
+			}
+
+			let rawBuffer: Buffer;
+			if (Buffer.isBuffer(body)) {
+				rawBuffer = body;
+			} else if (typeof body === "string") {
+				rawBuffer = Buffer.from(body, "utf8");
+			} else {
+				return originalSend(body);
+			}
+
+			if (rawBuffer.byteLength < minBytes) {
+				return originalSend(body);
+			}
+
+			try {
+				const compressed =
+					encoding === "br"
+						? zlib.brotliCompressSync(rawBuffer, {
+								params: {
+									[zlib.constants.BROTLI_PARAM_QUALITY]: 4,
+								},
+							})
+						: zlib.gzipSync(rawBuffer, { level: 6 });
+
+				// Only send compressed payload if it actually saves bytes
+				if (compressed.byteLength >= rawBuffer.byteLength) {
+					return originalSend(body);
+				}
+
+				const existingVary = String(res.getHeader("vary") ?? "");
+				if (!existingVary.toLowerCase().includes("accept-encoding")) {
+					res.setHeader(
+						"Vary",
+						existingVary ? `${existingVary}, Accept-Encoding` : "Accept-Encoding",
+					);
+				}
+				res.setHeader("Content-Encoding", encoding);
+				res.setHeader("Content-Length", String(compressed.byteLength));
+				return originalSend(compressed);
+			} catch {
+				return originalSend(body);
+			}
+		};
+
+		res.json = ((payload: unknown) => {
+			if (!res.getHeader("content-type")) {
+				res.setHeader("Content-Type", "application/json; charset=utf-8");
+			}
+			try {
+				const serialized = JSON.stringify(payload);
+				return compressAndSend(serialized);
+			} catch {
+				return originalJson(payload);
+			}
+		}) as Response["json"];
+
+		res.send = ((body?: unknown) => {
+			if (typeof body === "string" || Buffer.isBuffer(body)) {
+				return compressAndSend(body);
+			}
+			return originalSend(body);
+		}) as Response["send"];
+
+		next();
+	};
+}
 
 export function resolveRequestId(headerValue: unknown): string {
   if (typeof headerValue === "string") {

@@ -13,9 +13,9 @@ interface CommandPaletteModalProps {
 }
 
 function kindLabel(kind: CommandItemKind): string {
-	if (kind === "workspace") return "Workspace";
+	if (kind === "workspace") return "Page";
 	if (kind === "action") return "Quick Action";
-	return "HF Library";
+	return "HF Tool";
 }
 
 function kindTextClass(kind: CommandItemKind): string {
@@ -29,9 +29,9 @@ const KIND_FILTER_OPTIONS: Array<{
 	label: string;
 }> = [
 	{ id: "all", label: "All" },
-	{ id: "workspace", label: "Workspaces" },
+	{ id: "workspace", label: "Pages" },
 	{ id: "action", label: "Actions" },
-	{ id: "tool", label: "HF Libraries" },
+	{ id: "tool", label: "HF Tools" },
 ];
 
 export function CommandPaletteModal({
@@ -160,7 +160,7 @@ export function CommandPaletteModal({
 							setQuery(e.target.value);
 							setActiveIndex(0);
 						}}
-						placeholder="Jump to any HF tool, workspace, or quick action..."
+						placeholder="Search any page, Hugging Face tool, or quick action..."
 						className="flex-1 bg-transparent text-sm text-[var(--accent-silver-brighter)] placeholder:text-[var(--accent-silver-muted)] focus:outline-none"
 					/>
 					{query.length > 0 && (
@@ -236,11 +236,10 @@ export function CommandPaletteModal({
 					{results.length === 0 ? (
 						<div className="px-5 py-8 text-center">
 							<p className="text-sm text-[var(--accent-silver)]">
-								No matching libraries, workspaces, or actions
+								Nothing matched your search
 							</p>
 							<p className="text-xs text-[var(--accent-silver-muted)] mt-1">
-								Try searching for Transformers, Xet, Maintenance, or Dashboard
-								Migration.
+								Try typing Transformers, Learn, Maintenance, or Sync.
 							</p>
 							{(query.trim().length > 0 || kindFilter !== "all") && (
 								<button
@@ -253,7 +252,7 @@ export function CommandPaletteModal({
 									}}
 									className="mt-3 px-3 py-1.5 rounded-md border border-[var(--border-clover-strong)] bg-[var(--surface-control)] text-xs font-medium text-[var(--accent-gold)] hover:bg-[var(--surface-active)] cursor-pointer transition-colors"
 								>
-									Show All Commands
+									Show Everything
 								</button>
 							)}
 						</div>
@@ -319,9 +318,9 @@ export function CommandPaletteModal({
 							className="w-3 h-3 text-[var(--accent-gold)]"
 							aria-hidden="true"
 						/>
-						<span>Enter to select · Up/Down/Home/End</span>
+						<span>Enter to open · Arrow keys to move</span>
 					</span>
-					<span>⌘K or / anytime · Esc to close</span>
+					<span>Press ⌘K or / anytime · Esc to close</span>
 				</div>
 			</div>
 		</div>

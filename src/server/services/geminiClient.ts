@@ -55,7 +55,18 @@ function isRetryableTransientError(err: unknown): boolean {
 	return status === 502 || status === 503 || status === 504;
 }
 
-async function withTransientRetry<T>(fn: () => Promise<T>, maxAttempts = 2): Promise<T> {
+export interface GeminiClientLike {
+	models: Pick<
+		GoogleGenAI["models"],
+		"generateContent" | "generateContentStream"
+	>;
+}
+
+async function withTransientRetry<T>(
+	fn: () => Promise<T>,
+	maxAttempts = 2,
+	retryDelayMs = 450,
+): Promise<T> {
 	let lastErr: unknown;
 	for (let attempt = 1; attempt <= maxAttempts; attempt++) {
 		try {
@@ -63,7 +74,11 @@ async function withTransientRetry<T>(fn: () => Promise<T>, maxAttempts = 2): Pro
 		} catch (err) {
 			lastErr = err;
 			if (attempt < maxAttempts && isRetryableTransientError(err)) {
-				await new Promise((resolve) => setTimeout(resolve, 450 * attempt));
+				if (retryDelayMs > 0) {
+					await new Promise((resolve) =>
+						setTimeout(resolve, retryDelayMs * attempt),
+					);
+				}
 				continue;
 			}
 			throw err;
@@ -76,21 +91,26 @@ export async function generateFreeText(params: {
 	model?: FreeGeminiModelId;
 	systemInstruction: string;
 	userPrompt: string;
+	client?: GeminiClientLike;
+	retryDelayMs?: number;
 }): Promise<{ text: string; model: FreeGeminiModelId }> {
 	const model = params.model ?? DEFAULT_REASONING_MODEL;
 	if (!isAllowedFreeGeminiModel(model)) {
 		throw new Error(`Model "${model}" is outside the free-tier allowlist.`);
 	}
-	const ai = getGeminiClient();
-	const response = await withTransientRetry(() =>
-		ai.models.generateContent({
-			model,
-			contents: params.userPrompt,
-			config: {
-				systemInstruction: params.systemInstruction,
-				thinkingConfig: getThinkingConfigForModel(model),
-			},
-		}),
+	const ai = params.client ?? getGeminiClient();
+	const response = await withTransientRetry(
+		() =>
+			ai.models.generateContent({
+				model,
+				contents: params.userPrompt,
+				config: {
+					systemInstruction: params.systemInstruction,
+					thinkingConfig: getThinkingConfigForModel(model),
+				},
+			}),
+		2,
+		params.retryDelayMs ?? 450,
 	);
 
 	const text = response.text?.trim() ?? "";
@@ -105,23 +125,28 @@ export async function generateFreeJson<T>(params: {
 	systemInstruction: string;
 	userPrompt: string;
 	responseSchema: Schema;
+	client?: GeminiClientLike;
+	retryDelayMs?: number;
 }): Promise<{ data: T; model: FreeGeminiModelId }> {
 	const model = params.model ?? DEFAULT_REASONING_MODEL;
 	if (!isAllowedFreeGeminiModel(model)) {
 		throw new Error(`Model "${model}" is outside the free-tier allowlist.`);
 	}
-	const ai = getGeminiClient();
-	const response = await withTransientRetry(() =>
-		ai.models.generateContent({
-			model,
-			contents: params.userPrompt,
-			config: {
-				systemInstruction: params.systemInstruction,
-				responseMimeType: "application/json",
-				responseSchema: params.responseSchema,
-				thinkingConfig: getThinkingConfigForModel(model),
-			},
-		}),
+	const ai = params.client ?? getGeminiClient();
+	const response = await withTransientRetry(
+		() =>
+			ai.models.generateContent({
+				model,
+				contents: params.userPrompt,
+				config: {
+					systemInstruction: params.systemInstruction,
+					responseMimeType: "application/json",
+					responseSchema: params.responseSchema,
+					thinkingConfig: getThinkingConfigForModel(model),
+				},
+			}),
+		2,
+		params.retryDelayMs ?? 450,
 	);
 
 	const rawText = response.text?.trim() ?? "";
@@ -141,6 +166,7 @@ export async function streamFreeModel(params: {
 	model: FreeGeminiModelId;
 	prompt: string;
 	onDelta: (delta: string) => void;
+	client?: GeminiClientLike;
 }): Promise<{
 	ttftMs: number;
 	totalLatencyMs: number;
@@ -150,7 +176,7 @@ export async function streamFreeModel(params: {
 	if (!isAllowedFreeGeminiModel(model)) {
 		throw new Error(`Model "${model}" is outside the free-tier allowlist.`);
 	}
-	const ai = getGeminiClient();
+	const ai = params.client ?? getGeminiClient();
 	const startedAt = Date.now();
 	let ttftMs = 0;
 	let accumulatedChars = 0;

@@ -1,25 +1,79 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { Suspense, lazy, useCallback, useEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowUp, Command } from "lucide-react";
-import { HfOverviewView } from "./components/hf/HfOverviewView";
-import { HfBlueprintView } from "./components/hf/HfBlueprintView";
-import { HfDataTrainView } from "./components/hf/HfDataTrainView";
-import { HfInferenceLabView } from "./components/hf/HfInferenceLabView";
-import { FamilyLinkTreeView } from "./components/hf/FamilyLinkTreeView";
-import { SpatialBlenderStudioView } from "./components/hf/SpatialBlenderStudioView";
-import { HfDesignStudioView } from "./components/hf/HfDesignStudioView";
 import { DashboardMigrationView } from "./components/hf/DashboardMigrationView";
-import { DesignDocsStudioView } from "./components/hf/DesignDocsStudioView";
-import { HfEcosystemHubView } from "./components/hf/HfEcosystemHubView";
 import { PipelineStatusIndicator } from "./components/hf/PipelineStatusIndicator";
 import { PipelineResyncProgress } from "./components/hf/PipelineResyncProgress";
 import { FooterResyncSparkline } from "./components/hf/FooterResyncSparkline";
 import { FooterQuickActionsMenu } from "./components/hf/FooterQuickActionsMenu";
 import { ThemeSwitcher } from "./components/hf/ThemeSwitcher";
-import { CommandPaletteModal } from "./components/hf/CommandPaletteModal";
 import { UxToastRack, type UxToastItem } from "./components/hf/UxToastRack";
-import { QaAndShipView } from "./components/qa/QaAndShipView";
-import { HfLearnAcademyView } from "./components/course/HfLearnAcademyView";
+import {
+	WorkspaceErrorBoundary,
+	WorkspaceLoadingFallback,
+} from "./components/hf/WorkspaceErrorBoundary";
+import { apiRequestJson } from "./lib/apiClient";
+
+const HfOverviewView = lazy(() =>
+	import("./components/hf/HfOverviewView").then((m) => ({
+		default: m.HfOverviewView,
+	})),
+);
+const HfBlueprintView = lazy(() =>
+	import("./components/hf/HfBlueprintView").then((m) => ({
+		default: m.HfBlueprintView,
+	})),
+);
+const HfDataTrainView = lazy(() =>
+	import("./components/hf/HfDataTrainView").then((m) => ({
+		default: m.HfDataTrainView,
+	})),
+);
+const HfInferenceLabView = lazy(() =>
+	import("./components/hf/HfInferenceLabView").then((m) => ({
+		default: m.HfInferenceLabView,
+	})),
+);
+const FamilyLinkTreeView = lazy(() =>
+	import("./components/hf/FamilyLinkTreeView").then((m) => ({
+		default: m.FamilyLinkTreeView,
+	})),
+);
+const SpatialBlenderStudioView = lazy(() =>
+	import("./components/hf/SpatialBlenderStudioView").then((m) => ({
+		default: m.SpatialBlenderStudioView,
+	})),
+);
+const HfDesignStudioView = lazy(() =>
+	import("./components/hf/HfDesignStudioView").then((m) => ({
+		default: m.HfDesignStudioView,
+	})),
+);
+const DesignDocsStudioView = lazy(() =>
+	import("./components/hf/DesignDocsStudioView").then((m) => ({
+		default: m.DesignDocsStudioView,
+	})),
+);
+const HfEcosystemHubView = lazy(() =>
+	import("./components/hf/HfEcosystemHubView").then((m) => ({
+		default: m.HfEcosystemHubView,
+	})),
+);
+const QaAndShipView = lazy(() =>
+	import("./components/qa/QaAndShipView").then((m) => ({
+		default: m.QaAndShipView,
+	})),
+);
+const HfLearnAcademyView = lazy(() =>
+	import("./components/course/HfLearnAcademyView").then((m) => ({
+		default: m.HfLearnAcademyView,
+	})),
+);
+const CommandPaletteModal = lazy(() =>
+	import("./components/hf/CommandPaletteModal").then((m) => ({
+		default: m.CommandPaletteModal,
+	})),
+);
 import {
 	DEFAULT_CHECKLIST_STATE,
 	DEFAULT_HF_IDENTITY,
@@ -103,17 +157,22 @@ import {
 	ESTIMATED_RESYNC_MS,
 	MAX_RESYNC_RETRIES,
 	RESYNC_ERROR_LOG_STORAGE_KEY,
+	TELEMETRY_STREAM_ENABLED_STORAGE_KEY,
 	appendResyncErrorLog,
 	applyQuickActionUpdate,
 	computeInterpolatedResyncProgress,
 	computeResyncRetryDecision,
 	formatResyncDuration,
 	mergeResyncErrorLogs,
+	mergeStreamedQuickActionsState,
 	normalizeResyncErrorLog,
+	parseTelemetryStreamEvent,
+	parseTelemetryStreamPreference,
 	type PipelineSyncStatus,
 	type QuickActionsState,
 	type ResyncErrorLogEntry,
 	type ResyncProgressState,
+	type TelemetryStreamStatus,
 } from "./lib/quickActionsEngine";
 import type { CommandPaletteItem } from "./lib/uxNavigationEngine";
 import {
@@ -172,7 +231,6 @@ function App() {
 	const [activeLessonId, setActiveLessonId] =
 		useState<CourseLessonId>("ch1-1");
 	const [activeTaskId, setActiveTaskId] = useState<string>("task-1");
-	const [loading, setLoading] = useState(true);
 	const [errorBanner, setErrorBanner] = useState<string | null>(null);
 
 	const toastTimersRef = useRef<
@@ -334,17 +392,84 @@ function App() {
 	const { data: quickActionsData, isError: quickActionsError } =
 		useQuery<QuickActionsState>({
 			queryKey: ["quick-actions-state"],
-			queryFn: async () => {
-				const res = await fetch("/api/quick-actions/state");
-				if (!res.ok) throw new Error("Failed to fetch quick actions state");
-				return (await res.json()) as QuickActionsState;
-			},
+			queryFn: ({ signal }) =>
+				apiRequestJson<QuickActionsState>("/api/quick-actions/state", {
+					signal,
+				}),
 			placeholderData: DEFAULT_QUICK_ACTIONS_STATE,
 		});
 
 	const quickActionsState: QuickActionsState = quickActionsError
 		? { ...(quickActionsData ?? DEFAULT_QUICK_ACTIONS_STATE), syncStatus: "offline" }
 		: (quickActionsData ?? DEFAULT_QUICK_ACTIONS_STATE);
+
+	const [liveStreamEnabled, setLiveStreamEnabled] = useState<boolean>(() => {
+		try {
+			return parseTelemetryStreamPreference(
+				window.localStorage.getItem(TELEMETRY_STREAM_ENABLED_STORAGE_KEY),
+				false,
+			);
+		} catch {
+			return false;
+		}
+	});
+	const [streamConnectionStatus, setStreamConnectionStatus] =
+		useState<Exclude<TelemetryStreamStatus, "paused">>("connecting");
+
+	const effectiveLiveStreamStatus: TelemetryStreamStatus = liveStreamEnabled
+		? streamConnectionStatus
+		: "paused";
+
+	const handleToggleLiveStream = useCallback(() => {
+		setLiveStreamEnabled((prev) => {
+			const next = !prev;
+			try {
+				window.localStorage.setItem(
+					TELEMETRY_STREAM_ENABLED_STORAGE_KEY,
+					String(next),
+				);
+			} catch {
+				// ignore storage quota errors
+			}
+			if (next) {
+				setStreamConnectionStatus("connecting");
+			}
+			return next;
+		});
+	}, []);
+
+	useEffect(() => {
+		if (!liveStreamEnabled || typeof EventSource === "undefined") {
+			return;
+		}
+		const source = new EventSource("/api/quick-actions/telemetry/stream");
+
+		source.onopen = () => {
+			setStreamConnectionStatus("live");
+		};
+
+		source.onmessage = (event) => {
+			const parsed = parseTelemetryStreamEvent(event.data);
+			if (!parsed) return;
+			setStreamConnectionStatus("live");
+			queryClient.setQueryData<QuickActionsState>(
+				["quick-actions-state"],
+				(prev) =>
+					mergeStreamedQuickActionsState(
+						prev ?? DEFAULT_QUICK_ACTIONS_STATE,
+						parsed.state,
+					),
+			);
+		};
+
+		source.onerror = () => {
+			setStreamConnectionStatus("reconnecting");
+		};
+
+		return () => {
+			source.close();
+		};
+	}, [liveStreamEnabled, queryClient]);
 
 	const [localErrorLog, setLocalErrorLog] = useState<ResyncErrorLogEntry[]>(() => {
 		try {
@@ -396,29 +521,25 @@ function App() {
 	}, [quickActionsState.autoRetryOnFailure]);
 
 	const quickActionsMutation = useMutation({
-		mutationFn: async (patch: {
+		mutationFn: (patch: {
 			maintenanceMode?: boolean;
 			syncStatus?: PipelineSyncStatus;
 			autoSyncEnabled?: boolean;
 			autoRetryOnFailure?: boolean;
 			resyncNow?: boolean;
 			clearErrorLog?: boolean;
-		}) => {
-			const res = await fetch("/api/quick-actions/state", {
+		}) =>
+			apiRequestJson<QuickActionsState>("/api/quick-actions/state", {
 				method: "PATCH",
-				headers: { "Content-Type": "application/json" },
 				body: JSON.stringify(patch),
-			});
-			if (!res.ok) throw new Error("Failed to update quick actions state");
-			return (await res.json()) as QuickActionsState;
-		},
+			}),
 		onSuccess: (next, variables) => {
 			queryClient.setQueryData(["quick-actions-state"], next);
 			if (variables.clearErrorLog) {
 				persistLocalErrorLog([]);
 				pendingFailedResyncsRef.current = [];
 				pushToast({
-					message: "Pipeline error history cleared",
+					message: "Error history cleared",
 					tone: "silver",
 				});
 				return;
@@ -431,7 +552,7 @@ function App() {
 					queryKey: ["hf-ecosystem-stack"],
 				});
 				pushToast({
-					message: "Backend data pipelines resynced",
+					message: "Dashboard data refreshed",
 					tone: "gold",
 				});
 				return;
@@ -439,8 +560,8 @@ function App() {
 			if (typeof variables.maintenanceMode === "boolean") {
 				pushToast({
 					message: variables.maintenanceMode
-						? "Maintenance mode enabled"
-						: "Maintenance mode disabled",
+						? "Maintenance mode turned on"
+						: "Maintenance mode turned off",
 					tone: variables.maintenanceMode ? "copper" : "gold",
 				});
 				return;
@@ -453,7 +574,7 @@ function App() {
 							? "Reconnecting"
 							: "Offline";
 				pushToast({
-					message: `Pipeline status set to ${statusLabel}`,
+					message: `Connection set to ${statusLabel}`,
 					tone: variables.syncStatus === "synced" ? "gold" : "copper",
 				});
 				return;
@@ -461,8 +582,8 @@ function App() {
 			if (typeof variables.autoSyncEnabled === "boolean") {
 				pushToast({
 					message: variables.autoSyncEnabled
-						? "Background auto-sync resumed"
-						: "Background auto-sync paused",
+						? "Auto-refresh turned on"
+						: "Auto-refresh paused",
 					tone: "silver",
 				});
 				return;
@@ -470,15 +591,15 @@ function App() {
 			if (typeof variables.autoRetryOnFailure === "boolean") {
 				pushToast({
 					message: variables.autoRetryOnFailure
-						? "Auto-retry on failure enabled"
-						: "Auto-retry on failure disabled",
+						? "Automatic retry turned on"
+						: "Automatic retry turned off",
 					tone: variables.autoRetryOnFailure ? "gold" : "silver",
 				});
 			}
 		},
 		onError: () => {
 			pushToast({
-				message: "Unable to save pipeline setting — check server connection",
+				message: "Could not save setting — check your connection",
 				tone: "copper",
 			});
 		},
@@ -714,8 +835,8 @@ function App() {
 				pushToast({
 					message:
 						attempt > 0
-							? `Re-sync recovered on retry ${attempt} in ${formatResyncDuration(completedMs)}`
-							: `Backend pipelines re-synced in ${formatResyncDuration(completedMs)}`,
+							? `Refresh succeeded on retry ${attempt} (${formatResyncDuration(completedMs)})`
+							: `Data refreshed in ${formatResyncDuration(completedMs)}`,
 					tone: "gold",
 				});
 
@@ -858,7 +979,7 @@ function App() {
 				setEcosystemInspectorMode("tool");
 				setEcosystemFocusNonce((prev) => prev + 1);
 				pushToast({
-					message: `Opened ${item.title} dossier`,
+					message: `Opened ${item.title} details`,
 					tone: "gold",
 				});
 				return;
@@ -990,90 +1111,118 @@ function App() {
 	);
 	const [spatialBusy, setSpatialBusy] = useState(false);
 
-	const loadState = useCallback(async () => {
-		try {
-			const [
-				hfRes,
-				qaRes,
-				auditRes,
-				bizRes,
-				courseRes,
-				learnRes,
-				familyRes,
-				spatialRes,
-			] = await Promise.all([
-				fetch("/api/hf/state"),
-				fetch("/api/qa/state"),
-				fetch("/api/audit/state"),
-				fetch("/api/bizops/state"),
-				fetch("/api/course/state"),
-				fetch("/api/learn/state"),
-				fetch("/api/hf/family-tree"),
-				fetch("/api/hf/spatial-layout"),
-			]);
-			if (
-				!hfRes.ok ||
-				!qaRes.ok ||
-				!auditRes.ok ||
-				!bizRes.ok ||
-				!courseRes.ok ||
-				!learnRes.ok ||
-				!familyRes.ok ||
-				!spatialRes.ok
-			) {
-				throw new Error("Failed to sync workspace state");
-			}
-			const hfData = (await hfRes.json()) as HfLandStatePayload;
-			const qaData = (await qaRes.json()) as QaLabStatePayload;
-			const auditData = (await auditRes.json()) as CodebaseAuditStatePayload;
-			const bizData = (await bizRes.json()) as BizOpsStatePayload;
-			const courseData = (await courseRes.json()) as LlmCourseStatePayload;
-			const learnData = (await learnRes.json()) as HfLearnCatalogState;
-			const familyData = (await familyRes.json()) as FamilyTreeStatePayload;
-			const spatialData = (await spatialRes.json()) as SpatialLayoutStatePayload;
+	const loadState = useCallback(async (signal?: AbortSignal) => {
+		const [
+			hfResult,
+			qaResult,
+			auditResult,
+			bizResult,
+			courseResult,
+			learnResult,
+			familyResult,
+			spatialResult,
+		] = await Promise.allSettled([
+			apiRequestJson<HfLandStatePayload>("/api/hf/state", { signal }),
+			apiRequestJson<QaLabStatePayload>("/api/qa/state", { signal }),
+			apiRequestJson<CodebaseAuditStatePayload>("/api/audit/state", { signal }),
+			apiRequestJson<BizOpsStatePayload>("/api/bizops/state", { signal }),
+			apiRequestJson<LlmCourseStatePayload>("/api/course/state", { signal }),
+			apiRequestJson<HfLearnCatalogState>("/api/learn/state", { signal }),
+			apiRequestJson<FamilyTreeStatePayload>("/api/hf/family-tree", { signal }),
+			apiRequestJson<SpatialLayoutStatePayload>("/api/hf/spatial-layout", {
+				signal,
+			}),
+		]);
 
+		if (signal?.aborted) return;
+
+		let failedCount = 0;
+
+		if (hfResult.status === "fulfilled") {
+			const hfData = hfResult.value;
 			setIdentity(hfData.identity);
 			setTrainingConfig(hfData.trainingConfig);
 			setServingMode(hfData.servingMode);
 			setChecklistState(hfData.checklistState);
 			setInferenceRuns(hfData.inferenceRuns);
 			setHfTokenConfigured(hfData.hfTokenConfigured);
+		} else {
+			failedCount += 1;
+		}
 
+		if (qaResult.status === "fulfilled") {
+			const qaData = qaResult.value;
 			setFlakeTickets(qaData.flakeTickets);
 			setCombinatorialReports(qaData.combinatorialReports);
 			setMobileRuns(qaData.mobileRuns);
+		} else {
+			failedCount += 1;
+		}
 
+		if (auditResult.status === "fulfilled") {
+			const auditData = auditResult.value;
 			setBugTickets(auditData.bugTickets);
 			setFeaturePrs(auditData.featurePrs);
 			setLegacyRefs(auditData.legacyRefs);
 			setLegacyPrs(auditData.legacyPrs);
 			setSchedulerPrs(auditData.schedulerPrs);
+		} else {
+			failedCount += 1;
+		}
 
+		if (bizResult.status === "fulfilled") {
+			const bizData = bizResult.value;
 			setDocLintErrors(bizData.docLintErrors);
 			setDocsPrStatus(bizData.docsPrStatus);
 			setMcpBriefs(bizData.mcpBriefs);
 			setDiscrepancyState(bizData.discrepancyState);
 			setPaginationMode(bizData.paginationMode);
 			setTerritoryRuns(bizData.territoryRuns);
-			setCourseState(courseData);
-			setLearnCatalogState(learnData);
+		} else {
+			failedCount += 1;
+		}
+
+		if (courseResult.status === "fulfilled") {
+			setCourseState(courseResult.value);
+		} else {
+			failedCount += 1;
+		}
+
+		if (learnResult.status === "fulfilled") {
+			setLearnCatalogState(learnResult.value);
+		} else {
+			failedCount += 1;
+		}
+
+		if (familyResult.status === "fulfilled") {
+			const familyData = familyResult.value;
 			setFamilyTreeCsvPath(familyData.sourceCsvPath);
 			setFamilyTreeTasks(familyData.tasks);
 			setFamilyTreeConnections(familyData.connections);
 			setFamilyTreeLastRecheckedAt(familyData.lastRecheckedAt);
-			setSpatialState(spatialData);
-			setErrorBanner(null);
-		} catch {
+		} else {
+			failedCount += 1;
+		}
+
+		if (spatialResult.status === "fulfilled") {
+			setSpatialState(spatialResult.value);
+		} else {
+			failedCount += 1;
+		}
+
+		if (failedCount === 8) {
 			setErrorBanner(
 				"Could not reach the local server. Showing local defaults.",
 			);
-		} finally {
-			setLoading(false);
+		} else {
+			setErrorBanner(null);
 		}
 	}, []);
 
 	useEffect(() => {
-		void loadState();
+		const controller = new AbortController();
+		void loadState(controller.signal);
+		return () => controller.abort();
 	}, [loadState]);
 
 	const handleUpdateIdentity = async (next: Partial<HfProjectIdentity>) => {
@@ -1619,9 +1768,9 @@ function App() {
 	};
 
 	const primaryTopNav: Array<{ id: HfLandSection; label: string }> = [
-		{ id: "dashboard-migration", label: "Pipelines" },
+		{ id: "dashboard-migration", label: "Dashboard" },
 		{ id: "design-docs", label: "Design Docs" },
-		{ id: "ecosystem-hub", label: "Ecosystem" },
+		{ id: "ecosystem-hub", label: "HF Tools" },
 		{ id: "hf-design", label: "Design Studio" },
 		{ id: "llm-course", label: "Learn Hub" },
 	];
@@ -1684,6 +1833,27 @@ function App() {
 					</nav>
 
 					<div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+						<PipelineStatusIndicator
+							variant="compact"
+							testId="header-pipeline-health-indicator"
+							status={quickActionsState.syncStatus}
+							lastSyncedAt={quickActionsState.lastSyncedAt}
+							maintenanceMode={quickActionsState.maintenanceMode}
+							resyncHistory={quickActionsState.resyncHistory}
+							errorLog={effectiveErrorLog}
+							latestCiRun={quickActionsState.latestCiRun}
+							resyncing={
+								resyncProgress.phase === "running" ||
+								resyncProgress.phase === "retrying"
+							}
+							clearingErrorLog={
+								quickActionsMutation.isPending &&
+								quickActionsMutation.variables?.clearErrorLog === true
+							}
+							onTriggerResync={() => void runPipelineResync(0)}
+							onClearErrorLog={handleClearErrorLog}
+							onOpenQuickActions={() => setQuickActionsOpen(true)}
+						/>
 						<ThemeSwitcher theme={theme} onChangeTheme={handleChangeTheme} />
 						<button
 							type="button"
@@ -1696,7 +1866,7 @@ function App() {
 								className="w-3.5 h-3.5 text-[var(--accent-gold)]"
 								aria-hidden="true"
 							/>
-							<span className="hidden sm:inline">Jump</span>
+							<span className="hidden sm:inline">Search</span>
 							<span className="font-mono text-[11px] text-[var(--accent-silver-muted)]">
 								⌘K
 							</span>
@@ -1759,7 +1929,7 @@ function App() {
 					>
 						<span>
 							<strong className="font-semibold text-[var(--accent-copper)]">
-								Maintenance Mode Active
+								Maintenance Mode is On
 							</strong>{" "}
 							· {quickActionsState.maintenanceNote}
 						</span>
@@ -1770,7 +1940,7 @@ function App() {
 							}
 							className="text-[var(--accent-gold)] hover:underline font-medium cursor-pointer whitespace-nowrap shrink-0"
 						>
-							Exit Maintenance Mode
+							Turn Off
 						</button>
 					</div>
 				)}
@@ -1791,158 +1961,164 @@ function App() {
 					</div>
 				)}
 
-				{loading ? (
-					<div aria-busy="true" className="space-y-6 animate-pulse">
-						<div className="h-10 w-80 bg-[var(--surface-clover-elevated)] rounded-lg" />
-						<div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-							<div className="lg:col-span-6 h-80 surface-clover-secondary border rounded-2xl" />
-							<div className="lg:col-span-6 h-80 surface-clover-secondary border rounded-2xl" />
-						</div>
-					</div>
-				) : activeSection === "design-docs" ? (
-					<DesignDocsStudioView onToast={pushToast} />
-				) : activeSection === "ecosystem-hub" ? (
-					<HfEcosystemHubView
-						selectedProductId={ecosystemProductId}
-						onSelectProductId={setEcosystemProductId}
-						inspectorMode={ecosystemInspectorMode}
-						onInspectorModeChange={setEcosystemInspectorMode}
-						focusScrollNonce={ecosystemFocusNonce}
-						onOpenCommandPalette={() => setCommandPaletteOpen(true)}
-						onToast={pushToast}
-						onNavigateSection={(section) => {
-							setActiveSection(section);
-							window.scrollTo({ top: 0, behavior: "smooth" });
-						}}
-					/>
-				) : activeSection === "dashboard-migration" ? (
-					<DashboardMigrationView
-						resyncProgress={resyncProgress}
-						onTriggerResync={() => void runPipelineResync(0)}
-					/>
-				) : activeSection === "hf-design" ? (
-					<HfDesignStudioView />
-				) : activeSection === "spatial-studio" ? (
-					<SpatialBlenderStudioView
-						state={spatialState}
-						busy={spatialBusy}
-						onIterateStep={() => handleIterateSpatial("step")}
-						onAutoConverge={() => handleIterateSpatial("converge")}
-						onLoadPreset={handleLoadSpatialPreset}
-						onSaveObjects={handleSaveSpatialObjects}
-					/>
-				) : activeSection === "family-tree" ? (
-					<FamilyLinkTreeView
-						sourceCsvPath={familyTreeCsvPath}
-						tasks={familyTreeTasks}
-						connections={familyTreeConnections}
-						lastRecheckedAt={familyTreeLastRecheckedAt}
-						rechecking={recheckingConnections}
-						onUpdateTaskStatus={handleUpdateFamilyTaskStatus}
-						onRecheckConnections={handleRecheckFamilyConnections}
-					/>
-				) : activeSection === "llm-course" ? (
-					<HfLearnAcademyView
-						activeCourseId={activeCourseId}
-						onSelectCourse={setActiveCourseId}
-						activeLlmLessonId={activeLessonId}
-						onSelectLlmLesson={setActiveLessonId}
-						llmCourseState={courseState}
-						onToggleLlmLessonComplete={handleToggleCourseLesson}
-						onSubmitLlmAssessment={handleSubmitCourseAssessment}
-						onToggleLlmBiasCheck={handleToggleBiasCheck}
-						onRecordLlmPipelineRun={handleRecordPipelineRun}
-						learnCatalogState={learnCatalogState}
-						onToggleCatalogUnit={handleToggleCatalogUnit}
-						onToggleBookmarkCourse={handleToggleBookmarkCourse}
-					/>
-				) : activeSection === "blueprint" ? (
-					<HfBlueprintView
-						activeTaskId={activeTaskId}
-						identity={identity}
-						trainingConfig={trainingConfig}
-						servingMode={servingMode}
-						checklistState={checklistState}
-						onSelectTask={setActiveTaskId}
-						onToggleChecklist={handleToggleChecklist}
-						onToast={pushToast}
-					/>
-				) : (
-					<div className="surface-clover-secondary border rounded-2xl p-2 sm:p-3">
-						<div className="bg-[#FAF9F6] text-slate-950 rounded-xl border border-[var(--border-clover)] p-5 sm:p-7">
-							{activeSection === "overview" ? (
-								<HfOverviewView
-									identity={identity}
-									trainingConfig={trainingConfig}
-									servingMode={servingMode}
-									checklistState={checklistState}
-									onUpdateIdentity={handleUpdateIdentity}
-									onOpenTask={handleOpenTask}
-									onNavigate={(sec) => {
-										setActiveSection(sec);
-										window.scrollTo({ top: 0, behavior: "smooth" });
-									}}
-								/>
-							) : activeSection === "data-train" ? (
-								<HfDataTrainView
-									identity={identity}
-									trainingConfig={trainingConfig}
-									onUpdateTraining={handleUpdateTraining}
-								/>
-							) : activeSection === "inference-lab" ? (
-								<HfInferenceLabView
-									identity={identity}
-									servingMode={servingMode}
-									inferenceRuns={inferenceRuns}
-									hfTokenConfigured={hfTokenConfigured}
-									onChangeServingMode={handleChangeServingMode}
-									onUpdateRuns={setInferenceRuns}
-								/>
-							) : (
-								<QaAndShipView
-									docLintErrors={docLintErrors}
-									docsPrStatus={docsPrStatus}
-									mcpBriefs={mcpBriefs}
-									discrepancyState={discrepancyState}
-									paginationMode={paginationMode}
-									territoryRuns={territoryRuns}
-									onToggleDocLintError={handleToggleDocLintError}
-									onFixAllDocLintErrors={handleFixAllDocLintErrors}
-									onUpdateDocsPrStatus={handleUpdateDocsPrStatus}
-									onAggregateMcp={handleAggregateMcp}
-									onUpdateDiscrepancyState={handleUpdateDiscrepancyState}
-									onChangePaginationMode={handleChangePaginationMode}
-									onRunWeeklyTerritoryPrep={handleRunWeeklyTerritoryPrep}
-									bugTickets={bugTickets}
-									featurePrs={featurePrs}
-									legacyRefs={legacyRefs}
-									legacyPrs={legacyPrs}
-									schedulerPrs={schedulerPrs}
-									onToggleBugTicket={handleToggleBugTicket}
-									onBulkCloseVerifiedBugs={handleBulkCloseVerifiedBugs}
-									onUpdateFeaturePrStatus={handleUpdateFeaturePrStatus}
-									onToggleLegacyRef={handleToggleLegacyRef}
-									onUpdateLegacyPrStatus={handleUpdateLegacyPrStatus}
-									onUpdateSchedulerPrStatus={handleUpdateSchedulerPrStatus}
-									flakeTickets={flakeTickets}
-									combinatorialReports={combinatorialReports}
-									mobileRuns={mobileRuns}
-									onToggleFlakeTicket={handleToggleFlakeTicket}
-									onBatchResolveFlakeCause={handleBatchResolveFlakeCause}
-									onReviewCombinatorialReport={handleReviewCombinatorialReport}
-									onRecordMobileRun={handleRecordMobileRun}
-									identity={identity}
-									trainingConfig={trainingConfig}
-									servingMode={servingMode}
-									checklistState={checklistState}
-									inferenceRuns={inferenceRuns}
-									onUpdateCloudTarget={handleUpdateCloudTarget}
-									onToggleChecklist={handleToggleChecklist}
-								/>
-							)}
-						</div>
-					</div>
-				)}
+				<WorkspaceErrorBoundary
+					scopeLabel="Workspace"
+					resetKey={activeSection}
+					onReturnHome={() => {
+						setActiveSection("dashboard-migration");
+						window.scrollTo({ top: 0, behavior: "smooth" });
+					}}
+				>
+					<Suspense fallback={<WorkspaceLoadingFallback />}>
+						{activeSection === "design-docs" ? (
+							<DesignDocsStudioView onToast={pushToast} />
+						) : activeSection === "ecosystem-hub" ? (
+							<HfEcosystemHubView
+								selectedProductId={ecosystemProductId}
+								onSelectProductId={setEcosystemProductId}
+								inspectorMode={ecosystemInspectorMode}
+								onInspectorModeChange={setEcosystemInspectorMode}
+								focusScrollNonce={ecosystemFocusNonce}
+								onOpenCommandPalette={() => setCommandPaletteOpen(true)}
+								onToast={pushToast}
+								onNavigateSection={(section) => {
+									setActiveSection(section);
+									window.scrollTo({ top: 0, behavior: "smooth" });
+								}}
+							/>
+						) : activeSection === "dashboard-migration" ? (
+							<DashboardMigrationView
+								resyncProgress={resyncProgress}
+								onTriggerResync={() => void runPipelineResync(0)}
+								liveStreamEnabled={liveStreamEnabled}
+								liveStreamStatus={effectiveLiveStreamStatus}
+								onToggleLiveStream={handleToggleLiveStream}
+							/>
+						) : activeSection === "hf-design" ? (
+							<HfDesignStudioView />
+						) : activeSection === "spatial-studio" ? (
+							<SpatialBlenderStudioView
+								state={spatialState}
+								busy={spatialBusy}
+								onIterateStep={() => handleIterateSpatial("step")}
+								onAutoConverge={() => handleIterateSpatial("converge")}
+								onLoadPreset={handleLoadSpatialPreset}
+								onSaveObjects={handleSaveSpatialObjects}
+							/>
+						) : activeSection === "family-tree" ? (
+							<FamilyLinkTreeView
+								sourceCsvPath={familyTreeCsvPath}
+								tasks={familyTreeTasks}
+								connections={familyTreeConnections}
+								lastRecheckedAt={familyTreeLastRecheckedAt}
+								rechecking={recheckingConnections}
+								onUpdateTaskStatus={handleUpdateFamilyTaskStatus}
+								onRecheckConnections={handleRecheckFamilyConnections}
+							/>
+						) : activeSection === "llm-course" ? (
+							<HfLearnAcademyView
+								activeCourseId={activeCourseId}
+								onSelectCourse={setActiveCourseId}
+								activeLlmLessonId={activeLessonId}
+								onSelectLlmLesson={setActiveLessonId}
+								llmCourseState={courseState}
+								onToggleLlmLessonComplete={handleToggleCourseLesson}
+								onSubmitLlmAssessment={handleSubmitCourseAssessment}
+								onToggleLlmBiasCheck={handleToggleBiasCheck}
+								onRecordLlmPipelineRun={handleRecordPipelineRun}
+								learnCatalogState={learnCatalogState}
+								onToggleCatalogUnit={handleToggleCatalogUnit}
+								onToggleBookmarkCourse={handleToggleBookmarkCourse}
+							/>
+						) : activeSection === "blueprint" ? (
+							<HfBlueprintView
+								activeTaskId={activeTaskId}
+								identity={identity}
+								trainingConfig={trainingConfig}
+								servingMode={servingMode}
+								checklistState={checklistState}
+								onSelectTask={setActiveTaskId}
+								onToggleChecklist={handleToggleChecklist}
+								onToast={pushToast}
+							/>
+						) : (
+							<div className="surface-clover-secondary border rounded-2xl p-2 sm:p-3">
+								<div className="bg-[#FAF9F6] text-slate-950 rounded-xl border border-[var(--border-clover)] p-5 sm:p-7">
+									{activeSection === "overview" ? (
+										<HfOverviewView
+											identity={identity}
+											trainingConfig={trainingConfig}
+											servingMode={servingMode}
+											checklistState={checklistState}
+											onUpdateIdentity={handleUpdateIdentity}
+											onOpenTask={handleOpenTask}
+											onNavigate={(sec) => {
+												setActiveSection(sec);
+												window.scrollTo({ top: 0, behavior: "smooth" });
+											}}
+										/>
+									) : activeSection === "data-train" ? (
+										<HfDataTrainView
+											identity={identity}
+											trainingConfig={trainingConfig}
+											onUpdateTraining={handleUpdateTraining}
+										/>
+									) : activeSection === "inference-lab" ? (
+										<HfInferenceLabView
+											identity={identity}
+											servingMode={servingMode}
+											inferenceRuns={inferenceRuns}
+											hfTokenConfigured={hfTokenConfigured}
+											onChangeServingMode={handleChangeServingMode}
+											onUpdateRuns={setInferenceRuns}
+										/>
+									) : (
+										<QaAndShipView
+											docLintErrors={docLintErrors}
+											docsPrStatus={docsPrStatus}
+											mcpBriefs={mcpBriefs}
+											discrepancyState={discrepancyState}
+											paginationMode={paginationMode}
+											territoryRuns={territoryRuns}
+											onToggleDocLintError={handleToggleDocLintError}
+											onFixAllDocLintErrors={handleFixAllDocLintErrors}
+											onUpdateDocsPrStatus={handleUpdateDocsPrStatus}
+											onAggregateMcp={handleAggregateMcp}
+											onUpdateDiscrepancyState={handleUpdateDiscrepancyState}
+											onChangePaginationMode={handleChangePaginationMode}
+											onRunWeeklyTerritoryPrep={handleRunWeeklyTerritoryPrep}
+											bugTickets={bugTickets}
+											featurePrs={featurePrs}
+											legacyRefs={legacyRefs}
+											legacyPrs={legacyPrs}
+											schedulerPrs={schedulerPrs}
+											onToggleBugTicket={handleToggleBugTicket}
+											onBulkCloseVerifiedBugs={handleBulkCloseVerifiedBugs}
+											onUpdateFeaturePrStatus={handleUpdateFeaturePrStatus}
+											onToggleLegacyRef={handleToggleLegacyRef}
+											onUpdateLegacyPrStatus={handleUpdateLegacyPrStatus}
+											onUpdateSchedulerPrStatus={handleUpdateSchedulerPrStatus}
+											flakeTickets={flakeTickets}
+											combinatorialReports={combinatorialReports}
+											mobileRuns={mobileRuns}
+											onToggleFlakeTicket={handleToggleFlakeTicket}
+											onBatchResolveFlakeCause={handleBatchResolveFlakeCause}
+											onReviewCombinatorialReport={handleReviewCombinatorialReport}
+											onRecordMobileRun={handleRecordMobileRun}
+											identity={identity}
+											trainingConfig={trainingConfig}
+											servingMode={servingMode}
+											checklistState={checklistState}
+											inferenceRuns={inferenceRuns}
+											onUpdateCloudTarget={handleUpdateCloudTarget}
+											onToggleChecklist={handleToggleChecklist}
+										/>
+									)}
+								</div>
+							</div>
+						)}
+					</Suspense>
+				</WorkspaceErrorBoundary>
 			</main>
 
 			<footer
@@ -1986,6 +2162,9 @@ function App() {
 									resyncProgress.phase === "running" ||
 									resyncProgress.phase === "retrying"
 								}
+								liveStreamEnabled={liveStreamEnabled}
+								liveStreamStatus={effectiveLiveStreamStatus}
+								onToggleLiveStream={handleToggleLiveStream}
 							/>
 						</div>
 
@@ -2035,7 +2214,7 @@ function App() {
 									: "text-[var(--accent-silver-muted)] hover:bg-[var(--surface-clover-hover)] hover:text-[var(--accent-silver)]"
 							}`}
 						>
-							HF Ecosystem (38)
+							HF Tools (38)
 						</button>
 						<button
 							type="button"
@@ -2049,7 +2228,7 @@ function App() {
 									: "text-[var(--accent-silver-muted)] hover:bg-[var(--surface-clover-hover)] hover:text-[var(--accent-silver)]"
 							}`}
 						>
-							Pipeline Health &amp; Migration
+							Sync &amp; Upgrade
 						</button>
 						<button
 							type="button"
@@ -2063,7 +2242,7 @@ function App() {
 									: "text-[var(--accent-silver-muted)] hover:bg-[var(--surface-clover-hover)] hover:text-[var(--accent-silver)]"
 							}`}
 						>
-							HF Design Studio
+							Design Studio
 						</button>
 						<button
 							type="button"
@@ -2077,7 +2256,7 @@ function App() {
 									: "text-[var(--accent-silver-muted)] hover:bg-[var(--surface-clover-hover)] hover:text-[var(--accent-silver)]"
 							}`}
 						>
-							3D Spatial Studio
+							3D Studio
 						</button>
 						<button
 							type="button"
@@ -2091,7 +2270,7 @@ function App() {
 									: "text-[var(--accent-silver-muted)] hover:bg-[var(--surface-clover-hover)] hover:text-[var(--accent-silver)]"
 							}`}
 						>
-							Family &amp; Link Tree
+							Family Tree
 						</button>
 						<button
 							type="button"
@@ -2106,7 +2285,7 @@ function App() {
 									: "text-[var(--accent-silver-muted)] hover:bg-[var(--surface-clover-hover)] hover:text-[var(--accent-silver)]"
 							}`}
 						>
-							Learn Hub (12 Courses)
+							Learn Hub (12)
 						</button>
 						<button
 							type="button"
@@ -2147,7 +2326,7 @@ function App() {
 									: "text-[var(--accent-silver-muted)] hover:bg-[var(--surface-clover-hover)] hover:text-[var(--accent-silver)]"
 							}`}
 						>
-							Six-Phase Blueprint
+							6-Step Guide
 						</button>
 						<button
 							type="button"
@@ -2161,7 +2340,7 @@ function App() {
 									: "text-[var(--accent-silver-muted)] hover:bg-[var(--surface-clover-hover)] hover:text-[var(--accent-silver)]"
 							}`}
 						>
-							Dataset &amp; Train
+							Data &amp; Train
 						</button>
 						<button
 							type="button"
@@ -2175,7 +2354,7 @@ function App() {
 									: "text-[var(--accent-silver-muted)] hover:bg-[var(--surface-clover-hover)] hover:text-[var(--accent-silver)]"
 							}`}
 						>
-							Inference Lab
+							Test Models
 						</button>
 						<button
 							type="button"
@@ -2189,7 +2368,7 @@ function App() {
 									: "text-[var(--accent-silver-muted)] hover:bg-[var(--surface-clover-hover)] hover:text-[var(--accent-silver)]"
 							}`}
 						>
-							Ops &amp; QA
+							Launch &amp; Checks
 						</button>
 					</nav>
 				</div>
@@ -2209,11 +2388,15 @@ function App() {
 				</button>
 			)}
 
-			<CommandPaletteModal
-				open={commandPaletteOpen}
-				onClose={() => setCommandPaletteOpen(false)}
-				onSelectItem={handleSelectCommandItem}
-			/>
+			{commandPaletteOpen && (
+				<Suspense fallback={null}>
+					<CommandPaletteModal
+						open={commandPaletteOpen}
+						onClose={() => setCommandPaletteOpen(false)}
+						onSelectItem={handleSelectCommandItem}
+					/>
+				</Suspense>
+			)}
 
 			<UxToastRack
 				toasts={toasts}

@@ -39,6 +39,8 @@ export function isAllowedFreeGeminiModel(
 export interface AiStatusResponse {
 	configured: boolean;
 	freeTierOnly: true;
+	mode?: "gemini" | "local-keyless";
+	keylessReady?: boolean;
 	models: readonly FreeGeminiModelInfo[];
 }
 

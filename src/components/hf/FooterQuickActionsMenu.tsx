@@ -124,8 +124,7 @@ export function FooterQuickActionsMenu({
 									<span>Maintenance Mode</span>
 								</div>
 								<p className="mt-0.5 text-[11px] text-[var(--accent-silver-muted)] leading-relaxed">
-									Pause non-essential writes across active workspaces without
-									leaving your current view.
+									Pause edits safely across screens while you check your setup.
 								</p>
 							</div>
 							<button
@@ -156,11 +155,11 @@ export function FooterQuickActionsMenu({
 						{/* Sync Status Segmented Toggle */}
 						<div className="space-y-1.5 pt-3 border-t border-[var(--border-clover)]/65">
 							<p className="text-xs font-medium text-[var(--accent-silver)]">
-								Backend Pipeline Sync Status
+								Connection Status
 							</p>
 							<div
 								role="group"
-								aria-label="Set pipeline sync status"
+								aria-label="Set connection status"
 								className="grid grid-cols-3 gap-1 p-1 rounded-lg bg-[var(--surface-obsidian)] border border-[var(--border-clover)]"
 							>
 								{SYNC_OPTIONS.map((opt) => {
@@ -194,17 +193,17 @@ export function FooterQuickActionsMenu({
 						<div className="flex items-center justify-between gap-3 pt-3 border-t border-[var(--border-clover)]/65">
 							<div>
 								<p className="text-xs font-medium text-[var(--accent-silver)]">
-									Background Auto-Sync
+									Auto-Refresh
 								</p>
 								<p className="text-[11px] text-[var(--accent-silver-muted)]">
-									Keep pipeline metrics synchronized automatically
+									Keep dashboard numbers up to date automatically
 								</p>
 							</div>
 							<button
 								type="button"
 								role="switch"
 								aria-checked={state.autoSyncEnabled}
-								aria-label="Toggle Background Auto-Sync"
+								aria-label="Toggle Auto-Refresh"
 								disabled={pending}
 								onClick={() =>
 									onUpdateState({ autoSyncEnabled: !state.autoSyncEnabled })
@@ -233,18 +232,18 @@ export function FooterQuickActionsMenu({
 										className="w-3.5 h-3.5 text-[var(--accent-gold)] shrink-0"
 										aria-hidden="true"
 									/>
-									<span>Auto-retry on failure</span>
+									<span>Retry Automatically</span>
 								</div>
 								<p className="mt-0.5 text-[11px] text-[var(--accent-silver-muted)] leading-relaxed">
-									Automatically re-initiate pipeline re-sync after intermittent
-									network errors.
+									Try syncing again automatically if a connection hiccup
+									happens.
 								</p>
 							</div>
 							<button
 								type="button"
 								role="switch"
 								aria-checked={state.autoRetryOnFailure}
-								aria-label="Toggle Auto-retry on failure"
+								aria-label="Toggle Retry Automatically"
 								disabled={pending}
 								onClick={() =>
 									onUpdateState({
@@ -286,7 +285,7 @@ export function FooterQuickActionsMenu({
 									aria-hidden="true"
 								/>
 								<span>
-									{resyncing ? "Re-syncing Pipelines..." : "Resync Pipelines Now"}
+									{resyncing ? "Syncing Now..." : "Sync Data Now"}
 								</span>
 							</button>
 						</div>

@@ -249,6 +249,7 @@ export function BlueprintSeverityLegend({
 											type="button"
 											onClick={() => onToggleSeverity(item.severity)}
 											aria-pressed={isSelected}
+											aria-label={`Toggle ${item.label} severity filter`}
 											title={`Toggle ${item.label} severity filter`}
 											className="cursor-pointer rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-gold)]"
 										>

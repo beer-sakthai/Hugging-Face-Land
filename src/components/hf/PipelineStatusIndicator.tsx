@@ -24,6 +24,7 @@ import {
 	formatErrorLogTimestamp,
 	formatRelativeSyncAge,
 	formatResyncDuration,
+	getPipelineHealthPulseSpec,
 	getPipelineStatusMeta,
 	MAX_RESYNC_ERROR_LOG,
 	normalizeCiTestRun,
@@ -35,6 +36,7 @@ import {
 	STABILITY_WARNING_FAILURE_THRESHOLD,
 	summarizeCiTestRun,
 	type CiTestRunMetrics,
+	type PipelineHealthPulseSpec,
 	type PipelineStatusIconName,
 	type PipelineSyncStatus,
 	type ResyncErrorLogEntry,
@@ -67,7 +69,7 @@ function SyncStatusIcon({
 		"data-testid": testId,
 		"data-status-icon": icon,
 		strokeWidth: 2.1,
-		className: `${className} shrink-0 ${colorClass}${animate ? " animate-spin motion-reduce:animate-none" : ""}`,
+		className: `${className} shrink-0 transition-colors duration-250 ${colorClass}${animate ? " animate-spin motion-reduce:animate-none" : ""}`,
 	};
 
 	switch (icon) {
@@ -80,12 +82,47 @@ function SyncStatusIcon({
 	}
 }
 
+function PipelineHealthBeacon({
+	pulse,
+	testId,
+}: {
+	pulse: PipelineHealthPulseSpec;
+	testId?: string;
+}) {
+	const dotColorClass =
+		pulse.tone === "gold"
+			? "bg-[var(--accent-gold)]"
+			: pulse.tone === "copper"
+				? "bg-[var(--accent-copper)]"
+				: "bg-[var(--accent-silver-muted)]";
+
+	return (
+		<span
+			data-testid={testId}
+			data-pulse-mode={pulse.mode}
+			aria-hidden="true"
+			className="relative inline-flex h-2.5 w-2.5 items-center justify-center shrink-0"
+		>
+			{pulse.shouldPulseRing && (
+				<span
+					className={`absolute inset-0 rounded-full transition-colors duration-300 ${dotColorClass} ${pulse.ringAnimationClass} motion-reduce:animate-none`}
+				/>
+			)}
+			<span
+				className={`relative h-1.5 w-1.5 rounded-full transition-colors duration-300 ${dotColorClass} ${pulse.coreAnimationClass} motion-reduce:animate-none`}
+			/>
+		</span>
+	);
+}
+
 type PipelineModalTab = "sync" | "ci";
 
 interface PipelineStatusIndicatorProps {
 	status: PipelineSyncStatus;
 	lastSyncedAt: number;
 	maintenanceMode: boolean;
+	variant?: "full" | "compact";
+	testId?: string;
 	resyncHistory?: ResyncLatencySample[];
 	errorLog?: ResyncErrorLogEntry[];
 	latestCiRun?: CiTestRunMetrics;
@@ -103,6 +140,8 @@ export function PipelineStatusIndicator({
 	status,
 	lastSyncedAt,
 	maintenanceMode,
+	variant = "full",
+	testId,
 	resyncHistory = [],
 	errorLog = [],
 	latestCiRun,
@@ -341,15 +380,33 @@ export function PipelineStatusIndicator({
 		setModalOpen(true);
 	};
 
+	const pulse = getPipelineHealthPulseSpec({
+		status,
+		stabilityTier: stability.tier,
+		resyncing,
+	});
+
+	const effectiveLabel = resyncing ? "Syncing" : meta.label;
+	const stateTransitionKey = `${status}-${stability.tier}-${resyncing ? "syncing" : "idle"}`;
+	const resolvedTestId =
+		testId ??
+		(variant === "compact"
+			? "header-pipeline-health-indicator"
+			: "pipeline-status-indicator");
+	const modalId =
+		variant === "compact"
+			? "header-pipeline-status-modal"
+			: "pipeline-status-modal";
+
 	const labelClass =
-		meta.tone === "gold"
-			? "text-[var(--accent-gold)]"
-			: meta.tone === "copper"
-				? "text-[var(--accent-copper)]"
+		resyncing || meta.tone === "copper"
+			? "text-[var(--accent-copper)]"
+			: meta.tone === "gold"
+				? "text-[var(--accent-gold)]"
 				: "text-[var(--accent-silver-muted)]";
 
 	const containerToneClass =
-		stability.tier === "critical"
+		resyncing || stability.tier === "critical"
 			? "border-[var(--accent-copper)]/80 bg-[var(--surface-critical)] hover:border-[var(--accent-copper)]"
 			: stability.tier === "warning"
 				? "border-[var(--accent-gold-rich)]/70 bg-[var(--surface-warning)] hover:border-[var(--accent-gold)]"
@@ -363,7 +420,7 @@ export function PipelineStatusIndicator({
 				: "text-[var(--accent-silver-muted)]";
 
 	const stabilityDividerClass =
-		stability.tier === "critical"
+		resyncing || stability.tier === "critical"
 			? "bg-[var(--accent-copper)]/45"
 			: stability.tier === "warning"
 				? "bg-[var(--accent-gold-rich)]/45"
@@ -385,27 +442,31 @@ export function PipelineStatusIndicator({
 	const errorLogUnit = visibleErrors.length === 1 ? "error" : "errors";
 	const stabilitySummary = `${stability.label} (${stability.failureCount} ${failureUnit} in last ${stability.sampleCount} runs; warning at ${stability.warningThreshold}, critical at ${stability.criticalThreshold})`;
 	const ciSummaryText = `CI #${ciRun.runNumber}: ${ciSummary.statusLabel} (${ciSummary.compactReadout}, ${ciSummary.passRateLabel})`;
-	const titleText = `Data pipelines: ${meta.label} (${meta.description}) · Stability: ${stabilitySummary} · ${ciSummaryText} · ${visibleErrors.length} persisted ${errorLogUnit} · Last synced ${relativeAge}`;
+	const titleText = `Data pipelines: ${effectiveLabel} (${meta.description}) · Stability: ${stabilitySummary} · ${ciSummaryText} · ${visibleErrors.length} persisted ${errorLogUnit} · Last synced ${relativeAge}`;
 	const ariaLabel = `Pipeline status: ${meta.a11ySummary} · Stability: ${stability.label} (${stability.failureCount} ${failureUnit} in last ${stability.sampleCount} runs) · ${ciSummaryText} · ${visibleErrors.length} logged re-sync ${errorLogUnit}${maintenanceMode ? ", Maintenance mode active" : ""}. Open pipeline diagnostics and CI test metrics modal.`;
 
 	return (
 		<>
-			<span
-				className="sr-only"
-				role="status"
-				aria-live="polite"
-				aria-atomic="true"
-			>
-				Pipeline status: {meta.a11ySummary}. {ciSummaryText}.
-			</span>
+			{variant === "full" && (
+				<span
+					className="sr-only"
+					role="status"
+					aria-live="polite"
+					aria-atomic="true"
+				>
+					Pipeline status: {meta.a11ySummary}. {ciSummaryText}.
+				</span>
+			)}
 			<button
 				ref={triggerRef}
 				type="button"
 				aria-haspopup="dialog"
 				aria-expanded={modalOpen}
-				aria-controls={modalOpen ? "pipeline-status-modal" : undefined}
+				aria-controls={modalOpen ? modalId : undefined}
 				aria-label={ariaLabel}
-				data-testid="pipeline-status-indicator"
+				data-testid={resolvedTestId}
+				data-variant={variant}
+				data-pulse-mode={pulse.mode}
 				data-sync-status={status}
 				data-status-icon={meta.icon}
 				data-stability-tier={stability.tier}
@@ -415,90 +476,119 @@ export function PipelineStatusIndicator({
 				data-ci-run-number={ciRun.runNumber}
 				title={titleText}
 				onClick={handleTriggerClick}
-				className={`inline-flex items-center gap-2 px-2.5 py-1.5 rounded-lg border text-xs transition-colors duration-200 cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-gold)] focus-visible:ring-offset-1 focus-visible:ring-offset-[var(--surface-obsidian)] ${containerToneClass}`}
+				className={`pipeline-transition-shell inline-flex items-center justify-center rounded-lg border text-xs cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-gold)] focus-visible:ring-offset-1 focus-visible:ring-offset-[var(--surface-obsidian)] ${
+					variant === "compact"
+						? "min-h-[30px] min-w-[30px] gap-1.5 px-2.5 py-1.5"
+						: "gap-2 px-2.5 py-1.5"
+				} ${containerToneClass}`}
 			>
-				<SyncStatusIcon
-					icon={meta.icon}
-					tone={meta.tone}
-					animate={meta.animate}
-					testId="pipeline-status-icon"
-					className="w-3.5 h-3.5"
+				<PipelineHealthBeacon
+					pulse={pulse}
+					testId={
+						variant === "compact"
+							? "header-pipeline-health-beacon"
+							: "footer-pipeline-health-beacon"
+					}
 				/>
-				<span className={`font-medium ${labelClass}`}>{meta.label}</span>
-				<span
-					className={`h-3 w-px shrink-0 ${stabilityDividerClass}`}
-					aria-hidden="true"
-				/>
-				<span
-					data-testid="stability-threshold-indicator"
-					className="inline-flex items-center gap-1.5 shrink-0"
-				>
+				{variant === "compact" ? (
 					<span
-						data-testid="stability-threshold-meter"
-						className="inline-flex items-end gap-[2px] h-2.5"
-						aria-hidden="true"
+						key={stateTransitionKey}
+						className={`hidden sm:inline font-medium transition-colors duration-250 pipeline-state-swap ${labelClass}`}
 					>
-						{[0, 1, 2].map((idx) => (
-							<span
-								key={idx}
-								className={`w-1 rounded-[1px] transition-colors duration-200 ${
-									idx === 0 ? "h-1.5" : idx === 1 ? "h-2" : "h-2.5"
-								} ${renderSegmentClass(idx)}`}
-							/>
-						))}
+						{pulse.compactLabel}
 					</span>
-					<span
-						data-testid="stability-threshold-label"
-						className={`font-mono text-[11px] tabular-nums ${stabilityLabelClass}`}
-					>
-						{stability.shortReadout}
-					</span>
-				</span>
-				<span
-					className={`h-3 w-px shrink-0 ${stabilityDividerClass}`}
-					aria-hidden="true"
-				/>
-				<span
-					data-testid="pipeline-ci-trigger-metric"
-					className={`inline-flex items-center gap-1 font-mono text-[11px] tabular-nums shrink-0 ${
-						ciRun.failed > 0
-							? "text-[var(--accent-copper)] font-semibold"
-							: "text-[var(--accent-gold)] font-medium"
-					}`}
-				>
-					{ciRun.failed > 0 ? (
-						<XCircle className="w-3 h-3 shrink-0" aria-hidden="true" />
-					) : (
-						<FlaskConical className="w-3 h-3 shrink-0" aria-hidden="true" />
-					)}
-					<span>CI {ciSummary.compactReadout}</span>
-				</span>
-				{visibleErrors.length > 0 && (
+				) : (
 					<>
+						<SyncStatusIcon
+							icon={resyncing ? "refresh-cw" : meta.icon}
+							tone={resyncing ? "copper" : meta.tone}
+							animate={resyncing || meta.animate}
+							testId="pipeline-status-icon"
+							className="w-3.5 h-3.5"
+						/>
 						<span
-							className={`h-3 w-px shrink-0 ${stabilityDividerClass}`}
+							key={`label-${stateTransitionKey}`}
+							className={`font-medium transition-colors duration-250 pipeline-state-swap ${labelClass}`}
+						>
+							{effectiveLabel}
+						</span>
+						<span
+							className={`h-3 w-px shrink-0 transition-colors duration-250 ${stabilityDividerClass}`}
 							aria-hidden="true"
 						/>
 						<span
-							data-testid="pipeline-error-log-count"
-							className="inline-flex items-center gap-1 font-mono text-[11px] tabular-nums text-[var(--accent-copper)] font-medium"
+							data-testid="stability-threshold-indicator"
+							className="inline-flex items-center gap-1.5 shrink-0"
 						>
-							<AlertTriangle className="w-3 h-3 shrink-0" aria-hidden="true" />
-							{visibleErrors.length}
+							<span
+								data-testid="stability-threshold-meter"
+								className="inline-flex items-end gap-[2px] h-2.5"
+								aria-hidden="true"
+							>
+								{[0, 1, 2].map((idx) => (
+									<span
+										key={idx}
+										className={`w-1 rounded-[1px] transition-all duration-300 ease-out ${
+											idx === 0 ? "h-1.5" : idx === 1 ? "h-2" : "h-2.5"
+										} ${renderSegmentClass(idx)}`}
+									/>
+								))}
+							</span>
+							<span
+								key={`stability-${stability.tier}-${stability.shortReadout}`}
+								data-testid="stability-threshold-label"
+								className={`font-mono text-[11px] tabular-nums transition-colors duration-250 pipeline-state-swap ${stabilityLabelClass}`}
+							>
+								{stability.shortReadout}
+							</span>
 						</span>
-					</>
-				)}
-				{maintenanceMode && (
-					<>
 						<span
-							className="text-[var(--accent-silver-muted)]"
+							className={`h-3 w-px shrink-0 transition-colors duration-250 ${stabilityDividerClass}`}
 							aria-hidden="true"
+						/>
+						<span
+							data-testid="pipeline-ci-trigger-metric"
+							className={`inline-flex items-center gap-1 font-mono text-[11px] tabular-nums shrink-0 transition-colors duration-250 ${
+								ciRun.failed > 0
+									? "text-[var(--accent-copper)] font-semibold"
+									: "text-[var(--accent-gold)] font-medium"
+							}`}
 						>
-							·
+							{ciRun.failed > 0 ? (
+								<XCircle className="w-3 h-3 shrink-0" aria-hidden="true" />
+							) : (
+								<FlaskConical className="w-3 h-3 shrink-0" aria-hidden="true" />
+							)}
+							<span>Tests {ciSummary.compactReadout}</span>
 						</span>
-						<span className="text-[var(--accent-copper)] font-medium">
-							Maintenance
-						</span>
+						{visibleErrors.length > 0 && (
+							<>
+								<span
+									className={`h-3 w-px shrink-0 transition-colors duration-250 ${stabilityDividerClass}`}
+									aria-hidden="true"
+								/>
+								<span
+									data-testid="pipeline-error-log-count"
+									className="inline-flex items-center gap-1 font-mono text-[11px] tabular-nums text-[var(--accent-copper)] font-medium pipeline-state-swap"
+								>
+									<AlertTriangle className="w-3 h-3 shrink-0" aria-hidden="true" />
+									{visibleErrors.length}
+								</span>
+							</>
+						)}
+						{maintenanceMode && (
+							<>
+								<span
+									className="text-[var(--accent-silver-muted)]"
+									aria-hidden="true"
+								>
+									·
+								</span>
+								<span className="text-[var(--accent-copper)] font-medium pipeline-state-swap">
+									Maintenance
+								</span>
+							</>
+						)}
 					</>
 				)}
 			</button>
@@ -516,7 +606,7 @@ export function PipelineStatusIndicator({
 					>
 						<div
 							ref={modalRef}
-							id="pipeline-status-modal"
+							id={modalId}
 							role="dialog"
 							aria-modal="true"
 							aria-labelledby="pipeline-status-modal-title"
@@ -532,13 +622,13 @@ export function PipelineStatusIndicator({
 							<div className="flex items-start justify-between gap-4 px-5 py-3.5 border-b border-[var(--border-clover)]">
 								<div className="space-y-0.5">
 									<p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--accent-silver-muted)]">
-										Pipeline Diagnostics
+										System Check
 									</p>
 									<h2
 										id="pipeline-status-modal-title"
 										className="font-editorial text-lg font-semibold tracking-tight text-[var(--accent-silver-brighter)]"
 									>
-										Pipeline Status &amp; CI Test Metrics
+										Sync Status &amp; Automated Checks
 									</h2>
 									<p className="text-xs text-[var(--accent-silver-muted)]">
 										{meta.description}
@@ -620,7 +710,7 @@ export function PipelineStatusIndicator({
 											className="w-3.5 h-3.5 shrink-0"
 											aria-hidden="true"
 										/>
-										<span>CI Tests</span>
+										<span>Test Checks</span>
 										<span
 											className={`font-mono text-[10px] tabular-nums ${
 												ciRun.failed > 0
@@ -659,7 +749,7 @@ export function PipelineStatusIndicator({
 									className="rounded-lg border border-[var(--border-clover)] bg-[var(--surface-clover-secondary)] px-3 py-2"
 								>
 									<div className="text-[11px] text-[var(--accent-silver-muted)]">
-										Sync State
+										Connection
 									</div>
 									<div className="mt-1 flex items-center gap-2">
 										<SyncStatusIcon
@@ -674,13 +764,13 @@ export function PipelineStatusIndicator({
 										</span>
 									</div>
 									<div className="mt-0.5 font-mono text-[11px] tabular-nums text-[var(--accent-silver-muted)]">
-										Synced {relativeAge}
+										Updated {relativeAge}
 									</div>
 								</div>
 
 								<div className="rounded-lg border border-[var(--border-clover)] bg-[var(--surface-clover-secondary)] px-3 py-2">
 									<div className="text-[11px] text-[var(--accent-silver-muted)]">
-										Stability Tier
+										Reliability
 									</div>
 									<div className="mt-1 flex items-center gap-2">
 										<span
@@ -707,23 +797,23 @@ export function PipelineStatusIndicator({
 
 								<div className="rounded-lg border border-[var(--border-clover)] bg-[var(--surface-clover-secondary)] px-3 py-2">
 									<div className="text-[11px] text-[var(--accent-silver-muted)]">
-										Error History
+										Saved Errors
 									</div>
 									<div className="mt-1 flex items-baseline gap-1.5">
 										<span className="font-mono text-sm font-semibold tabular-nums text-[var(--accent-silver-brighter)]">
 											{visibleErrors.length} / {MAX_RESYNC_ERROR_LOG}
 										</span>
 										<span className="text-[11px] text-[var(--accent-silver-muted)]">
-											captured
+											saved
 										</span>
 									</div>
 									<div className="mt-0.5 text-[11px] text-[var(--accent-silver-muted)]">
-										Last {MAX_RESYNC_ERROR_LOG} failures persisted
+										Keeps last {MAX_RESYNC_ERROR_LOG} errors
 									</div>
 								</div>
 							</div>
 
-							{/* Persistent Error History Log */}
+							{/* Saved Sync Error Log */}
 							<div className="px-5 py-3.5 space-y-2.5">
 								<div className="flex flex-wrap items-center justify-between gap-2">
 									<div className="flex items-center gap-2">
@@ -732,7 +822,7 @@ export function PipelineStatusIndicator({
 											aria-hidden="true"
 										/>
 										<h3 className="text-xs font-semibold uppercase tracking-[0.08em] text-[var(--accent-silver-brighter)]">
-											Persistent Re-sync Error Log
+											Recent Sync Errors
 										</h3>
 									</div>
 									<div className="flex items-center gap-2">
@@ -827,12 +917,11 @@ export function PipelineStatusIndicator({
 											aria-hidden="true"
 										/>
 										<p className="text-xs font-medium text-[var(--accent-silver-brighter)]">
-											No pipeline re-sync failures recorded
+											No sync errors recorded
 										</p>
 										<p className="text-[11px] text-[var(--accent-silver-muted)] max-w-sm mx-auto">
-											The last {MAX_RESYNC_ERROR_LOG} re-sync failure messages
-											with exact UTC timestamps will persist here automatically
-											for debugging.
+											If a sync ever fails, the last {MAX_RESYNC_ERROR_LOG}{" "}
+											error messages and times will show up here automatically.
 										</p>
 									</div>
 								) : (
@@ -974,7 +1063,7 @@ export function PipelineStatusIndicator({
 											className="rounded-lg border border-[var(--border-clover)] bg-[var(--surface-clover-secondary)] px-3 py-2"
 										>
 											<div className="text-[11px] text-[var(--accent-silver-muted)]">
-												Latest CI Run
+												Latest Test Run
 											</div>
 											<div className="mt-1 flex items-center gap-2">
 												{ciRun.failed > 0 ? (
@@ -1060,7 +1149,7 @@ export function PipelineStatusIndicator({
 											className="rounded-lg border border-[var(--border-clover)] bg-[var(--surface-clover-secondary)] px-3 py-2"
 										>
 											<div className="text-[11px] text-[var(--accent-silver-muted)]">
-												Pipeline Sync Link
+												Sync Connection
 											</div>
 											<div className="mt-1 flex items-center gap-2">
 												<SyncStatusIcon
@@ -1075,12 +1164,12 @@ export function PipelineStatusIndicator({
 													}`}
 												>
 													{resyncing
-														? "Syncing CI run..."
+														? "Updating tests..."
 														: status === "offline"
-															? "Cached snapshot"
+															? "Saved copy"
 															: status === "reconnecting"
 																? "Reconnecting..."
-																: "Locked to pipeline"}
+																: "Connected & up to date"}
 												</span>
 											</div>
 											<div className="mt-0.5 font-mono text-[11px] tabular-nums text-[var(--accent-silver-muted)]">
@@ -1098,7 +1187,7 @@ export function PipelineStatusIndicator({
 													aria-hidden="true"
 												/>
 												<h3 className="text-xs font-semibold uppercase tracking-[0.08em] text-[var(--accent-silver-brighter)]">
-													Suite Pass / Fail Breakdown ({ciRun.suites.length})
+													Test Group Results ({ciRun.suites.length})
 												</h3>
 											</div>
 											<div className="flex items-center gap-2">

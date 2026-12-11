@@ -22,23 +22,31 @@ import {
 	computeNextSyncStatus,
 	computeQuantile,
 	computeResyncRetryDecision,
+	computeSparklineEntryAnimationSpec,
 	computeStageLatencyDistributions,
 	createSeedCiTestRun,
 	createSeedResyncHistory,
 	deriveStageDurationsMs,
 	evaluateRecentResyncAlert,
 	evaluateResyncFailureStability,
+	findNearestSparklineSampleIndex,
 	formatCiRunClipboardSummary,
 	formatErrorLogClipboardText,
 	formatErrorLogTimestamp,
+	formatExactTelemetryTimestamp,
 	formatRelativeSyncAge,
 	formatResyncDuration,
+	getPipelineHealthPulseSpec,
 	getPipelineStatusMeta,
 	mergeResyncErrorLogs,
+	mergeStreamedQuickActionsState,
 	normalizeCiTestRun,
 	normalizeResyncErrorLog,
 	parseAutoScrollPreference,
+	parseTelemetryStreamEvent,
+	parseTelemetryStreamPreference,
 	refreshCiRunOnPipelineSync,
+	resolveSparklineLiveGlowState,
 	sanitizeResyncErrorMessage,
 	shouldAutoScrollToLatestLog,
 	summarizeCiTestRun,
@@ -738,3 +746,213 @@ test("CI test run metrics normalize safely, summarize pass/fail states, and sync
 	assert.match(report, /Release Smoke: 9 passed, 1 failed/);
 });
 
+test("getPipelineHealthPulseSpec maps live sync and stability states to deterministic pulse cadence and tone", () => {
+	const healthy = getPipelineHealthPulseSpec({
+		status: "synced",
+		stabilityTier: "stable",
+		resyncing: false,
+	});
+	assert.equal(healthy.mode, "healthy");
+	assert.equal(healthy.tone, "gold");
+	assert.equal(healthy.shouldPulseRing, true);
+	assert.equal(healthy.ringAnimationClass, "pipeline-pulse-ring-healthy");
+	assert.equal(healthy.compactLabel, "Synced");
+
+	const warning = getPipelineHealthPulseSpec({
+		status: "synced",
+		stabilityTier: "warning",
+		resyncing: false,
+	});
+	assert.equal(warning.mode, "warning");
+	assert.equal(warning.tone, "gold");
+	assert.equal(warning.ringAnimationClass, "pipeline-pulse-ring-warning");
+	assert.equal(warning.compactLabel, "Elevated");
+
+	const critical = getPipelineHealthPulseSpec({
+		status: "synced",
+		stabilityTier: "critical",
+		resyncing: false,
+	});
+	assert.equal(critical.mode, "critical");
+	assert.equal(critical.tone, "copper");
+	assert.equal(critical.ringAnimationClass, "pipeline-pulse-ring-critical");
+	assert.equal(critical.compactLabel, "Critical");
+
+	const syncing = getPipelineHealthPulseSpec({
+		status: "synced",
+		stabilityTier: "stable",
+		resyncing: true,
+	});
+	assert.equal(syncing.mode, "syncing");
+	assert.equal(syncing.tone, "copper");
+	assert.equal(syncing.ringAnimationClass, "pipeline-pulse-ring-syncing");
+	assert.equal(syncing.compactLabel, "Syncing");
+
+	const reconnecting = getPipelineHealthPulseSpec({
+		status: "reconnecting",
+		stabilityTier: "warning",
+		resyncing: false,
+	});
+	assert.equal(reconnecting.mode, "syncing");
+	assert.equal(reconnecting.compactLabel, "Reconnecting");
+
+	const offline = getPipelineHealthPulseSpec({
+		status: "offline",
+		stabilityTier: "critical",
+		resyncing: false,
+	});
+	assert.equal(offline.mode, "offline");
+	assert.equal(offline.tone, "silver");
+	assert.equal(offline.shouldPulseRing, false);
+	assert.equal(offline.compactLabel, "Offline");
+});
+
+test("formatExactTelemetryTimestamp formats exact UTC date/time with milliseconds and handles invalid input", () => {
+	const ts = Date.parse("2026-12-10T20:05:09.042Z");
+	const formatted = formatExactTelemetryTimestamp(ts);
+	assert.equal(formatted.exactTime, "20:05:09.042 UTC");
+	assert.equal(formatted.exactDateTime, "Dec 10, 2026 · 20:05:09.042 UTC");
+	assert.equal(formatted.isoUtc, "2026-12-10T20:05:09.042Z");
+
+	const invalid = formatExactTelemetryTimestamp(Number.NaN);
+	assert.equal(invalid.exactTime, "—");
+	assert.equal(invalid.exactDateTime, "—");
+	assert.equal(invalid.isoUtc, "—");
+});
+
+test("findNearestSparklineSampleIndex clamps pointer coordinates and snaps cleanly to nearest sample", () => {
+	assert.equal(findNearestSparklineSampleIndex(50, 0, 104, 4), -1);
+	assert.equal(findNearestSparklineSampleIndex(50, 1, 104, 4), 0);
+	assert.equal(findNearestSparklineSampleIndex(-10, 10, 104, 4), 0);
+	assert.equal(findNearestSparklineSampleIndex(4, 10, 104, 4), 0);
+	assert.equal(findNearestSparklineSampleIndex(52, 10, 104, 4), 5);
+	assert.equal(findNearestSparklineSampleIndex(100, 10, 104, 4), 9);
+	assert.equal(findNearestSparklineSampleIndex(200, 10, 104, 4), 9);
+});
+
+test("computeSparklineEntryAnimationSpec provides smooth timings and disables motion when reduced-motion is preferred", () => {
+	const standard = computeSparklineEntryAnimationSpec(10, false);
+	assert.equal(standard.animate, true);
+	assert.ok(standard.lineDurationMs >= 300);
+	assert.ok(standard.areaDurationMs >= 200);
+	assert.ok(standard.dotDelayStepMs >= 16);
+
+	const reduced = computeSparklineEntryAnimationSpec(10, true);
+	assert.equal(reduced.animate, false);
+	assert.equal(reduced.lineDurationMs, 0);
+	assert.equal(reduced.areaDurationMs, 0);
+	assert.equal(reduced.dotDurationMs, 0);
+
+	const empty = computeSparklineEntryAnimationSpec(0, false);
+	assert.equal(empty.animate, false);
+});
+
+test("parseTelemetryStreamPreference, parseTelemetryStreamEvent, and mergeStreamedQuickActionsState enforce idempotent live stream sync", () => {
+	assert.equal(parseTelemetryStreamPreference("true", false), true);
+	assert.equal(parseTelemetryStreamPreference("1", false), true);
+	assert.equal(parseTelemetryStreamPreference("false", true), false);
+	assert.equal(parseTelemetryStreamPreference("0", true), false);
+	assert.equal(parseTelemetryStreamPreference(null, false), false);
+	assert.equal(parseTelemetryStreamPreference("unexpected", true), true);
+
+	assert.equal(parseTelemetryStreamEvent(""), null);
+	assert.equal(parseTelemetryStreamEvent("{bad json"), null);
+	assert.equal(parseTelemetryStreamEvent(JSON.stringify({ type: "other" })), null);
+
+	const base = {
+		...DEFAULT_QUICK_ACTIONS_STATE,
+		resyncHistory: createSeedResyncHistory(Date.parse("2026-12-10T20:00:00.000Z")),
+	};
+	const incoming = applyQuickActionUpdate(
+		base,
+		{ resyncNow: true, lastResyncDurationMs: 1085 },
+		Date.parse("2026-12-10T20:00:03.000Z"),
+	);
+	const raw = JSON.stringify({
+		type: "telemetry",
+		state: incoming,
+		sample: incoming.resyncHistory[incoming.resyncHistory.length - 1],
+		streamedCount: 1,
+		timestamp: Date.parse("2026-12-10T20:00:03.000Z"),
+	});
+	const parsed = parseTelemetryStreamEvent(raw);
+	assert.ok(parsed);
+	assert.equal(parsed.type, "telemetry");
+	assert.equal(parsed.streamedCount, 1);
+
+	// Idempotent merge: applying same incoming event twice never duplicates samples and caps at MAX_RESYNC_HISTORY
+	const mergedOnce = mergeStreamedQuickActionsState(base, parsed.state);
+	const mergedTwice = mergeStreamedQuickActionsState(mergedOnce, parsed.state);
+	assert.equal(mergedOnce.resyncHistory.length, MAX_RESYNC_HISTORY);
+	assert.equal(mergedTwice.resyncHistory.length, MAX_RESYNC_HISTORY);
+	assert.deepEqual(
+		mergedTwice.resyncHistory.map((s) => s.id),
+		mergedOnce.resyncHistory.map((s) => s.id),
+	);
+});
+
+test("resolveSparklineLiveGlowState resolves idle, live gold, alert copper, connecting, reconnecting, and reduced-motion glow states", () => {
+	const paused = resolveSparklineLiveGlowState({
+		liveStreamEnabled: false,
+		liveStreamStatus: "paused",
+	});
+	assert.equal(paused.active, false);
+	assert.equal(paused.tone, "idle");
+	assert.equal(paused.cadence, "none");
+	assert.equal(paused.animate, false);
+	assert.equal(paused.dataGlowAttr, "idle");
+	assert.equal(paused.shellClassName, "");
+
+	const liveGold = resolveSparklineLiveGlowState({
+		liveStreamEnabled: true,
+		liveStreamStatus: "live",
+	});
+	assert.equal(liveGold.active, true);
+	assert.equal(liveGold.tone, "gold");
+	assert.equal(liveGold.cadence, "steady");
+	assert.equal(liveGold.animate, true);
+	assert.equal(liveGold.dataGlowAttr, "gold");
+	assert.match(liveGold.shellClassName, /sparkline-live-glow-card/);
+	assert.match(liveGold.shellClassName, /sparkline-live-glow-gold/);
+	assert.equal(liveGold.strokeGlowClassName, "sparkline-live-stroke-gold");
+	assert.equal(liveGold.beaconClassName, "sparkline-live-beacon-ring");
+
+	const liveAlert = resolveSparklineLiveGlowState({
+		liveStreamEnabled: true,
+		liveStreamStatus: "live",
+		isAlert: true,
+	});
+	assert.equal(liveAlert.tone, "copper");
+	assert.equal(liveAlert.dataGlowAttr, "copper");
+	assert.match(liveAlert.shellClassName, /sparkline-live-glow-copper/);
+	assert.equal(liveAlert.strokeGlowClassName, "sparkline-live-stroke-copper");
+
+	const connecting = resolveSparklineLiveGlowState({
+		liveStreamEnabled: true,
+		liveStreamStatus: "connecting",
+	});
+	assert.equal(connecting.cadence, "connecting");
+	assert.equal(connecting.dataGlowAttr, "connecting");
+	assert.match(connecting.shellClassName, /sparkline-live-glow-connecting/);
+	assert.match(connecting.beaconClassName, /sparkline-live-beacon-ring-fast/);
+
+	const reconnecting = resolveSparklineLiveGlowState({
+		liveStreamEnabled: true,
+		liveStreamStatus: "reconnecting",
+	});
+	assert.equal(reconnecting.tone, "copper");
+	assert.equal(reconnecting.cadence, "reconnecting");
+	assert.equal(reconnecting.dataGlowAttr, "reconnecting");
+	assert.match(reconnecting.shellClassName, /sparkline-live-glow-reconnecting/);
+
+	const reduced = resolveSparklineLiveGlowState({
+		liveStreamEnabled: true,
+		liveStreamStatus: "live",
+		prefersReducedMotion: true,
+	});
+	assert.equal(reduced.active, true);
+	assert.equal(reduced.animate, false);
+	assert.match(reduced.shellClassName, /sparkline-live-glow-static/);
+	assert.equal(reduced.strokeGlowClassName, "");
+	assert.equal(reduced.beaconClassName, "");
+});

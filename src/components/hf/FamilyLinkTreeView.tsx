@@ -333,14 +333,13 @@ export function FamilyLinkTreeView({
 							</div>
 
 							<h1 className="font-editorial text-3xl sm:text-4xl lg:text-[42px] font-semibold tracking-tight leading-[1.1] text-[var(--accent-gold)]">
-								Project Lineage, Connected Tools &amp; Microsoft Handover
+								Step-by-Step Roadmap, Tools &amp; Exports
 							</h1>
 
 							<p className="text-sm sm:text-base text-[var(--accent-silver-muted)] leading-relaxed">
-								Structured from the 11-step Hugging Face workflow CSV (P01–P11).
-								Trace every predecessor dependency from discovery and local
-								execution through the P06 evaluation fork into optional training
-								or Microsoft Word, Excel, Planner, OneDrive, and Teams handover.
+								Follow all 11 project steps in order—from picking a model and
+								testing it locally to training, checking links, and exporting a
+								clean plan for Excel, Word, Planner, or Teams.
 							</p>
 						</div>
 
@@ -349,15 +348,15 @@ export function FamilyLinkTreeView({
 								type="button"
 								onClick={() => void onRecheckConnections()}
 								disabled={rechecking}
-								className="btn-metallic-gold inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold cursor-pointer disabled:opacity-60"
+								className="btn-metallic-gold inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold cursor-pointer disabled:opacity-60 whitespace-nowrap shrink-0"
 							>
 								<RefreshCw
 									className={`w-4 h-4 ${rechecking ? "animate-spin" : ""}`}
 									aria-hidden="true"
 								/>
 								{rechecking
-									? "Rechecking Connections..."
-									: "Recheck All Connections (P11)"}
+									? "Checking Links..."
+									: "Check All Links"}
 							</button>
 						</div>
 					</div>
@@ -366,13 +365,13 @@ export function FamilyLinkTreeView({
 					<div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
 						<div className="surface-clover-elevated card-clover-interactive border rounded-xl p-4">
 							<p className="text-xs text-[var(--accent-silver-muted)] mb-1">
-								Lineage Tasks
+								Steps Done
 							</p>
 							<p className="font-mono text-2xl font-semibold text-[var(--accent-gold)] tabular-nums">
 								{metrics.doneTasks}/{metrics.totalTasks}
 							</p>
 							<p className="text-[11px] text-[var(--accent-silver-muted)] mt-1">
-								{metrics.inProgressTasks} in progress &middot; Fork at{" "}
+								{metrics.inProgressTasks} in progress &middot; Splits at{" "}
 								<span className="text-[var(--accent-silver)] font-mono">
 									{graph.forkNodeId}
 								</span>
@@ -381,22 +380,22 @@ export function FamilyLinkTreeView({
 
 						<div className="surface-clover-elevated card-clover-interactive border rounded-xl p-4">
 							<p className="text-xs text-[var(--accent-silver-muted)] mb-1">
-								Effort Budget
+								Estimated Time
 							</p>
 							<p className="font-mono text-2xl font-semibold text-[var(--accent-silver)] tabular-nums">
 								{metrics.totalEffortHours}h
 							</p>
 							<p className="text-[11px] text-[var(--accent-silver-muted)] mt-1">
-								{metrics.corePathHours}h core/deploy &middot;{" "}
+								{metrics.corePathHours}h main setup &middot;{" "}
 								<span className="text-[var(--accent-copper)]">
-									{metrics.optionalTrainHours}h optional train
+									{metrics.optionalTrainHours}h optional training
 								</span>
 							</p>
 						</div>
 
 						<div className="surface-clover-elevated card-clover-interactive border rounded-xl p-4">
 							<p className="text-xs text-[var(--accent-silver-muted)] mb-1">
-								Tested vs. Listed
+								Checked Links
 							</p>
 							<p className="font-mono text-2xl font-semibold text-[var(--accent-copper)] tabular-nums">
 								{metrics.testedConnections}
@@ -413,18 +412,18 @@ export function FamilyLinkTreeView({
 
 						<div className="surface-clover-elevated card-clover-interactive border rounded-xl p-4">
 							<p className="text-xs text-[var(--accent-silver-muted)] mb-1">
-								Last Connection Audit
+								Last Link Check
 							</p>
 							<p className="font-mono text-sm font-semibold text-[var(--accent-gold)] mt-1.5 leading-snug">
 								{formatCheckedTimestamp(lastRecheckedAt)}
 							</p>
 							<p className="text-[11px] text-[var(--accent-silver-muted)] mt-1">
-								P11 live link &amp; asset check
+								Verifies every tool link
 							</p>
 						</div>
 					</div>
 
-					{/* Microsoft Planning & Handover Output Bar */}
+					{/* Export Project Plan Bar */}
 					<div className="rounded-xl border border-[var(--border-clover)] bg-[var(--surface-control)] p-4 space-y-3">
 						<div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
 							<div className="flex items-center gap-2">
@@ -433,11 +432,11 @@ export function FamilyLinkTreeView({
 									aria-hidden="true"
 								/>
 								<h2 className="text-sm font-semibold text-[var(--accent-silver)]">
-									Microsoft Planning &amp; Handover Outputs (P10)
+									Download Your Plan
 								</h2>
 							</div>
 							<span className="text-xs text-[var(--accent-silver-muted)]">
-								Exports live statuses, Family Tree lineage, and P11 audit dates
+								Includes current step progress, roadmap order, and link check dates
 							</span>
 						</div>
 
@@ -466,7 +465,7 @@ export function FamilyLinkTreeView({
 								className="btn-clover-secondary inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-lg text-xs font-medium cursor-pointer"
 							>
 								<Download className="w-4 h-4 shrink-0 text-[var(--accent-copper)]" aria-hidden="true" />
-								Microsoft Planner (.csv)
+								Planner CSV (.csv)
 							</button>
 
 							<button
@@ -475,7 +474,7 @@ export function FamilyLinkTreeView({
 								className="btn-clover-secondary inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-lg text-xs font-medium cursor-pointer"
 							>
 								<Copy className="w-4 h-4 shrink-0 text-[var(--accent-silver)]" aria-hidden="true" />
-								OneNote / Teams (.md)
+								Teams / Notes (.md)
 							</button>
 						</div>
 
@@ -518,7 +517,7 @@ export function FamilyLinkTreeView({
 						}`}
 					>
 						<GitBranch className="w-4 h-4" aria-hidden="true" />
-						Family Tree Lineage
+						Step-by-Step Tree
 					</button>
 
 					<button
@@ -533,7 +532,7 @@ export function FamilyLinkTreeView({
 						}`}
 					>
 						<Link2 className="w-4 h-4" aria-hidden="true" />
-						Link Tree by Relation
+						Tools by Stage
 					</button>
 
 					<button
@@ -548,7 +547,7 @@ export function FamilyLinkTreeView({
 						}`}
 					>
 						<ShieldCheck className="w-4 h-4" aria-hidden="true" />
-						Connections &amp; Recheck Audit ({metrics.totalConnections})
+						All Links ({metrics.totalConnections})
 					</button>
 				</div>
 

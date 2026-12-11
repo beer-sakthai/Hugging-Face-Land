@@ -138,31 +138,30 @@ export function SpatialBlenderStudioView({
 			<div className="rounded-2xl border border-[var(--border-clover-strong)] bg-[var(--surface-clover-secondary)] p-5 sm:p-6">
 				<div className="flex flex-col xl:flex-row xl:items-end justify-between gap-5">
 					<div className="space-y-2.5 max-w-3xl">
-						<div className="flex flex-wrap items-center gap-2 text-[11px] font-mono tracking-wider uppercase">
-							<span className="px-2.5 py-0.5 rounded-md bg-[var(--surface-active)] border border-[var(--accent-gold-rich)]/55 text-[var(--accent-gold)] font-semibold">
-								BLENDER 4.X BPY
+						<div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-[var(--accent-silver-muted)]">
+							<span className="font-medium text-[var(--accent-gold)]">
+								3D Layout Studio
 							</span>
-							<span className="px-2.5 py-0.5 rounded-md bg-[var(--surface-clover-elevated)] border border-[var(--border-clover)] text-[var(--accent-silver)]">
-								ITERATION {state.iteration}
-							</span>
+							<span aria-hidden="true">·</span>
+							<span>Pass {state.iteration}</span>
+							<span aria-hidden="true">·</span>
 							<span
-								className={`px-2.5 py-0.5 rounded-md border font-semibold ${
+								className={
 									audit.totalIssues === 0
-										? "bg-[var(--surface-active)] border-[var(--accent-gold)]/60 text-[var(--accent-gold)]"
-										: "bg-[var(--surface-critical)] border-[var(--accent-copper)]/60 text-[var(--accent-copper)]"
-								}`}
+										? "font-medium text-[var(--accent-gold)]"
+										: "font-medium text-[var(--accent-copper)]"
+								}
 							>
-								{audit.specMatchPct}% SPEC MATCH
+								{audit.specMatchPct}% Room Fit
 							</span>
 						</div>
 						<h1 className="font-editorial text-2xl sm:text-3xl font-semibold tracking-tight text-[var(--accent-gold)]">
-							3D Spatial Scene Layout &amp; Iterative Overlap Resolver
+							3D Room Layout &amp; Overlap Fixer
 						</h1>
 						<p className="text-sm text-[var(--accent-silver-muted)] leading-relaxed">
-							Script architectural 3D layouts in Blender Python, render live viewport
-							previews, detect bounding-box overlaps and {state.spec.minClearanceM}m
-							walkway clearance violations, and iterate coordinates automatically
-							until the scene converges to spec.
+							Arrange 3D objects in a live preview, spot anything overlapping or
+							blocking a {state.spec.minClearanceM}m walkway, and auto-space the
+							room with one click—then download a ready-to-run Blender script.
 						</p>
 					</div>
 
@@ -176,12 +175,12 @@ export function SpatialBlenderStudioView({
 								setEditedScript(null);
 								void onIterateStep();
 							}}
-							className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold border border-[var(--accent-copper)]/65 bg-[var(--surface-active)] text-[var(--accent-copper)] hover:bg-[var(--surface-critical)] disabled:opacity-45 disabled:cursor-not-allowed transition-colors cursor-pointer"
+							className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold border border-[var(--accent-copper)]/65 bg-[var(--surface-active)] text-[var(--accent-copper)] hover:bg-[var(--surface-critical)] disabled:opacity-45 disabled:cursor-not-allowed transition-colors cursor-pointer whitespace-nowrap shrink-0"
 						>
 							<RefreshCw
 								className={`w-3.5 h-3.5 ${busy ? "animate-spin" : ""}`}
 							/>
-							Iterate &amp; Resolve Step
+							Fix One Step
 						</button>
 
 						<button
@@ -192,19 +191,19 @@ export function SpatialBlenderStudioView({
 								setEditedScript(null);
 								void onAutoConverge();
 							}}
-							className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold bg-[var(--cta-bg)] text-[var(--cta-ink)] hover:bg-[var(--cta-hover)] disabled:opacity-45 disabled:cursor-not-allowed transition-colors cursor-pointer shadow-[0_0_24px_-8px_rgba(245,216,135,0.55)]"
+							className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold bg-[var(--cta-bg)] text-[var(--cta-ink)] hover:bg-[var(--cta-hover)] disabled:opacity-45 disabled:cursor-not-allowed transition-colors cursor-pointer shadow-[0_0_24px_-8px_rgba(245,216,135,0.55)] whitespace-nowrap shrink-0"
 						>
 							<Sparkles className="w-3.5 h-3.5" />
-							Auto-Converge to Spec
+							Auto-Arrange Room
 						</button>
 
 						<button
 							type="button"
 							onClick={handleDownloadScript}
-							className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-medium border border-[var(--border-clover-strong)] bg-[var(--surface-clover-secondary)] text-[var(--accent-silver)] hover:border-[var(--accent-gold-rich)]/60 hover:text-[var(--accent-gold)] transition-colors cursor-pointer"
+							className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-medium border border-[var(--border-clover-strong)] bg-[var(--surface-clover-secondary)] text-[var(--accent-silver)] hover:border-[var(--accent-gold-rich)]/60 hover:text-[var(--accent-gold)] transition-colors cursor-pointer whitespace-nowrap shrink-0"
 						>
 							<Download className="w-3.5 h-3.5" />
-							Download .py
+							Download Blender File (.py)
 						</button>
 					</div>
 				</div>
@@ -212,8 +211,8 @@ export function SpatialBlenderStudioView({
 				{/* Preset Scenario Rail */}
 				<div className="mt-5 pt-4 border-t border-[var(--border-clover)] flex flex-wrap items-center justify-between gap-3">
 					<div className="flex flex-wrap items-center gap-2">
-						<span className="text-[11px] font-mono uppercase tracking-wider text-[var(--accent-silver-muted)] mr-1">
-							Scene Presets:
+						<span className="text-xs font-medium text-[var(--accent-silver-muted)] mr-1">
+							Sample Rooms:
 						</span>
 						{(Object.keys(SPATIAL_PRESETS) as SpatialPresetId[]).map(
 							(presetId) => {
@@ -229,7 +228,7 @@ export function SpatialBlenderStudioView({
 											setScriptFeedback(null);
 											void onLoadPreset(presetId);
 										}}
-										className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer border ${
+										className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer border whitespace-nowrap shrink-0 ${
 											active
 												? "bg-[var(--surface-active)] text-[var(--accent-gold)] border-[var(--accent-gold-rich)]/60"
 												: "bg-[var(--surface-clover-secondary)] text-[var(--accent-silver-muted)] border-[var(--border-clover)] hover:text-[var(--accent-silver)] hover:border-[var(--border-clover-strong)]"
@@ -242,32 +241,31 @@ export function SpatialBlenderStudioView({
 						)}
 					</div>
 					<span className="text-xs text-[var(--accent-silver-muted)]">
-						Click any 3D object in the viewport to inspect or adjust its Blender
-						coordinates.
+						Click any item in the 3D view to check or move its position.
 					</span>
 				</div>
 			</div>
 
-			{/* 4 Metallic Summary KPI Cards */}
+			{/* 4 Summary KPI Cards */}
 			<div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
 				<div className="card-clover-interactive rounded-2xl border border-[var(--border-clover)] bg-[var(--surface-clover-dark)] p-4">
-					<div className="text-[11px] font-mono uppercase tracking-wider text-[var(--accent-silver-muted)]">
-						Active Iteration
+					<div className="text-xs font-medium text-[var(--accent-silver-muted)]">
+						Layout Pass
 					</div>
 					<div
 						data-testid="kpi-spatial-iteration"
 						className="mt-1.5 text-2xl font-semibold text-[var(--accent-gold)] tabular-nums"
 					>
-						Iter #{state.iteration}
+						Pass #{state.iteration}
 					</div>
 					<div className="mt-1 text-xs text-[var(--accent-silver-muted)]">
-						{state.objects.length} scripted Blender props
+						{state.objects.length} items in room
 					</div>
 				</div>
 
 				<div className="card-clover-interactive rounded-2xl border border-[var(--border-clover)] bg-[var(--surface-clover-dark)] p-4">
-					<div className="text-[11px] font-mono uppercase tracking-wider text-[var(--accent-silver-muted)]">
-						Object Overlaps
+					<div className="text-xs font-medium text-[var(--accent-silver-muted)]">
+						Overlapping Items
 					</div>
 					<div
 						data-testid="kpi-spatial-overlaps"
@@ -281,14 +279,14 @@ export function SpatialBlenderStudioView({
 					</div>
 					<div className="mt-1 text-xs text-[var(--accent-silver-muted)]">
 						{audit.overlapCount > 0
-							? "Highlighted in copper wireframe"
-							: "Zero mesh intersections"}
+							? "Outlined in orange below"
+							: "Nothing touching or colliding"}
 					</div>
 				</div>
 
 				<div className="card-clover-interactive rounded-2xl border border-[var(--border-clover)] bg-[var(--surface-clover-dark)] p-4">
-					<div className="text-[11px] font-mono uppercase tracking-wider text-[var(--accent-silver-muted)]">
-						Clearance Violations
+					<div className="text-xs font-medium text-[var(--accent-silver-muted)]">
+						Tight Walkways
 					</div>
 					<div
 						data-testid="kpi-spatial-clearance"
@@ -301,14 +299,14 @@ export function SpatialBlenderStudioView({
 						{audit.clearanceViolationCount + audit.outOfBoundsCount}
 					</div>
 					<div className="mt-1 text-xs text-[var(--accent-silver-muted)]">
-						Min {state.spec.minClearanceM}m aisle · {state.spec.wallMarginM}m wall
-						margin
+						Needs {state.spec.minClearanceM}m path · {state.spec.wallMarginM}m
+						from walls
 					</div>
 				</div>
 
 				<div className="card-clover-interactive rounded-2xl border border-[var(--border-clover)] bg-[var(--surface-clover-dark)] p-4">
-					<div className="text-[11px] font-mono uppercase tracking-wider text-[var(--accent-silver-muted)]">
-						Spec Match Score
+					<div className="text-xs font-medium text-[var(--accent-silver-muted)]">
+						Room Fit Score
 					</div>
 					<div
 						data-testid="kpi-spatial-spec-match"
@@ -322,8 +320,8 @@ export function SpatialBlenderStudioView({
 					</div>
 					<div className="mt-1 text-xs text-[var(--accent-silver-muted)]">
 						{audit.specMatchPct === 100
-							? "Ready for Cycles / Eevee render"
-							: "Requires coordinate adjustment"}
+							? "Ready to open in Blender"
+							: "Click Auto-Arrange to fix"}
 					</div>
 				</div>
 			</div>

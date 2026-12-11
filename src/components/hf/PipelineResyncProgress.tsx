@@ -32,7 +32,7 @@ export function PipelineResyncProgress({
 							aria-hidden="true"
 						/>
 						<span className="truncate">
-							Network error · auto-retrying ({resync.retryAttempt}/
+							Connection hiccup · retrying ({resync.retryAttempt}/
 							{resync.maxRetries})
 						</span>
 					</span>
@@ -103,7 +103,7 @@ export function PipelineResyncProgress({
 					aria-hidden="true"
 				/>
 				<span className="text-[var(--accent-copper)] font-medium">
-					Re-sync failed
+					Refresh failed
 				</span>
 				<button
 					type="button"
@@ -128,7 +128,7 @@ export function PipelineResyncProgress({
 					className="w-3.5 h-3.5 text-[var(--accent-gold)] shrink-0"
 					aria-hidden="true"
 				/>
-				<span className="text-[var(--accent-silver)]">Re-synced in</span>
+				<span className="text-[var(--accent-silver)]">Updated in</span>
 				<span className="font-mono tabular-nums text-[var(--accent-gold)] font-medium">
 					{formatResyncDuration(resolvedLastDuration)}
 				</span>
@@ -155,7 +155,7 @@ export function PipelineResyncProgress({
 			className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-[var(--border-clover)] bg-[var(--surface-control)] hover:border-[var(--accent-gold)] text-xs text-[var(--accent-silver-muted)] hover:text-[var(--accent-gold)] transition-colors cursor-pointer whitespace-nowrap shrink-0"
 		>
 			<RefreshCw className="w-3 h-3 text-[var(--accent-gold)]" aria-hidden="true" />
-			<span>Re-sync</span>
+			<span>Refresh</span>
 			{resolvedLastDuration !== null && (
 				<>
 					<span aria-hidden="true">·</span>

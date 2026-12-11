@@ -1129,7 +1129,7 @@ export function HfBlueprintView({
 				<div
 					role="tablist"
 					aria-label="Blueprint workspace views"
-					className="inline-flex max-w-full overflow-x-auto items-center gap-1 p-1 rounded-lg bg-[var(--surface-control)] border border-[var(--border-silver)]"
+					className="flex flex-wrap sm:inline-flex max-w-full items-center gap-1 p-1 rounded-lg bg-[var(--surface-control)] border border-[var(--border-silver)]"
 				>
 					<button
 						type="button"
@@ -1137,7 +1137,7 @@ export function HfBlueprintView({
 						aria-selected={activeViewTab === "editor"}
 						data-testid="blueprint-tab-editor"
 						onClick={() => setActiveViewTab("editor")}
-						className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-gold)] ${
+						className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-gold)] ${
 							activeViewTab === "editor"
 								? "bg-[var(--surface-active)] text-[var(--accent-gold)] border border-[var(--accent-gold-rich)]/55"
 								: "text-[var(--accent-silver)] hover:text-[var(--accent-silver-brighter)] border border-transparent"
@@ -1152,7 +1152,7 @@ export function HfBlueprintView({
 						aria-selected={activeViewTab === "report"}
 						data-testid="blueprint-tab-report"
 						onClick={() => setActiveViewTab("report")}
-						className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-gold)] ${
+						className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-gold)] ${
 							activeViewTab === "report"
 								? "bg-[var(--surface-active)] text-[var(--accent-gold)] border border-[var(--accent-gold-rich)]/55"
 								: "text-[var(--accent-silver)] hover:text-[var(--accent-silver-brighter)] border border-transparent"
@@ -1180,7 +1180,7 @@ export function HfBlueprintView({
 						aria-selected={activeViewTab === "doc-builder"}
 						data-testid="blueprint-tab-doc-builder"
 						onClick={() => setActiveViewTab("doc-builder")}
-						className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-gold)] ${
+						className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-gold)] ${
 							activeViewTab === "doc-builder"
 								? "bg-[var(--surface-active)] text-[var(--accent-gold)] border border-[var(--accent-gold-rich)]/55"
 								: "text-[var(--accent-silver)] hover:text-[var(--accent-silver-brighter)] border border-transparent"
@@ -1191,10 +1191,12 @@ export function HfBlueprintView({
 					</button>
 				</div>
 
-				<div className="text-xs font-mono tabular-nums text-[var(--accent-silver-muted)] flex items-center gap-2">
-					<span>Aggregate Coverage: {coverageReport.overallCoveragePct}%</span>
+				<div className="text-xs font-mono tabular-nums text-[var(--accent-silver-muted)] flex flex-wrap items-center gap-x-2 gap-y-1">
+					<span className="whitespace-nowrap">
+						Aggregate Coverage: {coverageReport.overallCoveragePct}%
+					</span>
 					<span aria-hidden="true">·</span>
-					<span>
+					<span className="whitespace-nowrap">
 						{coverageReport.totalCoveredFiles}/{coverageReport.totalTestableFiles}{" "}
 						testable files covered
 					</span>

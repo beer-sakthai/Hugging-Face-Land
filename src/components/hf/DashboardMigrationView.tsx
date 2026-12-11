@@ -36,6 +36,7 @@ import {
 	DEFAULT_QUICK_ACTIONS_STATE,
 	type QuickActionsState,
 	type ResyncProgressState,
+	type TelemetryStreamStatus,
 } from "../../lib/quickActionsEngine";
 import type { PipelineDiagnosisResponse } from "../../lib/aiWorkspaceEngine";
 import { apiRequestJson } from "../../lib/apiClient";
@@ -44,6 +45,9 @@ import { copyTextToClipboard } from "../../lib/clipboard";
 interface DashboardMigrationViewProps {
 	resyncProgress?: ResyncProgressState;
 	onTriggerResync?: () => void;
+	liveStreamEnabled?: boolean;
+	liveStreamStatus?: TelemetryStreamStatus;
+	onToggleLiveStream?: () => void;
 }
 
 const STAGE_OPTIONS: Array<{
@@ -51,16 +55,16 @@ const STAGE_OPTIONS: Array<{
 	label: string;
 	shortTag: string;
 }> = [
-	{ id: "legacy-v1", label: "Legacy REST v1", shortTag: "Deprecated" },
-	{ id: "dual-write", label: "Dual-Write Shadow", shortTag: "Parity Bridge" },
-	{ id: "stream-v2", label: "Unified Stream v2", shortTag: "Target" },
+	{ id: "legacy-v1", label: "Old Feed (v1)", shortTag: "Retiring" },
+	{ id: "dual-write", label: "Safe Test Mode (Both)", shortTag: "Comparing" },
+	{ id: "stream-v2", label: "New Fast Stream (v2)", shortTag: "Recommended" },
 ];
 
 const LAYER_FILTERS: Array<{ id: "all" | WorkItemLayer; label: string }> = [
-	{ id: "all", label: "All Layers" },
-	{ id: "paired", label: "Paired BE+FE" },
-	{ id: "backend", label: "Backend" },
-	{ id: "frontend", label: "Frontend" },
+	{ id: "all", label: "All" },
+	{ id: "paired", label: "Server + UI" },
+	{ id: "backend", label: "Server" },
+	{ id: "frontend", label: "App UI" },
 ];
 
 const DOMAIN_OPTIONS: Array<"all" | DashboardWidgetRecord["domain"]> = [
@@ -93,12 +97,12 @@ function formatStatusLabel(status: WorkItemStatus): {
 	textClass: string;
 } {
 	if (status === "verified") {
-		return { label: "Verified", textClass: "text-[var(--accent-gold)]" };
+		return { label: "Done", textClass: "text-[var(--accent-gold)]" };
 	}
 	if (status === "in-progress") {
 		return { label: "In Progress", textClass: "text-[var(--accent-copper)]" };
 	}
-	return { label: "Backlog", textClass: "text-[var(--accent-silver-muted)]" };
+	return { label: "To Do", textClass: "text-[var(--accent-silver-muted)]" };
 }
 
 function formatHealthLabel(health: DashboardWidgetRecord["health"]): {
@@ -106,23 +110,32 @@ function formatHealthLabel(health: DashboardWidgetRecord["health"]): {
 	textClass: string;
 } {
 	if (health === "nominal") {
-		return { label: "Nominal", textClass: "text-[var(--accent-gold)]" };
+		return { label: "Healthy", textClass: "text-[var(--accent-gold)]" };
 	}
 	if (health === "watching") {
-		return { label: "Watching", textClass: "text-[var(--accent-silver)]" };
+		return { label: "Watch", textClass: "text-[var(--accent-silver)]" };
 	}
-	return { label: "Degraded", textClass: "text-[var(--accent-copper)]" };
+	return { label: "Slow", textClass: "text-[var(--accent-copper)]" };
 }
 
 function formatStageDisplay(stage: MigrationStage): string {
-	if (stage === "legacy-v1") return "Legacy REST v1";
-	if (stage === "dual-write") return "Dual-Write Shadow";
-	return "Unified Stream v2";
+	if (stage === "legacy-v1") return "Old Feed (v1)";
+	if (stage === "dual-write") return "Safe Test Mode (Both)";
+	return "New Fast Stream (v2)";
+}
+
+function formatLayerDisplay(layer: WorkItemLayer): string {
+	if (layer === "paired") return "Server + UI";
+	if (layer === "backend") return "Server";
+	return "App UI";
 }
 
 export function DashboardMigrationView({
 	resyncProgress,
 	onTriggerResync,
+	liveStreamEnabled = false,
+	liveStreamStatus = "paused",
+	onToggleLiveStream,
 }: DashboardMigrationViewProps = {}) {
 	const queryClient = useQueryClient();
 
@@ -234,7 +247,7 @@ export function DashboardMigrationView({
 		onSuccess: (next) => {
 			queryClient.setQueryData(["dashboard-migration-state"], next);
 			setActionFeedback(
-				`Switched backend adapter to ${formatStageDisplay(next.stage)} with zero dashboard downtime.`,
+				`Switched to ${formatStageDisplay(next.stage)} smoothly with no downtime.`,
 			);
 		},
 		onError: (err: Error) => {
@@ -268,7 +281,7 @@ export function DashboardMigrationView({
 		onSuccess: (next) => {
 			queryClient.setQueryData(["dashboard-migration-state"], next);
 			setActionFeedback(
-				`Verified 100% field parity across all ${next.records.length} widgets on ${formatStageDisplay(next.stage)}.`,
+				`Checked all ${next.records.length} cards on ${formatStageDisplay(next.stage)} — 100% match.`,
 			);
 		},
 		onError: (err: Error) => {
@@ -287,7 +300,7 @@ export function DashboardMigrationView({
 			const wf = next.workflows.find((item) => item.id === workflowId);
 			if (wf) {
 				setActionFeedback(
-					`Existing workflow "${wf.name}" passed on ${formatStageDisplay(next.stage)} (${wf.lastRunMs} ms).`,
+					`"${wf.name}" passed on ${formatStageDisplay(next.stage)} in ${wf.lastRunMs} ms.`,
 				);
 			}
 		},
@@ -305,7 +318,7 @@ export function DashboardMigrationView({
 		onSuccess: (next) => {
 			queryClient.setQueryData(["dashboard-migration-state"], next);
 			setActionFeedback(
-				"Full backend + frontend migration completed on Unified Stream v2 with all 5 workflows intact.",
+				"Upgrade complete! Now running on New Fast Stream (v2) with all 5 features working.",
 			);
 		},
 		onError: (err: Error) => {
@@ -322,7 +335,7 @@ export function DashboardMigrationView({
 		onSuccess: (next) => {
 			queryClient.setQueryData(["dashboard-migration-state"], next);
 			setActionFeedback(
-				"Reset to Legacy REST v1 baseline so you can step through the cutover again.",
+				"Reset back to Old Feed (v1) so you can walk through the upgrade again.",
 			);
 		},
 		onError: (err: Error) => {
@@ -361,7 +374,7 @@ export function DashboardMigrationView({
 		setInspectedWidgetId(rec.id);
 		setCopiedInspectorJson(false);
 		setActionFeedback(
-			`Inspecting ${rec.widgetName} (${formatStageDisplay(state.stage)}) payload.`,
+			`Previewing live data for ${rec.widgetName} (${formatStageDisplay(state.stage)}).`,
 		);
 		if (inspectorSectionRef.current) {
 			const prefersReducedMotion =
@@ -400,7 +413,7 @@ export function DashboardMigrationView({
 		document.body.removeChild(link);
 		URL.revokeObjectURL(url);
 		setActionFeedback(
-			`Exported ${filteredRecords.length} widgets using legacy-compatible CSV column order.`,
+			`Downloaded CSV file with ${filteredRecords.length} cards.`,
 		);
 	};
 
@@ -447,33 +460,32 @@ export function DashboardMigrationView({
 					<div className="max-w-3xl">
 						<div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-[var(--accent-silver-muted)]">
 							<span className="text-[var(--accent-gold)] font-medium">
-								Dashboard Refactoring &amp; Migration
+								Data Upgrade
 							</span>
 							<span aria-hidden="true">·</span>
 							<span className="text-[var(--accent-copper)] font-medium">
 								{state.deprecationDaysRemaining === 0
-									? "Legacy REST v1 retired"
-									: `REST v1 sunset in ${state.deprecationDaysRemaining} days`}
+									? "Old feed retired"
+									: `Old feed turns off in ${state.deprecationDaysRemaining} days`}
 							</span>
 							<span aria-hidden="true">·</span>
 							<span className="font-mono tabular-nums">
-								{state.elapsedHours.toFixed(1)} hrs elapsed
+								{state.elapsedHours.toFixed(1)} hrs spent
 							</span>
 							<span aria-hidden="true">·</span>
 							<span className="text-[var(--accent-silver)]">
-								0 broken workflows
+								All features working
 							</span>
 						</div>
 
 						<h1 className="mt-2.5 font-editorial text-2xl sm:text-3xl lg:text-[2rem] leading-[1.15] font-semibold tracking-tight text-[var(--accent-gold)]">
-							Backend Data Source Migration &amp; Dashboard Refactor
+							Safe Data Upgrade &amp; App Health
 						</h1>
 
 						<p className="mt-2.5 text-sm text-[var(--accent-silver-muted)] leading-relaxed max-w-2xl">
-							Update backend data pipelines and frontend dashboard components
-							together behind a unified contract, cutting over from deprecated
-							REST v1 to Unified Event Stream v2 while every existing dashboard
-							and user workflow stays intact.
+							Move your dashboard from the old data feed (v1) to the faster live
+							stream (v2) step by step—without breaking any screens or everyday
+							actions.
 						</p>
 					</div>
 
@@ -486,7 +498,7 @@ export function DashboardMigrationView({
 								className="inline-flex items-center justify-center gap-2 px-4 py-2 text-xs font-medium rounded-lg border border-[var(--border-clover-strong)] bg-[var(--surface-clover-elevated)] text-[var(--accent-silver)] hover:text-[var(--accent-gold)] transition-colors cursor-pointer whitespace-nowrap shrink-0 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-gold)]"
 							>
 								<RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-								<span>Replay Cutover</span>
+								<span>Replay Upgrade</span>
 							</button>
 						) : (
 							<button
@@ -496,7 +508,7 @@ export function DashboardMigrationView({
 								className="inline-flex items-center justify-center gap-2 px-4 py-2 text-xs font-semibold rounded-lg bg-[var(--cta-bg)] text-[var(--cta-ink)] hover:bg-[var(--cta-hover)] transition-colors cursor-pointer whitespace-nowrap shrink-0 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-gold)] focus-visible:ring-offset-1 focus-visible:ring-offset-[var(--surface-obsidian)]"
 							>
 								<ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
-								<span>Complete Stream v2 Cutover</span>
+								<span>Finish Upgrade to v2</span>
 							</button>
 						)}
 
@@ -510,7 +522,7 @@ export function DashboardMigrationView({
 								className={`w-3.5 h-3.5 ${verifyParityMutation.isPending ? "animate-spin" : ""}`}
 								aria-hidden="true"
 							/>
-							<span>Run Parity Sweep</span>
+							<span>Check Data Match</span>
 						</button>
 					</div>
 				</div>
@@ -519,11 +531,11 @@ export function DashboardMigrationView({
 				<div className="mt-5 pt-5 border-t border-[var(--border-clover)] flex flex-col lg:flex-row lg:items-center justify-between gap-4">
 					<div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2.5 sm:gap-3 w-full lg:w-auto">
 						<span className="text-xs font-medium text-[var(--accent-silver)]">
-							Active Backend Data Source
+							Current Data Feed
 						</span>
 						<div
 							role="group"
-							aria-label="Active backend data source"
+							aria-label="Current data feed"
 							data-testid="backend-source-switcher"
 							className="grid grid-cols-1 sm:inline-flex items-stretch sm:items-center gap-1 p-1 rounded-lg bg-[var(--surface-clover-dark)] border border-[var(--border-clover)] w-full sm:w-auto"
 						>
@@ -555,8 +567,8 @@ export function DashboardMigrationView({
 					>
 						{actionFeedback ??
 							(isError
-								? "Server sync unavailable — showing local migration defaults."
-								: `Serving ${state.records.length} production widgets through ${formatStageDisplay(state.stage)}.`)}
+								? "Server offline — showing saved local data."
+								: `Showing ${state.records.length} live cards using ${formatStageDisplay(state.stage)}.`)}
 					</p>
 				</div>
 
@@ -565,13 +577,13 @@ export function DashboardMigrationView({
 						role="alert"
 						className="mt-3 flex items-center justify-between gap-4 text-xs text-[var(--accent-copper)]"
 					>
-						<span>Could not reach the migration backend.</span>
+						<span>Could not reach the server right now.</span>
 						<button
 							type="button"
 							onClick={() => void refetch()}
 							className="text-[var(--accent-gold)] underline cursor-pointer"
 						>
-							Retry Sync
+							Try Again
 						</button>
 					</div>
 				)}
@@ -580,7 +592,7 @@ export function DashboardMigrationView({
 
 			{/* 4-Column Full-Width KPI Strip */}
 			<section
-				aria-label="Migration readiness metrics"
+				aria-label="Upgrade progress overview"
 				data-testid="pipeline-status-cards"
 				data-pipeline-stage={state.stage}
 				className="bg-[var(--surface-clover-secondary)] border border-[var(--border-clover)] rounded-xl grid grid-cols-2 lg:grid-cols-4 divide-x divide-y lg:divide-y-0 divide-[var(--border-silver)] overflow-hidden"
@@ -592,7 +604,7 @@ export function DashboardMigrationView({
 				>
 					<div>
 						<p className="text-xs text-[var(--accent-silver-muted)]">
-							Contract Field Parity
+							Data Match
 						</p>
 						<p className="mt-2.5 text-2xl sm:text-[1.75rem] leading-none tracking-tight font-semibold font-mono tabular-nums text-[var(--accent-gold)]">
 							{summary.parityPct}%
@@ -606,7 +618,7 @@ export function DashboardMigrationView({
 							/>
 						</div>
 						<p className="text-xs text-[var(--accent-silver-muted)] tabular-nums">
-							{state.records.length} of {state.records.length} widgets verified
+							All {state.records.length} cards match
 						</p>
 					</div>
 				</div>
@@ -618,7 +630,7 @@ export function DashboardMigrationView({
 				>
 					<div>
 						<p className="text-xs text-[var(--accent-silver-muted)]">
-							Existing Workflows Intact
+							Working Features
 						</p>
 						<p className="mt-2.5 text-2xl sm:text-[1.75rem] leading-none tracking-tight font-semibold font-mono tabular-nums text-[var(--accent-silver-brighter)]">
 							{summary.intactWorkflows}/{summary.totalWorkflows}
@@ -634,7 +646,7 @@ export function DashboardMigrationView({
 							/>
 						</div>
 						<p className="text-xs text-[var(--accent-silver-muted)]">
-							Zero remounts across cutover
+							Nothing broken during switch
 						</p>
 					</div>
 				</div>
@@ -646,7 +658,7 @@ export function DashboardMigrationView({
 				>
 					<div>
 						<p className="text-xs text-[var(--accent-silver-muted)]">
-							Paired BE + FE Tasks
+							Upgrade Tasks Done
 						</p>
 						<p className="mt-2.5 text-2xl sm:text-[1.75rem] leading-none tracking-tight font-semibold font-mono tabular-nums text-[var(--accent-gold)]">
 							{summary.verifiedTasks}/{summary.totalTasks}
@@ -663,8 +675,8 @@ export function DashboardMigrationView({
 						</div>
 						<p className="text-xs text-[var(--accent-silver-muted)] tabular-nums">
 							{summary.remainingMinutes === 0
-								? "Backlog cleared in 3.6 hrs"
-								: `${summary.remainingMinutes} min remaining`}
+								? "All tasks finished"
+								: `About ${summary.remainingMinutes} min left`}
 						</p>
 					</div>
 				</div>
@@ -676,7 +688,7 @@ export function DashboardMigrationView({
 				>
 					<div>
 						<p className="text-xs text-[var(--accent-silver-muted)]">
-							Active Source p95 Latency
+							Typical Response Speed
 						</p>
 						<p className="mt-2.5 text-2xl sm:text-[1.75rem] leading-none tracking-tight font-semibold font-mono tabular-nums text-[var(--accent-copper)]">
 							{summary.activeP95LatencyMs}{" "}
@@ -696,8 +708,8 @@ export function DashboardMigrationView({
 						</div>
 						<p className="text-xs text-[var(--accent-silver-muted)] tabular-nums">
 							{summary.latencyReductionPct > 0
-								? `${summary.latencyReductionPct}% faster than REST v1`
-								: "Baseline REST v1 polling"}
+								? `${summary.latencyReductionPct}% faster than old feed`
+								: "Old feed baseline speed"}
 						</p>
 					</div>
 				</div>
@@ -712,6 +724,9 @@ export function DashboardMigrationView({
 				onTriggerResync={onTriggerResync}
 				onDiagnosePipeline={() => diagnosePipelineMutation.mutate()}
 				diagnosingPipeline={diagnosePipelineMutation.isPending}
+				liveStreamEnabled={liveStreamEnabled}
+				liveStreamStatus={liveStreamStatus}
+				onToggleLiveStream={onToggleLiveStream}
 			/>
 
 			{(diagnosisError || diagnosisResult) && (
@@ -726,7 +741,7 @@ export function DashboardMigrationView({
 								aria-hidden="true"
 							/>
 							<h2 className="text-sm font-semibold text-[var(--accent-gold)]">
-								AI Pipeline &amp; Cutover Diagnosis
+								Smart Health Check
 							</h2>
 						</div>
 						<button
@@ -737,7 +752,7 @@ export function DashboardMigrationView({
 							}}
 							className="text-xs text-[var(--accent-silver-muted)] hover:text-[var(--accent-gold)] transition-colors cursor-pointer"
 						>
-							Dismiss
+							Close
 						</button>
 					</div>
 
@@ -763,7 +778,7 @@ export function DashboardMigrationView({
 													: "text-[var(--accent-copper)]"
 										}`}
 									>
-										Severity: {diagnosisResult.severity}
+										Status: {diagnosisResult.severity}
 									</span>
 									<span
 										aria-hidden="true"
@@ -779,8 +794,8 @@ export function DashboardMigrationView({
 										}`}
 									>
 										{diagnosisResult.safeToCutover
-											? "Safe for Stream v2 Cutover"
-											: "Hold Cutover Until Resolved"}
+											? "Safe to upgrade to v2"
+											: "Fix issues before upgrading"}
 									</span>
 								</div>
 								<span className="text-[11px] font-mono text-[var(--accent-silver-muted)]">
@@ -800,7 +815,7 @@ export function DashboardMigrationView({
 							{diagnosisResult.recommendedActions.length > 0 && (
 								<div className="pt-2 border-t border-[var(--border-clover)]/65">
 									<p className="text-[11px] font-medium text-[var(--accent-gold)] mb-1.5">
-										Recommended Operational Actions
+										Suggested Next Steps
 									</p>
 									<ol className="space-y-1 text-xs text-[var(--accent-silver)] list-decimal list-inside">
 										{diagnosisResult.recommendedActions.map((step, i) => (
@@ -824,17 +839,17 @@ export function DashboardMigrationView({
 					<div className="px-5 py-4 border-b border-[var(--border-clover)] flex flex-wrap items-center justify-between gap-3">
 						<div>
 							<h2 className="text-sm font-semibold text-[var(--accent-silver)]">
-								Co-Evolved Backend &amp; Frontend Refactor Plan
+								Step-by-Step Upgrade Checklist
 							</h2>
 							<p className="text-xs text-[var(--accent-silver-muted)] mt-0.5">
-								Update pipeline adapters and UI consumers in lockstep; click any
-								row to inspect its before/after contract diff
+								Update the server and app screens together. Click any step to
+								see the before and after changes.
 							</p>
 						</div>
 
 						<div
 							role="group"
-							aria-label="Filter tasks by architecture layer"
+							aria-label="Filter upgrade steps by area"
 							className="inline-flex flex-wrap items-center gap-1 p-1 rounded-lg bg-[var(--surface-clover-dark)] border border-[var(--border-clover)]"
 						>
 							{LAYER_FILTERS.map((opt) => {
@@ -881,13 +896,13 @@ export function DashboardMigrationView({
 													{item.code}
 												</span>
 												<span aria-hidden="true">·</span>
-												<span className="capitalize">{item.layer}</span>
+												<span>{formatLayerDisplay(item.layer)}</span>
 												<span aria-hidden="true">·</span>
 												<span className="font-mono tabular-nums">
 													{item.estimatedMinutes} min
 												</span>
 												<span aria-hidden="true">·</span>
-												<span>Protects: {item.protectedWorkflow}</span>
+												<span>Keeps working: {item.protectedWorkflow}</span>
 											</div>
 											<p className="mt-1 text-sm font-medium text-[var(--accent-silver)]">
 												{item.title}
@@ -903,7 +918,7 @@ export function DashboardMigrationView({
 													status: nextWorkItemStatus(item.status),
 												})
 											}
-											aria-label={`Cycle status for ${item.code} (${statusMeta.label})`}
+											aria-label={`Change status for ${item.code} (${statusMeta.label})`}
 											className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md border border-[var(--border-clover)] bg-[var(--surface-control)] hover:border-[var(--accent-gold-rich)] transition-colors cursor-pointer whitespace-nowrap shrink-0 ${statusMeta.textClass}`}
 										>
 											{item.status === "verified" && (
@@ -917,12 +932,12 @@ export function DashboardMigrationView({
 						})}
 					</div>
 
-					{/* Selected Task Contract Diff Preview */}
+					{/* Selected Task Before/After Preview */}
 					{selectedWorkItem && (
 						<div className="mt-auto border-t border-[var(--border-clover)] bg-[var(--surface-clover-elevated)] p-5 space-y-3">
 							<div className="flex flex-wrap items-center justify-between gap-2 text-xs">
 								<span className="font-medium text-[var(--accent-gold)]">
-									{selectedWorkItem.code} Paired Contract Diff
+									{selectedWorkItem.code} Before &amp; After
 								</span>
 								<span className="text-[var(--accent-silver-muted)] font-mono truncate">
 									{selectedWorkItem.backendFiles[0]} +{" "}
@@ -935,7 +950,7 @@ export function DashboardMigrationView({
 							<div className="grid grid-cols-1 md:grid-cols-2 gap-3">
 								<div className="rounded-lg border border-[var(--accent-copper)]/35 bg-[var(--surface-critical)] p-3">
 									<p className="text-xs font-medium text-[var(--accent-copper)] mb-1.5">
-										Before (Deprecated REST v1)
+										Before (Old v1 Feed)
 									</p>
 									<pre className="text-xs font-mono text-[var(--accent-silver-muted)] whitespace-pre-wrap break-words leading-5">
 										{selectedWorkItem.beforeSnippet}
@@ -943,7 +958,7 @@ export function DashboardMigrationView({
 								</div>
 								<div className="rounded-lg border border-[var(--accent-gold-rich)]/45 bg-[var(--surface-warning)] p-3">
 									<p className="text-xs font-medium text-[var(--accent-gold)] mb-1.5">
-										After (Unified Stream v2)
+										After (New v2 Stream)
 									</p>
 									<pre className="text-xs font-mono text-[var(--accent-silver)] whitespace-pre-wrap break-words leading-5">
 										{selectedWorkItem.afterSnippet}
@@ -954,16 +969,16 @@ export function DashboardMigrationView({
 					)}
 				</section>
 
-				{/* Right: Live Pipeline Adapter & Schema Contract Inspector */}
+				{/* Right: Live Data Preview */}
 				<section
 					ref={inspectorSectionRef}
-					aria-label="Live backend payload and schema contract inspector"
+					aria-label="Live data preview and field guide"
 					className="xl:col-span-5 bg-[var(--surface-clover-secondary)] border border-[var(--border-clover)] rounded-xl overflow-hidden flex flex-col scroll-mt-24"
 				>
 					<div className="px-5 py-4 border-b border-[var(--border-clover)] flex flex-wrap items-center justify-between gap-2">
 						<div className="min-w-0">
 							<h2 className="text-sm font-semibold text-[var(--accent-silver)]">
-								Live Pipeline Adapter Inspector
+								Live Data Preview
 							</h2>
 							<p className="text-xs text-[var(--accent-silver-muted)] mt-0.5 font-mono truncate">
 								{inspectedWidget?.widgetName}
@@ -990,14 +1005,14 @@ export function DashboardMigrationView({
 									) : (
 										<>
 											<Copy className="w-3.5 h-3.5" aria-hidden="true" />
-											<span>Copy JSON</span>
+											<span>Copy Data</span>
 										</>
 									)}
 								</button>
 							)}
 							<div
 								role="group"
-								aria-label="Inspector view mode"
+								aria-label="Data preview mode"
 								className="inline-flex items-center gap-1 p-1 rounded-lg bg-[var(--surface-clover-dark)] border border-[var(--border-clover)]"
 							>
 								<button
@@ -1012,7 +1027,7 @@ export function DashboardMigrationView({
 											: "text-[var(--accent-silver-muted)] hover:text-[var(--accent-silver)]"
 									}`}
 								>
-									Raw Source
+									Raw Feed
 								</button>
 								<button
 									type="button"
@@ -1026,7 +1041,7 @@ export function DashboardMigrationView({
 											: "text-[var(--accent-silver-muted)] hover:text-[var(--accent-silver)]"
 									}`}
 								>
-									UI Contract
+									App Format
 								</button>
 								<button
 									type="button"
@@ -1037,7 +1052,7 @@ export function DashboardMigrationView({
 											: "text-[var(--accent-silver-muted)] hover:text-[var(--accent-silver)]"
 									}`}
 								>
-									Field Map
+									Field Guide
 								</button>
 							</div>
 						</div>
@@ -1049,9 +1064,9 @@ export function DashboardMigrationView({
 								<table className="w-full text-left border-collapse text-xs">
 									<thead>
 										<tr className="border-b border-[var(--border-clover)] text-[var(--accent-silver-muted)]">
-											<th className="py-2 pr-3 font-medium">Legacy v1</th>
-											<th className="py-2 px-2 font-medium">Stream v2</th>
-											<th className="py-2 pl-2 font-medium">UI Prop</th>
+											<th className="py-2 pr-3 font-medium">Old Feed (v1)</th>
+											<th className="py-2 px-2 font-medium">New Stream (v2)</th>
+											<th className="py-2 pl-2 font-medium">App Field</th>
 										</tr>
 									</thead>
 									<tbody className="divide-y divide-[var(--border-clover)]/60">
@@ -1078,10 +1093,10 @@ export function DashboardMigrationView({
 						)}
 					</div>
 
-					{/* Recent Parity Verification Log */}
+					{/* Recent Data Match Checks */}
 					<div className="border-t border-[var(--border-clover)] px-5 py-3.5 bg-[var(--surface-clover-dark)]">
 						<p className="text-xs font-medium text-[var(--accent-gold)] mb-2">
-							Recent Parity &amp; Cutover Verification
+							Recent Data Match Checks
 						</p>
 						<ul className="space-y-2">
 							{state.parityLog.slice(0, 3).map((entry) => (
@@ -1091,7 +1106,8 @@ export function DashboardMigrationView({
 								>
 									<span className="leading-relaxed">{entry.note}</span>
 									<span className="font-mono text-[var(--accent-silver)] whitespace-nowrap shrink-0 tabular-nums">
-										{entry.mismatches} diff
+										{entry.mismatches}{" "}
+										{entry.mismatches === 1 ? "issue" : "issues"}
 									</span>
 								</li>
 							))}
@@ -1100,23 +1116,23 @@ export function DashboardMigrationView({
 				</section>
 			</div>
 
-			{/* Lower Workspace: Latency Chart + Existing User Workflow Preservation */}
+			{/* Lower Workspace: Speed Comparison Chart + Feature Safety Checks */}
 			<div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-stretch">
 				<div className="xl:col-span-7 flex flex-col">
 					<MigrationLatencyChart records={state.records} stage={state.stage} />
 				</div>
 
 				<section
-					aria-label="Existing user workflow verification"
+					aria-label="Feature safety checks"
 					className="xl:col-span-5 bg-[var(--surface-clover-secondary)] border border-[var(--border-clover)] rounded-xl overflow-hidden flex flex-col"
 				>
 					<div className="px-5 py-4 border-b border-[var(--border-clover)]">
 						<h2 className="text-sm font-semibold text-[var(--accent-silver)]">
-							Existing User Workflows Guard
+							Feature Safety Checks
 						</h2>
 						<p className="text-xs text-[var(--accent-silver-muted)] mt-0.5">
-							Execute any production workflow against the active backend source
-							to confirm zero regressions
+							Test any everyday action right now to make sure it still works
+							smoothly
 						</p>
 					</div>
 
@@ -1140,11 +1156,11 @@ export function DashboardMigrationView({
 									type="button"
 									disabled={triggerWorkflowMutation.isPending}
 									onClick={() => triggerWorkflowMutation.mutate(wf.id)}
-									aria-label={`Run workflow ${wf.name}`}
+									aria-label={`Test feature ${wf.name}`}
 									className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md border border-[var(--border-clover-strong)] bg-[var(--surface-control)] text-[var(--accent-gold)] hover:bg-[var(--surface-active)] transition-colors cursor-pointer whitespace-nowrap shrink-0 disabled:opacity-50"
 								>
 									<Play className="w-3 h-3" aria-hidden="true" />
-									<span>Run</span>
+									<span>Test</span>
 								</button>
 							</div>
 						))}
@@ -1152,20 +1168,19 @@ export function DashboardMigrationView({
 				</section>
 			</div>
 
-			{/* Intact Production Dashboard Grid */}
+			{/* Live Dashboard Cards Table */}
 			<section
-				aria-label="Production dashboard widget fleet"
+				aria-label="Live dashboard cards"
 				className="bg-[var(--surface-clover-secondary)] border border-[var(--border-clover)] rounded-xl overflow-hidden"
 			>
 				<div className="px-5 py-4 border-b border-[var(--border-clover)] flex flex-col lg:flex-row lg:items-center justify-between gap-3">
 					<div>
 						<h2 className="text-sm font-semibold text-[var(--accent-silver)]">
-							Live Production Dashboard Widgets
+							Live Dashboard Cards
 						</h2>
 						<p className="text-xs text-[var(--accent-silver-muted)] mt-0.5">
-							Click any widget row to inspect its raw backend payload above;
-							active search and domain filters persist seamlessly across source
-							switches
+							Click any card to preview its live data above. Your search and
+							filters stay put when you switch feeds.
 						</p>
 					</div>
 
@@ -1176,21 +1191,21 @@ export function DashboardMigrationView({
 								aria-hidden="true"
 							/>
 							<label htmlFor="migration-widget-search" className="sr-only">
-								Search production dashboard widgets
+								Search dashboard cards
 							</label>
 							<input
 								id="migration-widget-search"
 								type="text"
 								value={searchQuery}
 								onChange={(e) => setSearchQuery(e.target.value)}
-								placeholder="Filter widget, team, domain..."
+								placeholder="Search card, team, or area..."
 								className="h-9 w-full sm:w-56 pl-8 pr-8 text-xs rounded-lg bg-[var(--surface-control)] border border-[var(--border-clover)] text-[var(--accent-silver)] placeholder:text-[var(--accent-silver-muted)] focus:outline-none focus:border-[var(--accent-gold)]"
 							/>
 							{searchQuery.length > 0 && (
 								<button
 									type="button"
 									onClick={() => setSearchQuery("")}
-									aria-label="Clear widget search"
+									aria-label="Clear card search"
 									data-testid="clear-widget-search-btn"
 									className="absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded text-[var(--accent-silver-muted)] hover:text-[var(--accent-gold)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-gold)]"
 								>
@@ -1200,7 +1215,7 @@ export function DashboardMigrationView({
 						</div>
 
 						<label htmlFor="migration-domain-filter" className="sr-only">
-							Filter widgets by domain
+							Filter cards by area
 						</label>
 						<select
 							id="migration-domain-filter"
@@ -1214,7 +1229,7 @@ export function DashboardMigrationView({
 						>
 							{DOMAIN_OPTIONS.map((dom) => (
 								<option key={dom} value={dom}>
-									{dom === "all" ? "All Domains" : dom}
+									{dom === "all" ? "All Areas" : dom}
 								</option>
 							))}
 						</select>
@@ -1229,7 +1244,7 @@ export function DashboardMigrationView({
 								data-testid="reset-widget-filters-btn"
 								className="h-9 px-2.5 text-xs font-medium rounded-lg border border-[var(--border-clover)] bg-[var(--surface-control)] text-[var(--accent-gold)] hover:border-[var(--accent-gold)] transition-colors cursor-pointer whitespace-nowrap shrink-0"
 							>
-								Reset ({filteredRecords.length}/{state.records.length})
+								Clear ({filteredRecords.length}/{state.records.length})
 							</button>
 						)}
 
@@ -1239,7 +1254,7 @@ export function DashboardMigrationView({
 							className="inline-flex items-center gap-1.5 h-9 px-3.5 text-xs font-medium rounded-lg border border-[var(--border-clover-strong)] bg-[var(--surface-control)] text-[var(--accent-silver)] hover:text-[var(--accent-gold)] hover:border-[var(--accent-gold)] transition-colors cursor-pointer whitespace-nowrap shrink-0"
 						>
 							<Download className="w-3.5 h-3.5" aria-hidden="true" />
-							<span>Export CSV</span>
+							<span>Download CSV</span>
 						</button>
 					</div>
 				</div>
@@ -1247,11 +1262,10 @@ export function DashboardMigrationView({
 				{filteredRecords.length === 0 ? (
 					<div className="px-5 py-10 text-center">
 						<p className="text-sm font-medium text-[var(--accent-silver)]">
-							No dashboard widgets match your current filter
+							No cards match your filter
 						</p>
 						<p className="text-xs text-[var(--accent-silver-muted)] mt-1">
-							Clear the search input or switch back to All Domains to inspect
-							all migrated widgets.
+							Clear your search or choose All Areas to see every dashboard card.
 						</p>
 						<button
 							type="button"
@@ -1261,7 +1275,7 @@ export function DashboardMigrationView({
 							}}
 							className="mt-4 px-4 py-2 text-xs font-medium rounded-lg border border-[var(--border-clover-strong)] text-[var(--accent-gold)] hover:bg-[var(--surface-active)] cursor-pointer"
 						>
-							Reset Filters
+							Clear Filters
 						</button>
 					</div>
 				) : (
@@ -1269,16 +1283,16 @@ export function DashboardMigrationView({
 						<table className="w-full text-left border-collapse text-xs">
 							<thead>
 								<tr className="border-b border-[var(--border-clover)] bg-[var(--surface-clover-dark)] text-[var(--accent-silver-muted)]">
-									<th className="py-2.5 px-5 font-medium">Widget &amp; Owner</th>
-									<th className="py-2.5 px-4 font-medium">Domain</th>
+									<th className="py-2.5 px-5 font-medium">Card &amp; Team</th>
+									<th className="py-2.5 px-4 font-medium">Area</th>
 									<th className="py-2.5 px-4 font-medium text-right">
-										Throughput
+										Traffic
 									</th>
 									<th className="py-2.5 px-4 font-medium text-right">
-										Active p95
+										Speed
 									</th>
 									<th className="py-2.5 px-4 font-medium text-right">
-										Error Rate
+										Errors
 									</th>
 									<th className="py-2.5 px-4 font-medium text-right">
 										Active Users
@@ -1311,7 +1325,7 @@ export function DashboardMigrationView({
 														<span>{rec.widgetName}</span>
 														{isSelected && (
 															<span className="text-[11px] font-mono text-[var(--accent-gold)]">
-																· Inspecting
+																· Viewing
 															</span>
 														)}
 													</p>
@@ -1324,7 +1338,7 @@ export function DashboardMigrationView({
 												{rec.domain}
 											</td>
 											<td className="py-3 px-4 text-right font-mono tabular-nums text-[var(--accent-silver)] whitespace-nowrap">
-												{rec.requestsPerMin.toLocaleString()} rpm
+												{rec.requestsPerMin.toLocaleString()}/min
 											</td>
 											<td className="py-3 px-4 text-right font-mono tabular-nums text-[var(--accent-gold)] whitespace-nowrap">
 												{activeMs} ms
