@@ -36,13 +36,10 @@ jobs:
       pull-requests: write
 
     steps:
-      - name: Checkout auto-update script
+      - name: Checkout repository
         uses: actions/checkout@v7
         with:
           persist-credentials: false
-          sparse-checkout: |
-            .github/scripts/auto-update-pr-branches.mjs
-          sparse-checkout-cone-mode: false
 
       - name: Trigger GitHub Update Branch on open pull requests
         env:
