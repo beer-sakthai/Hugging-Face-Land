@@ -567,7 +567,7 @@ export function DesignDocsStudioView({ onToast }: DesignDocsStudioViewProps) {
 			setAiError(null);
 			setAiOutput(result);
 			onToast?.({
-				message: `Gemini (${result.model}) generated RFC guidance.`,
+				message: `Gemini (${result.model}) wrote helpful notes for your plan.`,
 				tone: "gold",
 			});
 		},
@@ -610,7 +610,7 @@ export function DesignDocsStudioView({ onToast }: DesignDocsStudioViewProps) {
 		const exists = activeDraft.schemaIds.includes(schemaId);
 		if (exists && activeDraft.schemaIds.length <= 1) {
 			onToast?.({
-				message: "Keep at least one protobuf schema bound to the RFC.",
+				message: "Keep at least one data format linked to this plan.",
 				tone: "copper",
 			});
 			return;
@@ -646,12 +646,12 @@ export function DesignDocsStudioView({ onToast }: DesignDocsStudioViewProps) {
 		try {
 			await navigator.clipboard.writeText(md);
 			onToast?.({
-				message: `Copied ${activeDraft.rfcNumber} Markdown with verified proto frontmatter`,
+				message: `Copied ${activeDraft.rfcNumber} as Markdown`,
 				tone: "gold",
 			});
 		} catch {
 			onToast?.({
-				message: "Clipboard unavailable — use Export .md instead",
+				message: "Clipboard unavailable — use Download .md instead",
 				tone: "copper",
 			});
 		}
@@ -819,7 +819,7 @@ export function DesignDocsStudioView({ onToast }: DesignDocsStudioViewProps) {
 						</div>
 						<button
 							type="button"
-							aria-label="Close new RFC form"
+							aria-label="Close new design doc form"
 							onClick={() => setShowNewModal(false)}
 							className="p-1.5 rounded-lg text-[var(--accent-silver-muted)] hover:text-[var(--accent-gold)] cursor-pointer"
 						>
@@ -831,11 +831,11 @@ export function DesignDocsStudioView({ onToast }: DesignDocsStudioViewProps) {
 						onSubmit={(e) => {
 							e.preventDefault();
 							if (newTitle.trim().length < 4) {
-								setFormError("Enter an RFC title of at least 4 characters.");
+								setFormError("Enter a plan title of at least 4 characters.");
 								return;
 							}
 							if (newSchemaIds.length === 0) {
-								setFormError("Select at least one protobuf schema.");
+								setFormError("Select at least one data format.");
 								return;
 							}
 							setFormError(null);
@@ -849,14 +849,14 @@ export function DesignDocsStudioView({ onToast }: DesignDocsStudioViewProps) {
 									htmlFor="new-rfc-title"
 									className="block text-xs font-medium text-[var(--accent-silver)] mb-1.5"
 								>
-									RFC Title
+									Plan Title
 								</label>
 								<input
 									id="new-rfc-title"
 									type="text"
 									value={newTitle}
 									onChange={(e) => setNewTitle(e.target.value)}
-									placeholder="e.g. Multi-Region Inference Telemetry & Lease Drain Contract"
+									placeholder="e.g. Faster Dashboard Sync & Backup Plan"
 									className="w-full h-10 px-3 text-xs rounded-lg bg-[var(--surface-control)] border border-[var(--border-clover)] text-[var(--accent-silver)] placeholder:text-[var(--accent-silver-muted)] focus:outline-none focus:border-[var(--accent-gold)]"
 								/>
 							</div>
@@ -866,7 +866,7 @@ export function DesignDocsStudioView({ onToast }: DesignDocsStudioViewProps) {
 									htmlFor="new-rfc-template"
 									className="block text-xs font-medium text-[var(--accent-silver)] mb-1.5"
 								>
-									Specification Template
+									Starting Template
 								</label>
 								<select
 									id="new-rfc-template"
@@ -889,7 +889,7 @@ export function DesignDocsStudioView({ onToast }: DesignDocsStudioViewProps) {
 									htmlFor="new-rfc-author"
 									className="block text-xs font-medium text-[var(--accent-silver)] mb-1.5"
 								>
-									Primary Author
+									Written By
 								</label>
 								<input
 									id="new-rfc-author"
@@ -904,7 +904,7 @@ export function DesignDocsStudioView({ onToast }: DesignDocsStudioViewProps) {
 						<div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
 							<div>
 								<p className="text-xs font-medium text-[var(--accent-silver)] mb-2">
-									Bind Protobuf Schemas ({newSchemaIds.length} selected)
+									Linked Data Formats ({newSchemaIds.length} selected)
 								</p>
 								<div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
 									{state.schemas.map((schema) => {
@@ -941,7 +941,7 @@ export function DesignDocsStudioView({ onToast }: DesignDocsStudioViewProps) {
 
 							<div>
 								<p className="text-xs font-medium text-[var(--accent-silver)] mb-2">
-									Bind Repository Services ({newServiceIds.length} selected)
+									Linked App Services ({newServiceIds.length} selected)
 								</p>
 								<div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
 									{state.services.map((svc) => {
@@ -982,14 +982,14 @@ export function DesignDocsStudioView({ onToast }: DesignDocsStudioViewProps) {
 								htmlFor="new-rfc-context"
 								className="block text-xs font-medium text-[var(--accent-silver)] mb-1.5"
 							>
-								Additional Architectural Constraints (optional)
+								Extra Notes or Rules (optional)
 							</label>
 							<input
 								id="new-rfc-context"
 								type="text"
 								value={newCustomContext}
 								onChange={(e) => setNewCustomContext(e.target.value)}
-								placeholder="e.g. Preserve backwards compatibility with REST v1 dashboards during 14-day soak"
+								placeholder="e.g. Keep the old dashboard working for 14 days while switching"
 								className="w-full h-10 px-3 text-xs rounded-lg bg-[var(--surface-control)] border border-[var(--border-clover)] text-[var(--accent-silver)] placeholder:text-[var(--accent-silver-muted)] focus:outline-none focus:border-[var(--accent-gold)]"
 							/>
 						</div>
@@ -1016,8 +1016,8 @@ export function DesignDocsStudioView({ onToast }: DesignDocsStudioViewProps) {
 								<FileText className="w-3.5 h-3.5" aria-hidden="true" />
 								<span>
 									{createDocMutation.isPending
-										? "Synthesizing Draft..."
-										: "Generate Grounded Draft"}
+										? "Creating Draft..."
+										: "Create Plan Draft"}
 								</span>
 							</button>
 						</div>
@@ -1027,37 +1027,37 @@ export function DesignDocsStudioView({ onToast }: DesignDocsStudioViewProps) {
 
 			{/* 4-Column Full-Width KPI Strip */}
 			<section
-				aria-label="Repository context and alignment metrics"
+				aria-label="Design docs summary metrics"
 				className="bg-[var(--surface-clover-secondary)] border border-[var(--border-clover)] rounded-xl grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-[var(--border-clover)]"
 			>
 				<div className="p-5">
 					<p className="text-xs text-[var(--accent-silver-muted)]">
-						Indexed Protobuf Contracts
+						Saved Data Formats
 					</p>
 					<p className="mt-2 text-2xl font-semibold font-mono tabular-nums text-[var(--accent-gold)]">
 						{allProtoSymbols.total}
 					</p>
 					<p className="mt-1 text-xs text-[var(--accent-silver-muted)] font-mono tabular-nums">
-						{allProtoSymbols.totalRpcs} RPCs · {allProtoSymbols.totalMessages}{" "}
-						messages
+						{allProtoSymbols.totalRpcs} actions · {allProtoSymbols.totalMessages}{" "}
+						data types
 					</p>
 				</div>
 
 				<div className="p-5">
 					<p className="text-xs text-[var(--accent-silver-muted)]">
-						Live Repo Service Routes
+						App Endpoints
 					</p>
 					<p className="mt-2 text-2xl font-semibold font-mono tabular-nums text-[var(--accent-silver)]">
 						{totalRepoEndpoints}
 					</p>
 					<p className="mt-1 text-xs text-[var(--accent-silver-muted)] tabular-nums">
-						Scanned across {state.services.length} workspace controllers
+						Checked across {state.services.length} app services
 					</p>
 				</div>
 
 				<div className="p-5">
 					<p className="text-xs text-[var(--accent-silver-muted)]">
-						Active RFC Alignment
+						Code Match Score
 					</p>
 					<p
 						className={`mt-2 text-2xl font-semibold font-mono tabular-nums ${
@@ -1070,36 +1070,36 @@ export function DesignDocsStudioView({ onToast }: DesignDocsStudioViewProps) {
 					</p>
 					<p className="mt-1 text-xs text-[var(--accent-silver-muted)] font-mono tabular-nums">
 						{activeAlignment
-							? `${activeAlignment.matchedSymbols.length}/${activeAlignment.totalIndexedSymbols} proto symbols matched`
-							: "Select an RFC to verify"}
+							? `${activeAlignment.matchedSymbols.length}/${activeAlignment.totalIndexedSymbols} items matched`
+							: "Pick a plan to check"}
 					</p>
 				</div>
 
 				<div className="p-5">
 					<p className="text-xs text-[var(--accent-silver-muted)]">
-						Team Review Queue
+						Approved Plans
 					</p>
 					<p className="mt-2 text-2xl font-semibold font-mono tabular-nums text-[var(--accent-silver)]">
 						{approvedDocsCount}/{state.docs.length}
 					</p>
 					<p className="mt-1 text-xs text-[var(--accent-silver-muted)] tabular-nums">
-						Approved · {openThreadsCount} open review{" "}
-						{openThreadsCount === 1 ? "thread" : "threads"}
+						Approved · {openThreadsCount} open{" "}
+						{openThreadsCount === 1 ? "comment" : "comments"}
 					</p>
 				</div>
 			</section>
 
 			{/* Main 12-Column Authoring & Alignment Workspace */}
 			<div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
-				{/* Left Column: RFC Catalog + Protobuf Schemas + Repo Services */}
+				{/* Left Column: Plan Catalog + Data Formats + App Services */}
 				<aside
-					aria-label="Repository context and RFC library"
+					aria-label="Design plans and linked code"
 					className="xl:col-span-3 bg-[var(--surface-clover-secondary)] border border-[var(--border-clover)] rounded-xl overflow-hidden flex flex-col"
 				>
 					<div className="p-3 border-b border-[var(--border-clover)] bg-[var(--surface-clover-secondary)]">
 						<div
 							role="tablist"
-							aria-label="Repository explorer tabs"
+							aria-label="Explorer tabs"
 							className="grid grid-cols-3 gap-1 p-1 rounded-lg bg-[var(--surface-control)] border border-[var(--border-clover)]"
 						>
 							<button
@@ -1113,7 +1113,7 @@ export function DesignDocsStudioView({ onToast }: DesignDocsStudioViewProps) {
 										: "text-[var(--accent-silver-muted)] hover:text-[var(--accent-silver)]"
 								}`}
 							>
-								RFCs ({state.docs.length})
+								Plans ({state.docs.length})
 							</button>
 							<button
 								type="button"
@@ -1126,7 +1126,7 @@ export function DesignDocsStudioView({ onToast }: DesignDocsStudioViewProps) {
 										: "text-[var(--accent-silver-muted)] hover:text-[var(--accent-silver)]"
 								}`}
 							>
-								Protos ({state.schemas.length})
+								Formats ({state.schemas.length})
 							</button>
 							<button
 								type="button"
@@ -1153,20 +1153,20 @@ export function DesignDocsStudioView({ onToast }: DesignDocsStudioViewProps) {
 										aria-hidden="true"
 									/>
 									<label htmlFor="rfc-library-search" className="sr-only">
-										Filter engineering design docs
+										Search design plans
 									</label>
 									<input
 										id="rfc-library-search"
 										type="search"
 										value={docSearch}
 										onChange={(e) => setDocSearch(e.target.value)}
-										placeholder="Search RFCs or author..."
+										placeholder="Search plans or author..."
 										className="w-full h-8 pl-8 pr-2.5 text-xs rounded-lg bg-[var(--surface-control)] border border-[var(--border-clover)] text-[var(--accent-silver)] placeholder:text-[var(--accent-silver-muted)] focus:outline-none focus:border-[var(--accent-gold)]"
 									/>
 								</div>
 
 								<label htmlFor="rfc-status-filter" className="sr-only">
-									Filter RFCs by status
+									Filter plans by status
 								</label>
 								<select
 									id="rfc-status-filter"
@@ -1188,7 +1188,7 @@ export function DesignDocsStudioView({ onToast }: DesignDocsStudioViewProps) {
 							<div className="divide-y divide-[var(--border-clover)]">
 								{filteredDocs.length === 0 ? (
 									<div className="p-5 text-center text-xs text-[var(--accent-silver-muted)]">
-										No design docs match your filter.
+										No plans match your filter.
 									</div>
 								) : (
 									filteredDocs.map((doc) => {
@@ -1403,7 +1403,7 @@ export function DesignDocsStudioView({ onToast }: DesignDocsStudioViewProps) {
 													: "text-[var(--accent-silver-muted)] hover:text-[var(--accent-silver)]"
 											}`}
 										>
-											Author Draft
+											Write Draft
 										</button>
 										<button
 											type="button"
@@ -1416,7 +1416,7 @@ export function DesignDocsStudioView({ onToast }: DesignDocsStudioViewProps) {
 													: "text-[var(--accent-silver-muted)] hover:text-[var(--accent-silver)]"
 											}`}
 										>
-											Review Preview
+											Read Preview
 										</button>
 										<button
 											type="button"
@@ -1429,7 +1429,7 @@ export function DesignDocsStudioView({ onToast }: DesignDocsStudioViewProps) {
 													: "text-[var(--accent-silver-muted)] hover:text-[var(--accent-silver)]"
 											}`}
 										>
-											Proto AST
+											Data Format
 										</button>
 									</div>
 
@@ -1448,14 +1448,14 @@ export function DesignDocsStudioView({ onToast }: DesignDocsStudioViewProps) {
 											className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-lg border border-[var(--accent-gold-rich)]/60 bg-[var(--surface-active)] text-[var(--accent-gold)] hover:bg-[var(--surface-clover-hover)] transition-colors cursor-pointer whitespace-nowrap disabled:opacity-50"
 										>
 											<GitBranch className="w-3 h-3" aria-hidden="true" />
-											<span>Sync Interfaces</span>
+											<span>Sync Code Links</span>
 										</button>
 
 										<button
 											type="button"
 											onClick={() => void handleCopyMarkdown()}
-											aria-label="Copy RFC Markdown"
-											title="Copy RFC Markdown"
+											aria-label="Copy plan as Markdown"
+											title="Copy Markdown"
 											className="p-1.5 rounded-lg border border-[var(--border-clover)] bg-[var(--surface-control)] text-[var(--accent-silver-muted)] hover:text-[var(--accent-gold)] cursor-pointer"
 										>
 											<Copy className="w-3.5 h-3.5" aria-hidden="true" />
@@ -1464,7 +1464,7 @@ export function DesignDocsStudioView({ onToast }: DesignDocsStudioViewProps) {
 										<button
 											type="button"
 											onClick={handleDownloadMarkdown}
-											aria-label="Export RFC as Markdown file"
+											aria-label="Download plan as Markdown file"
 											title="Download .md"
 											className="p-1.5 rounded-lg border border-[var(--border-clover)] bg-[var(--surface-control)] text-[var(--accent-silver-muted)] hover:text-[var(--accent-gold)] cursor-pointer"
 										>
@@ -1474,9 +1474,9 @@ export function DesignDocsStudioView({ onToast }: DesignDocsStudioViewProps) {
 								</div>
 							</div>
 
-							{/* Free-Tier Gemini RFC Co-Author & Drift Fixer */}
+							{/* Free-Tier Gemini Writing Helper */}
 							<div
-								aria-label="AI RFC Co-Author powered by free-tier Gemini"
+								aria-label="AI Writing Helper"
 								className="px-5 py-3.5 border-b border-[var(--border-clover)] bg-[var(--surface-clover-secondary)] space-y-2.5"
 							>
 								<div className="flex flex-wrap items-center justify-between gap-2">
@@ -1486,10 +1486,11 @@ export function DesignDocsStudioView({ onToast }: DesignDocsStudioViewProps) {
 											aria-hidden="true"
 										/>
 										<span className="font-semibold text-[var(--accent-gold)]">
-											AI RFC Co-Author
+											AI Writing Helper
 										</span>
 										<span className="text-[11px] font-mono text-[var(--accent-silver-muted)]">
-											Free-tier Gemini · Grounded in {boundSchemas.length} proto(s)
+											Uses {boundSchemas.length} linked data{" "}
+											{boundSchemas.length === 1 ? "format" : "formats"}
 										</span>
 									</div>
 
@@ -1505,7 +1506,7 @@ export function DesignDocsStudioView({ onToast }: DesignDocsStudioViewProps) {
 											}
 											className="px-2.5 py-1 text-[11px] font-semibold rounded-md bg-[var(--cta-bg)] text-[var(--cta-ink)] hover:bg-[var(--cta-hover)] transition-colors cursor-pointer whitespace-nowrap disabled:opacity-50"
 										>
-											Draft Architecture
+											Write Plan Section
 										</button>
 										<button
 											type="button"
@@ -1517,7 +1518,7 @@ export function DesignDocsStudioView({ onToast }: DesignDocsStudioViewProps) {
 											}
 											className="px-2.5 py-1 text-[11px] font-medium rounded-md border border-[var(--border-clover-strong)] bg-[var(--surface-control)] text-[var(--accent-silver)] hover:border-[var(--accent-gold)] hover:text-[var(--accent-gold)] transition-colors cursor-pointer whitespace-nowrap disabled:opacity-50"
 										>
-											Explain Drift
+											Find Mismatches
 										</button>
 										<button
 											type="button"
@@ -1529,21 +1530,21 @@ export function DesignDocsStudioView({ onToast }: DesignDocsStudioViewProps) {
 											}
 											className="px-2.5 py-1 text-[11px] font-medium rounded-md border border-[var(--border-clover-strong)] bg-[var(--surface-control)] text-[var(--accent-silver)] hover:border-[var(--accent-gold)] hover:text-[var(--accent-gold)] transition-colors cursor-pointer whitespace-nowrap disabled:opacity-50"
 										>
-											Summarize Reviews
+											Summarize Comments
 										</button>
 									</div>
 								</div>
 
 								<div className="flex items-center gap-2">
 									<label htmlFor="rfc-ai-instruction" className="sr-only">
-										Optional focus for AI RFC Co-Author
+										Optional note for AI Writing Helper
 									</label>
 									<input
 										id="rfc-ai-instruction"
 										type="text"
 										value={aiInstruction}
 										onChange={(e) => setAiInstruction(e.target.value)}
-										placeholder="Optional focus (e.g. call out idempotency keys, p99 budgets, or rollback steps)..."
+										placeholder="Optional note (e.g. explain rollback steps, speed goals, or safety checks)..."
 										className="w-full h-8 px-2.5 text-xs rounded-lg bg-[var(--surface-control)] border border-[var(--border-clover)] text-[var(--accent-silver)] placeholder:text-[var(--accent-silver-muted)] focus:outline-none focus:border-[var(--accent-gold)]"
 									/>
 								</div>
@@ -1553,7 +1554,7 @@ export function DesignDocsStudioView({ onToast }: DesignDocsStudioViewProps) {
 										aria-live="polite"
 										className="text-xs text-[var(--accent-gold)] animate-pulse"
 									>
-										Analyzing bound protobuf contracts and drafting response...
+										Checking linked data formats and writing your draft...
 									</p>
 								)}
 

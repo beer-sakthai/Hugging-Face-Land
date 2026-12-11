@@ -176,11 +176,11 @@ import {
 } from "./lib/quickActionsEngine";
 import type { CommandPaletteItem } from "./lib/uxNavigationEngine";
 import {
-	applyThemeToRoot,
 	persistTheme,
 	readPersistedTheme,
 	type ThemeVariant,
 } from "./lib/themeEngine";
+import { applySectionThemeToRoot } from "./lib/sectionThemeEngine";
 
 const DEFAULT_SPATIAL_STATE: SpatialLayoutStatePayload = {
 	presetId: "initial-overlaps",
@@ -319,21 +319,26 @@ function App() {
 		};
 	}, []);
 
+	const didHydrateSectionThemeRef = useRef(false);
+
 	useEffect(() => {
-		applyThemeToRoot(theme, undefined, { animate: false });
-	}, [theme]);
+		const shouldAnimate = didHydrateSectionThemeRef.current;
+		didHydrateSectionThemeRef.current = true;
+		applySectionThemeToRoot(activeSection, theme, undefined, {
+			animate: shouldAnimate,
+		});
+	}, [activeSection, theme]);
 
 	const handleChangeTheme = useCallback(
 		(next: ThemeVariant) => {
 			if (next === theme) return;
 			setTheme(next);
-			applyThemeToRoot(next, undefined, { animate: true });
 			persistTheme(next);
 			pushToast({
 				message:
 					next === "light-neutral"
-						? "Switched to Light Neutral theme"
-						: "Switched to Obsidian theme",
+						? "Switched to Light theme"
+						: "Switched to Dark theme",
 				tone: "gold",
 			});
 		},
@@ -1800,7 +1805,7 @@ function App() {
 
 					<nav
 						aria-label="Primary workspaces"
-						className="hidden md:flex items-center gap-6 h-full"
+						className="hidden md:flex items-center gap-2 h-full"
 					>
 						{primaryTopNav.map((item) => {
 							const active = activeSection === item.id;
@@ -1808,6 +1813,7 @@ function App() {
 								<button
 									key={item.id}
 									type="button"
+									data-nav-section={item.id}
 									aria-current={active ? "page" : undefined}
 									onClick={() => {
 										if (item.id === "llm-course") {
@@ -1816,19 +1822,21 @@ function App() {
 										setActiveSection(item.id);
 										window.scrollTo({ top: 0, behavior: "smooth" });
 									}}
-									className={`relative h-full inline-flex items-center text-xs tracking-[0.01em] transition-colors cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-gold)] ${
+									className={`group relative h-full inline-flex items-center px-3 text-xs tracking-[0.01em] transition-colors cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--tab-accent)] ${
 										active
-											? "text-[var(--accent-silver-brighter)] font-semibold"
-											: "font-medium text-[var(--accent-silver-muted)] hover:text-[var(--accent-silver)]"
+											? "bg-[var(--tab-wash)] text-[var(--tab-accent)] font-semibold"
+											: "font-medium text-[var(--accent-silver-muted)] hover:bg-[var(--tab-wash)]/60 hover:text-[var(--tab-accent)]"
 									}`}
 								>
 									<span>{item.label}</span>
-									{active && (
-										<span
-											aria-hidden="true"
-											className="absolute inset-x-0 bottom-0 h-[2px] bg-gradient-to-r from-[var(--accent-gold)] via-[var(--accent-gold-rich)] to-[var(--accent-copper)]"
-										/>
-									)}
+									<span
+										aria-hidden="true"
+										className={`absolute inset-x-1.5 bottom-0 rounded-t-full transition-opacity ${
+											active
+												? "h-[2.5px] bg-gradient-to-r from-[var(--tab-accent)] to-[var(--tab-accent-rich)] opacity-100"
+												: "h-[2px] bg-[var(--tab-accent-rich)] opacity-45 group-hover:opacity-95"
+										}`}
+									/>
 								</button>
 							);
 						})}
@@ -1882,13 +1890,14 @@ function App() {
 					data-testid="mobile-workspace-nav"
 					className="md:hidden border-t border-[var(--border-silver)]/70 px-3 overflow-x-auto"
 				>
-					<div className="flex items-center gap-4 h-9 min-w-max">
+					<div className="flex items-center gap-2 h-9 min-w-max">
 						{primaryTopNav.map((item) => {
 							const active = activeSection === item.id;
 							return (
 								<button
 									key={item.id}
 									type="button"
+									data-nav-section={item.id}
 									aria-current={active ? "page" : undefined}
 									onClick={() => {
 										if (item.id === "llm-course") {
@@ -1897,19 +1906,21 @@ function App() {
 										setActiveSection(item.id);
 										window.scrollTo({ top: 0, behavior: "smooth" });
 									}}
-									className={`relative h-full inline-flex items-center text-xs tracking-[0.01em] transition-colors cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-gold)] ${
+									className={`group relative h-full inline-flex items-center px-2.5 text-xs tracking-[0.01em] transition-colors cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--tab-accent)] ${
 										active
-											? "text-[var(--accent-silver-brighter)] font-semibold"
-											: "font-medium text-[var(--accent-silver-muted)] hover:text-[var(--accent-silver)]"
+											? "bg-[var(--tab-wash)] text-[var(--tab-accent)] font-semibold"
+											: "font-medium text-[var(--accent-silver-muted)] hover:text-[var(--tab-accent)]"
 									}`}
 								>
 									<span>{item.label}</span>
-									{active && (
-										<span
-											aria-hidden="true"
-											className="absolute inset-x-0 bottom-0 h-[2px] bg-gradient-to-r from-[var(--accent-gold)] via-[var(--accent-gold-rich)] to-[var(--accent-copper)]"
-										/>
-									)}
+									<span
+										aria-hidden="true"
+										className={`absolute inset-x-1 bottom-0 rounded-t-full transition-opacity ${
+											active
+												? "h-[2.5px] bg-gradient-to-r from-[var(--tab-accent)] to-[var(--tab-accent-rich)] opacity-100"
+												: "h-[2px] bg-[var(--tab-accent-rich)] opacity-45 group-hover:opacity-95"
+										}`}
+									/>
 								</button>
 							);
 						})}
@@ -2188,190 +2199,226 @@ function App() {
 
 					<nav
 						aria-label="Workspace navigation"
-						className="flex flex-wrap items-center gap-x-1 gap-y-1.5 pt-3 border-t border-[var(--border-silver)]"
+						className="grid grid-cols-1 md:grid-cols-3 gap-5 pt-4 border-t border-[var(--border-silver)]"
 					>
-						<button
-							type="button"
-							onClick={() => {
-								setActiveSection("design-docs");
-								window.scrollTo({ top: 0, behavior: "smooth" });
-							}}
-							className={`px-2.5 py-1 rounded-md transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-								activeSection === "design-docs"
-									? "bg-[var(--surface-active)] text-[var(--accent-silver-brighter)] font-semibold"
-									: "text-[var(--accent-silver-muted)] hover:bg-[var(--surface-clover-hover)] hover:text-[var(--accent-silver)]"
-							}`}
-						>
-							Design Docs
-						</button>
-						<button
-							type="button"
-							onClick={() => {
-								setActiveSection("ecosystem-hub");
-								window.scrollTo({ top: 0, behavior: "smooth" });
-							}}
-							className={`px-2.5 py-1 rounded-md transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-								activeSection === "ecosystem-hub"
-									? "bg-[var(--surface-active)] text-[var(--accent-silver-brighter)] font-semibold"
-									: "text-[var(--accent-silver-muted)] hover:bg-[var(--surface-clover-hover)] hover:text-[var(--accent-silver)]"
-							}`}
-						>
-							HF Tools (38)
-						</button>
-						<button
-							type="button"
-							onClick={() => {
-								setActiveSection("dashboard-migration");
-								window.scrollTo({ top: 0, behavior: "smooth" });
-							}}
-							className={`px-2.5 py-1 rounded-md transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-								activeSection === "dashboard-migration"
-									? "bg-[var(--surface-active)] text-[var(--accent-silver-brighter)] font-semibold"
-									: "text-[var(--accent-silver-muted)] hover:bg-[var(--surface-clover-hover)] hover:text-[var(--accent-silver)]"
-							}`}
-						>
-							Sync &amp; Upgrade
-						</button>
-						<button
-							type="button"
-							onClick={() => {
-								setActiveSection("hf-design");
-								window.scrollTo({ top: 0, behavior: "smooth" });
-							}}
-							className={`px-2.5 py-1 rounded-md transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-								activeSection === "hf-design"
-									? "bg-[var(--surface-active)] text-[var(--accent-silver-brighter)] font-semibold"
-									: "text-[var(--accent-silver-muted)] hover:bg-[var(--surface-clover-hover)] hover:text-[var(--accent-silver)]"
-							}`}
-						>
-							Design Studio
-						</button>
-						<button
-							type="button"
-							onClick={() => {
-								setActiveSection("spatial-studio");
-								window.scrollTo({ top: 0, behavior: "smooth" });
-							}}
-							className={`px-2.5 py-1 rounded-md transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-								activeSection === "spatial-studio"
-									? "bg-[var(--surface-active)] text-[var(--accent-silver-brighter)] font-semibold"
-									: "text-[var(--accent-silver-muted)] hover:bg-[var(--surface-clover-hover)] hover:text-[var(--accent-silver)]"
-							}`}
-						>
-							3D Studio
-						</button>
-						<button
-							type="button"
-							onClick={() => {
-								setActiveSection("family-tree");
-								window.scrollTo({ top: 0, behavior: "smooth" });
-							}}
-							className={`px-2.5 py-1 rounded-md transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-								activeSection === "family-tree"
-									? "bg-[var(--surface-active)] text-[var(--accent-silver-brighter)] font-semibold"
-									: "text-[var(--accent-silver-muted)] hover:bg-[var(--surface-clover-hover)] hover:text-[var(--accent-silver)]"
-							}`}
-						>
-							Family Tree
-						</button>
-						<button
-							type="button"
-							onClick={() => {
-								setActiveCourseId("catalog");
-								setActiveSection("llm-course");
-								window.scrollTo({ top: 0, behavior: "smooth" });
-							}}
-							className={`px-2.5 py-1 rounded-md transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-								activeSection === "llm-course" && activeCourseId === "catalog"
-									? "bg-[var(--surface-active)] text-[var(--accent-silver-brighter)] font-semibold"
-									: "text-[var(--accent-silver-muted)] hover:bg-[var(--surface-clover-hover)] hover:text-[var(--accent-silver)]"
-							}`}
-						>
-							Learn Hub (12)
-						</button>
-						<button
-							type="button"
-							onClick={handleJumpToChapterQuiz}
-							className={`px-2.5 py-1 rounded-md transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-								activeSection === "llm-course" &&
-								activeCourseId === "llm-course" &&
-								activeLessonId === "ch1-7"
-									? "bg-[var(--surface-active)] text-[var(--accent-silver-brighter)] font-semibold"
-									: "text-[var(--accent-silver-muted)] hover:bg-[var(--surface-clover-hover)] hover:text-[var(--accent-copper)]"
-							}`}
-						>
-							Chapter 1 Quiz
-						</button>
-						<button
-							type="button"
-							onClick={() => {
-								setActiveSection("overview");
-								window.scrollTo({ top: 0, behavior: "smooth" });
-							}}
-							className={`px-2.5 py-1 rounded-md transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-								activeSection === "overview"
-									? "bg-[var(--surface-active)] text-[var(--accent-silver-brighter)] font-semibold"
-									: "text-[var(--accent-silver-muted)] hover:bg-[var(--surface-clover-hover)] hover:text-[var(--accent-silver)]"
-							}`}
-						>
-							Overview
-						</button>
-						<button
-							type="button"
-							onClick={() => {
-								setActiveSection("blueprint");
-								window.scrollTo({ top: 0, behavior: "smooth" });
-							}}
-							className={`px-2.5 py-1 rounded-md transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-								activeSection === "blueprint"
-									? "bg-[var(--surface-active)] text-[var(--accent-silver-brighter)] font-semibold"
-									: "text-[var(--accent-silver-muted)] hover:bg-[var(--surface-clover-hover)] hover:text-[var(--accent-silver)]"
-							}`}
-						>
-							6-Step Guide
-						</button>
-						<button
-							type="button"
-							onClick={() => {
-								setActiveSection("data-train");
-								window.scrollTo({ top: 0, behavior: "smooth" });
-							}}
-							className={`px-2.5 py-1 rounded-md transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-								activeSection === "data-train"
-									? "bg-[var(--surface-active)] text-[var(--accent-silver-brighter)] font-semibold"
-									: "text-[var(--accent-silver-muted)] hover:bg-[var(--surface-clover-hover)] hover:text-[var(--accent-silver)]"
-							}`}
-						>
-							Data &amp; Train
-						</button>
-						<button
-							type="button"
-							onClick={() => {
-								setActiveSection("inference-lab");
-								window.scrollTo({ top: 0, behavior: "smooth" });
-							}}
-							className={`px-2.5 py-1 rounded-md transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-								activeSection === "inference-lab"
-									? "bg-[var(--surface-active)] text-[var(--accent-silver-brighter)] font-semibold"
-									: "text-[var(--accent-silver-muted)] hover:bg-[var(--surface-clover-hover)] hover:text-[var(--accent-silver)]"
-							}`}
-						>
-							Test Models
-						</button>
-						<button
-							type="button"
-							onClick={() => {
-								setActiveSection("ship-scale");
-								window.scrollTo({ top: 0, behavior: "smooth" });
-							}}
-							className={`px-2.5 py-1 rounded-md transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-								activeSection === "ship-scale"
-									? "bg-[var(--surface-active)] text-[var(--accent-silver-brighter)] font-semibold"
-									: "text-[var(--accent-silver-muted)] hover:bg-[var(--surface-clover-hover)] hover:text-[var(--accent-silver)]"
-							}`}
-						>
-							Launch &amp; Checks
-						</button>
+						<div className="space-y-2">
+							<p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--accent-gold)]">
+								Core Workspaces
+							</p>
+							<div className="flex flex-wrap items-center gap-1.5">
+								<button
+									type="button"
+									data-nav-section="dashboard-migration"
+									onClick={() => {
+										setActiveSection("dashboard-migration");
+										window.scrollTo({ top: 0, behavior: "smooth" });
+									}}
+									className={`px-2.5 py-1 rounded-md border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+										activeSection === "dashboard-migration"
+											? "bg-[var(--tab-wash)] border-[var(--tab-border)] text-[var(--tab-accent)] font-semibold"
+											: "border-transparent text-[var(--accent-silver-muted)] hover:bg-[var(--tab-wash)] hover:text-[var(--tab-accent)]"
+									}`}
+								>
+									Dashboard
+								</button>
+								<button
+									type="button"
+									data-nav-section="design-docs"
+									onClick={() => {
+										setActiveSection("design-docs");
+										window.scrollTo({ top: 0, behavior: "smooth" });
+									}}
+									className={`px-2.5 py-1 rounded-md border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+										activeSection === "design-docs"
+											? "bg-[var(--tab-wash)] border-[var(--tab-border)] text-[var(--tab-accent)] font-semibold"
+											: "border-transparent text-[var(--accent-silver-muted)] hover:bg-[var(--tab-wash)] hover:text-[var(--tab-accent)]"
+									}`}
+								>
+									Design Docs
+								</button>
+								<button
+									type="button"
+									data-nav-section="ecosystem-hub"
+									onClick={() => {
+										setActiveSection("ecosystem-hub");
+										window.scrollTo({ top: 0, behavior: "smooth" });
+									}}
+									className={`px-2.5 py-1 rounded-md border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+										activeSection === "ecosystem-hub"
+											? "bg-[var(--tab-wash)] border-[var(--tab-border)] text-[var(--tab-accent)] font-semibold"
+											: "border-transparent text-[var(--accent-silver-muted)] hover:bg-[var(--tab-wash)] hover:text-[var(--tab-accent)]"
+									}`}
+								>
+									HF Tools (38)
+								</button>
+								<button
+									type="button"
+									data-nav-section="hf-design"
+									onClick={() => {
+										setActiveSection("hf-design");
+										window.scrollTo({ top: 0, behavior: "smooth" });
+									}}
+									className={`px-2.5 py-1 rounded-md border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+										activeSection === "hf-design"
+											? "bg-[var(--tab-wash)] border-[var(--tab-border)] text-[var(--tab-accent)] font-semibold"
+											: "border-transparent text-[var(--accent-silver-muted)] hover:bg-[var(--tab-wash)] hover:text-[var(--tab-accent)]"
+									}`}
+								>
+									Design Studio
+								</button>
+							</div>
+						</div>
+
+						<div className="space-y-2">
+							<p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--accent-gold)]">
+								Visual &amp; Planning
+							</p>
+							<div className="flex flex-wrap items-center gap-1.5">
+								<button
+									type="button"
+									data-nav-section="spatial-studio"
+									onClick={() => {
+										setActiveSection("spatial-studio");
+										window.scrollTo({ top: 0, behavior: "smooth" });
+									}}
+									className={`px-2.5 py-1 rounded-md border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+										activeSection === "spatial-studio"
+											? "bg-[var(--tab-wash)] border-[var(--tab-border)] text-[var(--tab-accent)] font-semibold"
+											: "border-transparent text-[var(--accent-silver-muted)] hover:bg-[var(--tab-wash)] hover:text-[var(--tab-accent)]"
+									}`}
+								>
+									3D Room Layout
+								</button>
+								<button
+									type="button"
+									data-nav-section="family-tree"
+									onClick={() => {
+										setActiveSection("family-tree");
+										window.scrollTo({ top: 0, behavior: "smooth" });
+									}}
+									className={`px-2.5 py-1 rounded-md border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+										activeSection === "family-tree"
+											? "bg-[var(--tab-wash)] border-[var(--tab-border)] text-[var(--tab-accent)] font-semibold"
+											: "border-transparent text-[var(--accent-silver-muted)] hover:bg-[var(--tab-wash)] hover:text-[var(--tab-accent)]"
+									}`}
+								>
+									Project Roadmap
+								</button>
+								<button
+									type="button"
+									data-nav-section="overview"
+									onClick={() => {
+										setActiveSection("overview");
+										window.scrollTo({ top: 0, behavior: "smooth" });
+									}}
+									className={`px-2.5 py-1 rounded-md border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+										activeSection === "overview"
+											? "bg-[var(--tab-wash)] border-[var(--tab-border)] text-[var(--tab-accent)] font-semibold"
+											: "border-transparent text-[var(--accent-silver-muted)] hover:bg-[var(--tab-wash)] hover:text-[var(--tab-accent)]"
+									}`}
+								>
+									App Overview
+								</button>
+								<button
+									type="button"
+									data-nav-section="blueprint"
+									onClick={() => {
+										setActiveSection("blueprint");
+										window.scrollTo({ top: 0, behavior: "smooth" });
+									}}
+									className={`px-2.5 py-1 rounded-md border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+										activeSection === "blueprint"
+											? "bg-[var(--tab-wash)] border-[var(--tab-border)] text-[var(--tab-accent)] font-semibold"
+											: "border-transparent text-[var(--accent-silver-muted)] hover:bg-[var(--tab-wash)] hover:text-[var(--tab-accent)]"
+									}`}
+								>
+									6-Step Guide
+								</button>
+							</div>
+						</div>
+
+						<div className="space-y-2">
+							<p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--accent-gold)]">
+								Build &amp; Learn
+							</p>
+							<div className="flex flex-wrap items-center gap-1.5">
+								<button
+									type="button"
+									data-nav-section="llm-course"
+									onClick={() => {
+										setActiveCourseId("catalog");
+										setActiveSection("llm-course");
+										window.scrollTo({ top: 0, behavior: "smooth" });
+									}}
+									className={`px-2.5 py-1 rounded-md border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+										activeSection === "llm-course" && activeCourseId === "catalog"
+											? "bg-[var(--tab-wash)] border-[var(--tab-border)] text-[var(--tab-accent)] font-semibold"
+											: "border-transparent text-[var(--accent-silver-muted)] hover:bg-[var(--tab-wash)] hover:text-[var(--tab-accent)]"
+									}`}
+								>
+									Learn Hub (12)
+								</button>
+								<button
+									type="button"
+									data-nav-section="llm-course"
+									onClick={handleJumpToChapterQuiz}
+									className={`px-2.5 py-1 rounded-md border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+										activeSection === "llm-course" &&
+										activeCourseId === "llm-course" &&
+										activeLessonId === "ch1-7"
+											? "bg-[var(--tab-wash)] border-[var(--tab-border)] text-[var(--tab-accent)] font-semibold"
+											: "border-transparent text-[var(--accent-silver-muted)] hover:bg-[var(--tab-wash)] hover:text-[var(--tab-accent)]"
+									}`}
+								>
+									Chapter 1 Quiz
+								</button>
+								<button
+									type="button"
+									data-nav-section="data-train"
+									onClick={() => {
+										setActiveSection("data-train");
+										window.scrollTo({ top: 0, behavior: "smooth" });
+									}}
+									className={`px-2.5 py-1 rounded-md border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+										activeSection === "data-train"
+											? "bg-[var(--tab-wash)] border-[var(--tab-border)] text-[var(--tab-accent)] font-semibold"
+											: "border-transparent text-[var(--accent-silver-muted)] hover:bg-[var(--tab-wash)] hover:text-[var(--tab-accent)]"
+									}`}
+								>
+									Data &amp; Training
+								</button>
+								<button
+									type="button"
+									data-nav-section="inference-lab"
+									onClick={() => {
+										setActiveSection("inference-lab");
+										window.scrollTo({ top: 0, behavior: "smooth" });
+									}}
+									className={`px-2.5 py-1 rounded-md border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+										activeSection === "inference-lab"
+											? "bg-[var(--tab-wash)] border-[var(--tab-border)] text-[var(--tab-accent)] font-semibold"
+											: "border-transparent text-[var(--accent-silver-muted)] hover:bg-[var(--tab-wash)] hover:text-[var(--tab-accent)]"
+									}`}
+								>
+									Model Speed Lab
+								</button>
+								<button
+									type="button"
+									data-nav-section="ship-scale"
+									onClick={() => {
+										setActiveSection("ship-scale");
+										window.scrollTo({ top: 0, behavior: "smooth" });
+									}}
+									className={`px-2.5 py-1 rounded-md border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+										activeSection === "ship-scale"
+											? "bg-[var(--tab-wash)] border-[var(--tab-border)] text-[var(--tab-accent)] font-semibold"
+											: "border-transparent text-[var(--accent-silver-muted)] hover:bg-[var(--tab-wash)] hover:text-[var(--tab-accent)]"
+									}`}
+								>
+									Launch Checks
+								</button>
+							</div>
+						</div>
 					</nav>
 				</div>
 			</footer>
