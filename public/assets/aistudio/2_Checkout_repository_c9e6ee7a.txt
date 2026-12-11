@@ -1,0 +1,126 @@
+﻿2026-12-11T11:43:30.7541983Z ##[group]Run actions/checkout@v7
+2026-12-11T11:43:30.7543105Z with:
+2026-12-11T11:43:30.7543768Z   persist-credentials: false
+2026-12-11T11:43:30.7544489Z   repository: beer-sakthai/Hugging-Face-Land
+2026-12-11T11:43:30.7549724Z   token: ***
+2026-12-11T11:43:30.7550407Z   ssh-strict: true
+2026-12-11T11:43:30.7551007Z   ssh-user: git
+2026-12-11T11:43:30.7551673Z   clean: true
+2026-12-11T11:43:30.7552525Z   sparse-checkout-cone-mode: true
+2026-12-11T11:43:30.7553190Z   fetch-depth: 1
+2026-12-11T11:43:30.7553801Z   fetch-tags: false
+2026-12-11T11:43:30.7554442Z   show-progress: true
+2026-12-11T11:43:30.7554980Z   lfs: false
+2026-12-11T11:43:30.7555555Z   submodules: false
+2026-12-11T11:43:30.7556108Z   set-safe-directory: true
+2026-12-11T11:43:30.7557013Z   allow-unsafe-pr-checkout: false
+2026-12-11T11:43:30.7558125Z ##[endgroup]
+2026-12-11T11:43:31.3495555Z Syncing repository: beer-sakthai/Hugging-Face-Land
+2026-12-11T11:43:31.3497911Z ##[group]Getting Git version info
+2026-12-11T11:43:31.3499020Z Working directory is '/home/runner/work/Hugging-Face-Land/Hugging-Face-Land'
+2026-12-11T11:43:31.3500518Z [command]/usr/bin/git version
+2026-12-11T11:43:31.3522673Z git version 2.56.1
+2026-12-11T11:43:31.3545006Z ##[endgroup]
+2026-12-11T11:43:31.3555257Z Temporarily overriding HOME='/home/runner/work/_temp/e98ef634-5eab-4467-817e-9a89565bc990' before making global git config changes
+2026-12-11T11:43:31.3557856Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-11T11:43:31.3560419Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Hugging-Face-Land/Hugging-Face-Land
+2026-12-11T11:43:31.3632504Z Deleting the contents of '/home/runner/work/Hugging-Face-Land/Hugging-Face-Land'
+2026-12-11T11:43:31.3641074Z ##[group]Determining repository object format
+2026-12-11T11:43:31.3643345Z ##[endgroup]
+2026-12-11T11:43:31.3645099Z ##[group]Initializing the repository
+2026-12-11T11:43:31.3648108Z [command]/usr/bin/git init /home/runner/work/Hugging-Face-Land/Hugging-Face-Land
+2026-12-11T11:43:31.3907913Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-11T11:43:31.3909532Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-11T11:43:31.3911223Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-11T11:43:31.3912218Z hint: call:
+2026-12-11T11:43:31.3912744Z hint:
+2026-12-11T11:43:31.3913480Z hint: 	git config --global init.defaultBranch <name>
+2026-12-11T11:43:31.3914274Z hint:
+2026-12-11T11:43:31.3915016Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-11T11:43:31.3916303Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-11T11:43:31.3917969Z hint:
+2026-12-11T11:43:31.3918781Z hint: 	git branch -m <name>
+2026-12-11T11:43:31.3919519Z hint:
+2026-12-11T11:43:31.3920533Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-11T11:43:31.3922737Z Initialized empty Git repository in /home/runner/work/Hugging-Face-Land/Hugging-Face-Land/.git/
+2026-12-11T11:43:31.3933331Z [command]/usr/bin/git remote add origin https://github.com/beer-sakthai/Hugging-Face-Land
+2026-12-11T11:43:31.3983270Z ##[endgroup]
+2026-12-11T11:43:31.3984194Z ##[group]Disabling automatic garbage collection
+2026-12-11T11:43:31.3986433Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-11T11:43:31.4019067Z ##[endgroup]
+2026-12-11T11:43:31.4020183Z ##[group]Setting up auth
+2026-12-11T11:43:31.4021024Z Removing SSH command configuration
+2026-12-11T11:43:31.4026486Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-11T11:43:31.4064384Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-11T11:43:31.4663960Z Removing HTTP extra header
+2026-12-11T11:43:31.4669751Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-11T11:43:31.4703811Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-11T11:43:31.4968976Z Removing includeIf entries pointing to credentials config files
+2026-12-11T11:43:31.4975194Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-11T11:43:31.5009201Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-11T11:43:31.5298883Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-1dca394e-fd21-4a76-8028-1bf3720b42c7.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-11T11:43:31.5355627Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/Hugging-Face-Land/Hugging-Face-Land/.git.path /home/runner/work/_temp/git-credentials-1dca394e-fd21-4a76-8028-1bf3720b42c7.config
+2026-12-11T11:43:31.5389218Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/Hugging-Face-Land/Hugging-Face-Land/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-1dca394e-fd21-4a76-8028-1bf3720b42c7.config
+2026-12-11T11:43:31.5437967Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-1dca394e-fd21-4a76-8028-1bf3720b42c7.config
+2026-12-11T11:43:31.5470970Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-1dca394e-fd21-4a76-8028-1bf3720b42c7.config
+2026-12-11T11:43:31.5502490Z ##[endgroup]
+2026-12-11T11:43:31.5503700Z ##[group]Fetching the repository
+2026-12-11T11:43:31.5509574Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +43761a1cb7bea2f223ebcf7439068fc1519aa3ad:refs/remotes/pull/6/merge
+2026-12-11T11:43:33.0958314Z From https://github.com/beer-sakthai/Hugging-Face-Land
+2026-12-11T11:43:33.0961426Z  * [new ref]         43761a1cb7bea2f223ebcf7439068fc1519aa3ad -> pull/6/merge
+2026-12-11T11:43:33.0967719Z ##[endgroup]
+2026-12-11T11:43:33.0970047Z ##[group]Determining the checkout info
+2026-12-11T11:43:33.0972487Z ##[endgroup]
+2026-12-11T11:43:33.0974079Z [command]/usr/bin/git sparse-checkout disable
+2026-12-11T11:43:33.1060387Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-11T11:43:33.1090918Z ##[group]Checking out the ref
+2026-12-11T11:43:33.1093872Z [command]/usr/bin/git checkout --progress --force refs/remotes/pull/6/merge
+2026-12-11T11:43:33.1848310Z Note: switching to 'refs/remotes/pull/6/merge'.
+2026-12-11T11:43:33.1849476Z 
+2026-12-11T11:43:33.1850112Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-11T11:43:33.1851373Z changes and commit them, and you can discard any commits you make in this
+2026-12-11T11:43:33.1852605Z state without impacting any branches by switching back to a branch.
+2026-12-11T11:43:33.1853374Z 
+2026-12-11T11:43:33.1853996Z If you want to create a new branch to retain commits you create, you may
+2026-12-11T11:43:33.1855208Z do so (now or later) by using -c with the switch command. Example:
+2026-12-11T11:43:33.1855837Z 
+2026-12-11T11:43:33.1856331Z   git switch -c <new-branch-name>
+2026-12-11T11:43:33.1857200Z 
+2026-12-11T11:43:33.1857740Z Or undo this operation with:
+2026-12-11T11:43:33.1858323Z 
+2026-12-11T11:43:33.1858790Z   git switch -
+2026-12-11T11:43:33.1859436Z 
+2026-12-11T11:43:33.1860102Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-11T11:43:33.1861054Z 
+2026-12-11T11:43:33.1862221Z HEAD is now at 43761a1 Merge 3b9bdf3117ddcac7f111e65bea00d168ef2f1feb into ca3cb71b13a97ba29073278ba14e3c862cf4ec62
+2026-12-11T11:43:33.1865583Z ##[endgroup]
+2026-12-11T11:43:33.1916569Z [command]/usr/bin/git log -1 --format=%H
+2026-12-11T11:43:33.1942915Z 43761a1cb7bea2f223ebcf7439068fc1519aa3ad
+2026-12-11T11:43:33.1956281Z ##[group]Removing auth
+2026-12-11T11:43:33.1958346Z Removing SSH command configuration
+2026-12-11T11:43:33.1960794Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-11T11:43:33.1993686Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-11T11:43:33.2267320Z Removing HTTP extra header
+2026-12-11T11:43:33.2271243Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-11T11:43:33.2305306Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-11T11:43:33.2569246Z Removing includeIf entries pointing to credentials config files
+2026-12-11T11:43:33.2572387Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-11T11:43:33.2597367Z includeif.gitdir:/home/runner/work/Hugging-Face-Land/Hugging-Face-Land/.git.path
+2026-12-11T11:43:33.2599515Z includeif.gitdir:/home/runner/work/Hugging-Face-Land/Hugging-Face-Land/.git/worktrees/*.path
+2026-12-11T11:43:33.2601337Z includeif.gitdir:/github/workspace/.git.path
+2026-12-11T11:43:33.2602952Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-11T11:43:33.2607309Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/Hugging-Face-Land/Hugging-Face-Land/.git.path
+2026-12-11T11:43:33.2629915Z /home/runner/work/_temp/git-credentials-1dca394e-fd21-4a76-8028-1bf3720b42c7.config
+2026-12-11T11:43:33.2641928Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/Hugging-Face-Land/Hugging-Face-Land/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-1dca394e\-fd21\-4a76\-8028\-1bf3720b42c7\.config
+2026-12-11T11:43:33.2679715Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/Hugging-Face-Land/Hugging-Face-Land/.git/worktrees/*.path
+2026-12-11T11:43:33.2703621Z /home/runner/work/_temp/git-credentials-1dca394e-fd21-4a76-8028-1bf3720b42c7.config
+2026-12-11T11:43:33.2713876Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/Hugging-Face-Land/Hugging-Face-Land/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-1dca394e\-fd21\-4a76\-8028\-1bf3720b42c7\.config
+2026-12-11T11:43:33.2747963Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-11T11:43:33.2771250Z /github/runner_temp/git-credentials-1dca394e-fd21-4a76-8028-1bf3720b42c7.config
+2026-12-11T11:43:33.2779696Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-1dca394e\-fd21\-4a76\-8028\-1bf3720b42c7\.config
+2026-12-11T11:43:33.2814482Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-11T11:43:33.2838685Z /github/runner_temp/git-credentials-1dca394e-fd21-4a76-8028-1bf3720b42c7.config
+2026-12-11T11:43:33.2848650Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-1dca394e\-fd21\-4a76\-8028\-1bf3720b42c7\.config
+2026-12-11T11:43:33.2884307Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-11T11:43:33.3170718Z Removing credentials config '/home/runner/work/_temp/git-credentials-1dca394e-fd21-4a76-8028-1bf3720b42c7.config'
+2026-12-11T11:43:33.3178907Z ##[endgroup]

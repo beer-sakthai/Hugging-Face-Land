@@ -1,0 +1,56 @@
+name: Auto Update Branch
+
+on:
+  push:
+    branches:
+      - "main"
+  workflow_dispatch:
+    inputs:
+      base_branch:
+        description: "Base branch to pull latest changes from"
+        required: false
+        default: "main"
+      pr_number:
+        description: "Optional single PR number to update (leave empty for all open PRs)"
+        required: false
+        default: ""
+      include_drafts:
+        description: "Also update draft pull requests"
+        type: boolean
+        required: false
+        default: false
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  update-open-pr-branches:
+    name: Update Open PR Branches from Base
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+
+    steps:
+      - name: Checkout auto-update script
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            .github/scripts/auto-update-pr-branches.mjs
+          sparse-checkout-cone-mode: false
+
+      - name: Trigger GitHub Update Branch on open pull requests
+        env:
+          # Uses built-in GITHUB_TOKEN automatically; optionally set an AUTO_UPDATE_TOKEN PAT secret
+          # if you want updated PR branches to re-trigger CI checks automatically.
+          GITHUB_TOKEN: ${{ secrets.AUTO_UPDATE_TOKEN || secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          BASE_BRANCH: ${{ github.event_name == 'workflow_dispatch' && inputs.base_branch || github.ref_name }}
+          ONLY_PR_NUMBER: ${{ github.event_name == 'workflow_dispatch' && inputs.pr_number || '' }}
+          INCLUDE_DRAFTS: ${{ github.event_name == 'workflow_dispatch' && inputs.include_drafts && 'true' || 'false' }}
+        run: node .github/scripts/auto-update-pr-branches.mjs
