@@ -729,7 +729,7 @@ export function PipelineStatusIndicator({
 										{ciRun.branch}@{ciRun.commitSha}
 									</span>
 									<span aria-hidden="true">·</span>
-									<span>CI #{ciRun.runNumber}</span>
+									<span>Check #{ciRun.runNumber}</span>
 								</div>
 							</div>
 

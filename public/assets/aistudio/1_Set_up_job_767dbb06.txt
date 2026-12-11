@@ -1,0 +1,32 @@
+﻿2026-12-11T11:43:31.2108106Z Current runner version: '2.338.2'
+2026-12-11T11:43:31.2124215Z ##[group]Runner Image Provisioner
+2026-12-11T11:43:31.2124773Z Hosted Compute Agent
+2026-12-11T11:43:31.2125330Z Version: 20261111.635
+2026-12-11T11:43:31.2125728Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-11T11:43:31.2126184Z Build Date: 2026-11-11T01:49:01Z
+2026-12-11T11:43:31.2126603Z Worker ID: {55089875-d010-4da9-bf34-cea4f9f918ce}
+2026-12-11T11:43:31.2127041Z Region: us-west-2
+2026-12-11T11:43:31.2127362Z Cloud: AWS
+2026-12-11T11:43:31.2127683Z ##[endgroup]
+2026-12-11T11:43:31.2128745Z ##[group]Operating System
+2026-12-11T11:43:31.2129117Z Ubuntu
+2026-12-11T11:43:31.2129412Z 26.04.1
+2026-12-11T11:43:31.2129703Z LTS
+2026-12-11T11:43:31.2129997Z ##[endgroup]
+2026-12-11T11:43:31.2130309Z ##[group]Runner Image
+2026-12-11T11:43:31.2130666Z Image: ubuntu-26.04
+2026-12-11T11:43:31.2130995Z Version: 20261129.15.1
+2026-12-11T11:43:31.2131667Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-11T11:43:31.2132722Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+2026-12-11T11:43:31.2133373Z ##[endgroup]
+2026-12-11T11:43:31.2134043Z ##[group]GITHUB_TOKEN Permissions
+2026-12-11T11:43:31.2135385Z Contents: read
+2026-12-11T11:43:31.2135717Z Metadata: read
+2026-12-11T11:43:31.2136039Z ##[endgroup]
+2026-12-11T11:43:31.2137327Z Secret source: Dependabot
+2026-12-11T11:43:31.2138131Z Cache mode: write
+2026-12-11T11:43:31.2138578Z Prepare workflow directory
+2026-12-11T11:43:31.2354954Z Prepare all required actions
+2026-12-11T11:43:31.2390403Z Getting action download info
+2026-12-11T11:43:31.6206787Z Download action repository 'actions/checkout@v7' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-11T11:43:33.6233512Z Complete job name: Secret Guard & Dependency Audit

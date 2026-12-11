@@ -115,6 +115,176 @@
 	font-family: var(--font-display);
 }
 
+/* Per-Section Bar Menu Theme Colors (Dark / Obsidian default) */
+[data-nav-section="dashboard-migration"] {
+	--tab-accent: #f4d58d;
+	--tab-accent-rich: #d4a23a;
+	--tab-wash: rgba(212, 162, 58, 0.14);
+	--tab-border: rgba(212, 162, 58, 0.42);
+}
+
+[data-nav-section="design-docs"] {
+	--tab-accent: #7dd3fc;
+	--tab-accent-rich: #38bdf8;
+	--tab-wash: rgba(56, 189, 248, 0.14);
+	--tab-border: rgba(56, 189, 248, 0.42);
+}
+
+[data-nav-section="ecosystem-hub"] {
+	--tab-accent: #6ee7b7;
+	--tab-accent-rich: #10b981;
+	--tab-wash: rgba(16, 185, 129, 0.14);
+	--tab-border: rgba(16, 185, 129, 0.42);
+}
+
+[data-nav-section="hf-design"] {
+	--tab-accent: #fda4af;
+	--tab-accent-rich: #f43f5e;
+	--tab-wash: rgba(244, 63, 94, 0.15);
+	--tab-border: rgba(244, 63, 94, 0.44);
+}
+
+[data-nav-section="llm-course"] {
+	--tab-accent: #c4b5fd;
+	--tab-accent-rich: #8b5cf6;
+	--tab-wash: rgba(139, 92, 246, 0.16);
+	--tab-border: rgba(139, 92, 246, 0.44);
+}
+
+[data-nav-section="spatial-studio"] {
+	--tab-accent: #5eead4;
+	--tab-accent-rich: #14b8a6;
+	--tab-wash: rgba(20, 184, 166, 0.14);
+	--tab-border: rgba(20, 184, 166, 0.42);
+}
+
+[data-nav-section="family-tree"] {
+	--tab-accent: #fdba74;
+	--tab-accent-rich: #f97316;
+	--tab-wash: rgba(249, 115, 22, 0.14);
+	--tab-border: rgba(249, 115, 22, 0.42);
+}
+
+[data-nav-section="overview"] {
+	--tab-accent: #93c5fd;
+	--tab-accent-rich: #3b82f6;
+	--tab-wash: rgba(59, 130, 246, 0.14);
+	--tab-border: rgba(59, 130, 246, 0.42);
+}
+
+[data-nav-section="blueprint"] {
+	--tab-accent: #86efac;
+	--tab-accent-rich: #22c55e;
+	--tab-wash: rgba(34, 197, 94, 0.14);
+	--tab-border: rgba(34, 197, 94, 0.42);
+}
+
+[data-nav-section="data-train"] {
+	--tab-accent: #fcd34d;
+	--tab-accent-rich: #eab308;
+	--tab-wash: rgba(234, 179, 8, 0.14);
+	--tab-border: rgba(234, 179, 8, 0.42);
+}
+
+[data-nav-section="inference-lab"] {
+	--tab-accent: #67e8f9;
+	--tab-accent-rich: #06b6d4;
+	--tab-wash: rgba(6, 182, 212, 0.14);
+	--tab-border: rgba(6, 182, 212, 0.42);
+}
+
+[data-nav-section="ship-scale"] {
+	--tab-accent: #f0abfc;
+	--tab-accent-rich: #d946ef;
+	--tab-wash: rgba(217, 70, 239, 0.14);
+	--tab-border: rgba(217, 70, 239, 0.42);
+}
+
+/* Per-Section Bar Menu Theme Colors (Light Mode) */
+.light-neutral [data-nav-section="dashboard-migration"] {
+	--tab-accent: #8c5e08;
+	--tab-accent-rich: #b07b18;
+	--tab-wash: rgba(176, 123, 24, 0.12);
+	--tab-border: rgba(140, 94, 8, 0.36);
+}
+
+.light-neutral [data-nav-section="design-docs"] {
+	--tab-accent: #0369a1;
+	--tab-accent-rich: #0284c7;
+	--tab-wash: rgba(2, 132, 199, 0.11);
+	--tab-border: rgba(3, 105, 161, 0.36);
+}
+
+.light-neutral [data-nav-section="ecosystem-hub"] {
+	--tab-accent: #047857;
+	--tab-accent-rich: #059669;
+	--tab-wash: rgba(5, 150, 105, 0.11);
+	--tab-border: rgba(4, 120, 87, 0.36);
+}
+
+.light-neutral [data-nav-section="hf-design"] {
+	--tab-accent: #be123c;
+	--tab-accent-rich: #e11d48;
+	--tab-wash: rgba(225, 29, 72, 0.10);
+	--tab-border: rgba(190, 18, 60, 0.36);
+}
+
+.light-neutral [data-nav-section="llm-course"] {
+	--tab-accent: #6d28d9;
+	--tab-accent-rich: #7c3aed;
+	--tab-wash: rgba(124, 58, 237, 0.11);
+	--tab-border: rgba(109, 40, 217, 0.36);
+}
+
+.light-neutral [data-nav-section="spatial-studio"] {
+	--tab-accent: #0f766e;
+	--tab-accent-rich: #0d9488;
+	--tab-wash: rgba(13, 148, 136, 0.11);
+	--tab-border: rgba(15, 118, 110, 0.36);
+}
+
+.light-neutral [data-nav-section="family-tree"] {
+	--tab-accent: #c2410c;
+	--tab-accent-rich: #ea580c;
+	--tab-wash: rgba(234, 88, 12, 0.11);
+	--tab-border: rgba(194, 65, 12, 0.36);
+}
+
+.light-neutral [data-nav-section="overview"] {
+	--tab-accent: #1d4ed8;
+	--tab-accent-rich: #2563eb;
+	--tab-wash: rgba(37, 99, 235, 0.11);
+	--tab-border: rgba(29, 78, 216, 0.36);
+}
+
+.light-neutral [data-nav-section="blueprint"] {
+	--tab-accent: #15803d;
+	--tab-accent-rich: #16a34a;
+	--tab-wash: rgba(22, 163, 74, 0.11);
+	--tab-border: rgba(21, 128, 61, 0.36);
+}
+
+.light-neutral [data-nav-section="data-train"] {
+	--tab-accent: #a16207;
+	--tab-accent-rich: #ca8a04;
+	--tab-wash: rgba(202, 138, 4, 0.11);
+	--tab-border: rgba(161, 98, 7, 0.36);
+}
+
+.light-neutral [data-nav-section="inference-lab"] {
+	--tab-accent: #0e7490;
+	--tab-accent-rich: #0891b2;
+	--tab-wash: rgba(8, 145, 178, 0.11);
+	--tab-border: rgba(14, 116, 144, 0.36);
+}
+
+.light-neutral [data-nav-section="ship-scale"] {
+	--tab-accent: #a21caf;
+	--tab-accent-rich: #c026d3;
+	--tab-wash: rgba(192, 38, 211, 0.11);
+	--tab-border: rgba(162, 28, 175, 0.36);
+}
+
 .tabular-nums {
 	font-variant-numeric: tabular-nums;
 }

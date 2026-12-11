@@ -402,7 +402,7 @@ describe("createGeminiWorker HTTP & SSE handler", () => {
 			defaultApprovalTimeoutMs: 5000,
 		});
 
-		// Malformed JSON on start
+		// Malformed JSON on start -> 400 INVALID_JSON
 		const badStart = await worker.fetch(
 			new Request("http://localhost/api/workflow/start", {
 				method: "POST",
@@ -410,7 +410,7 @@ describe("createGeminiWorker HTTP & SSE handler", () => {
 				body: "{not-json",
 			}),
 		);
-		assert.equal(badStart.status, 502);
+		assert.equal(badStart.status, 400);
 
 		// Empty and unknown status IDs
 		assert.equal(
@@ -516,5 +516,15 @@ describe("createGeminiWorker HTTP & SSE handler", () => {
 		// Cleanly complete workflow so no pending approval timer lingers
 		worker.runner.sendApproval(instanceId, { approved: true });
 		await worker.runner.waitForCompletion(instanceId);
+
+		// Streaming an already-completed workflow should emit the final snapshot and close cleanly
+		const completedStreamRes = await worker.fetch(
+			new Request(
+				`http://localhost/api/workflow/stream/${encodeURIComponent(instanceId)}`,
+			),
+		);
+		assert.equal(completedStreamRes.status, 200);
+		const completedStreamText = await completedStreamRes.text();
+		assert.ok(completedStreamText.includes('"workflowStatus":"completed"'));
 	});
 });
