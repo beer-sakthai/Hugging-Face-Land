@@ -30,16 +30,70 @@ jobs:
       pull-requests: read
 
     steps:
-      - name: Checkout PR title linter
-        uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-          sparse-checkout: |
-            .github/scripts/lint-pr-title.mjs
-          sparse-checkout-cone-mode: false
-
       - name: Validate pull request title
         env:
           PR_TITLE: ${{ github.event_name == 'pull_request' && github.event.pull_request.title || inputs.pr_title }}
           PR_AUTHOR: ${{ github.event_name == 'pull_request' && github.event.pull_request.user.login || github.actor }}
-        run: node .github/scripts/lint-pr-title.mjs
+        run: |
+          node -e '
+          const fs = require("node:fs");
+          const title = String(process.env.PR_TITLE || "").trim();
+          const author = String(process.env.PR_AUTHOR || "").trim().toLowerCase();
+          const summaryPath = process.env.GITHUB_STEP_SUMMARY;
+
+          const conventional = /^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([a-zA-Z0-9._/@ -]+\))?!?: (.+)$/i;
+          const automated = /^(Revert ".+"|Merge .+|Bump .+)/i;
+          const bots = new Set(["dependabot[bot]", "app/dependabot", "renovate[bot]", "app/renovate", "github-actions[bot]"]);
+          const placeholder = /^(wip|test|fix|update|temp|tmp|todo|\.+|-+)$/i;
+
+          let valid = true;
+          let status = "Passed";
+          let details = "";
+          let tip = "";
+
+          if (!title || title.length < 3 || placeholder.test(title)) {
+            valid = false;
+            status = "Failed";
+            details = "The PR title is empty or too short to describe the change.";
+            tip = "Use a short, clear title such as: feat: add feature or fix: resolve issue";
+          } else if (bots.has(author) || automated.test(title)) {
+            details = "Accepted automated or bot pull request title.";
+          } else if (conventional.test(title)) {
+            const match = conventional.exec(title);
+            if (match && match[3].trim().length < 3) {
+              valid = false;
+              status = "Failed";
+              details = "The description after the colon is too short (use at least 3 characters).";
+              tip = "Example: fix(ci): update workflow permissions";
+            } else {
+              details = "Valid Conventional Commit PR title.";
+            }
+          } else {
+            details = "Accepted descriptive PR title (tip: you can also use prefixes like feat:, fix:, docs:, or chore:).";
+            tip = "Optional Conventional Commit style: feat: " + title;
+          }
+
+          if (summaryPath) {
+            const safe = title.replace(/`/g, "\x27");
+            const lines = [
+              "### PR Title Lint",
+              "",
+              "- **PR Title**: `" + (safe || "(empty)") + "`",
+              "- **Status**: " + status,
+              "- **Details**: " + details,
+            ];
+            if (tip) lines.push("- **Tip**: " + tip);
+            fs.appendFileSync(summaryPath, lines.join("\n") + "\n", "utf8");
+          }
+
+          if (!valid) {
+            console.error("::error::PR Title Lint failed: " + details);
+            console.error("How to fix: " + tip);
+            process.exit(1);
+          }
+
+          if (tip) {
+            console.log("::notice::" + details);
+          }
+          console.log("PASS: " + details);
+          '
