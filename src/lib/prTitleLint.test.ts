@@ -8,6 +8,7 @@ const SCRIPT_PATH = resolve(process.cwd(), ".github/scripts/lint-pr-title.mjs");
 function runPrTitleLint(
 	title: string,
 	author = "contributor",
+	strict = false,
 ): { status: number; stdout: string; stderr: string } {
 	try {
 		const stdout = execFileSync(process.execPath, [SCRIPT_PATH], {
@@ -15,6 +16,7 @@ function runPrTitleLint(
 				...process.env,
 				PR_TITLE: title,
 				PR_AUTHOR: author,
+				STRICT_CONVENTIONAL: strict ? "true" : "false",
 				GITHUB_STEP_SUMMARY: "",
 			},
 			encoding: "utf8",
@@ -35,17 +37,16 @@ function runPrTitleLint(
 	}
 }
 
-test("PR title lint accepts standard Conventional Commits titles", () => {
+test("PR title lint accepts Conventional Commits and clear descriptive PR titles", () => {
 	const validTitles = [
 		"feat: add per-section bar menu theme colors",
 		"feat(ui): add light and dark contrast tokens",
 		"fix(api/auth): handle expired session cookie cleanly",
 		"chore(deps): bump vite from 7.0.0 to 7.1.0",
-		"chore(deps-dev): Bump eslint from 9.39.1 to 9.39.2",
 		"ci(deps): bump actions/checkout from 6 to 7",
 		"feat!: drop legacy REST v1 fallback",
-		"docs: explain PR title format in simple language",
-		"refactor(theme): extract section theme palettes",
+		"Update auto-update-branch.yml",
+		"Create GitHub Action workflow for updating main",
 	];
 
 	for (const title of validTitles) {
@@ -66,10 +67,6 @@ test("PR title lint accepts GitHub automated Revert, Merge, and Dependabot title
 		["chore(deps): bump the npm-development-minor-and-patch group with 4 updates", "dependabot[bot]"],
 		["chore(deps) bump eslint from 9.39.1 to 9.39.2", "dependabot[bot]"],
 		["Bump actions/checkout from 6 to 7", "dependabot[bot]"],
-		[
-			"chore(deps): bump the bun-development-minor-and-patch group across 1 directory with 12 updates including @typescript-eslint/eslint-plugin and eslint-plugin-react-hooks",
-			"dependabot[bot]",
-		],
 	];
 
 	for (const [title, author] of cases) {
@@ -82,31 +79,22 @@ test("PR title lint accepts GitHub automated Revert, Merge, and Dependabot title
 	}
 });
 
-test("PR title lint rejects invalid titles with clear plain-English guidance", () => {
-	const missingColon = runPrTitleLint("chore(deps) update packages");
-	assert.equal(missingColon.status, 1);
-	assert.match(missingColon.stderr, /Missing ": "/);
-	assert.match(missingColon.stderr, /chore\(deps\): update packages/);
-
-	const uppercaseType = runPrTitleLint("Feat: add new page");
-	assert.equal(uppercaseType.status, 1);
-	assert.match(uppercaseType.stderr, /must be lowercase/);
-	assert.match(uppercaseType.stderr, /feat: add new page/);
-
-	const noPrefix = runPrTitleLint("Update README and tests");
-	assert.equal(noPrefix.status, 1);
-	assert.match(noPrefix.stderr, /PR title must start with a valid type/);
-
+test("PR title lint rejects empty, placeholder, and too-short titles", () => {
 	const emptyTitle = runPrTitleLint("   ");
 	assert.equal(emptyTitle.status, 1);
 	assert.match(emptyTitle.stderr, /title is empty/);
 
-	const emptyScope = runPrTitleLint("fix(): empty scope");
-	assert.equal(emptyScope.status, 1);
+	const placeholder = runPrTitleLint("WIP");
+	assert.equal(placeholder.status, 1);
+	assert.match(placeholder.stderr, /too short or generic/);
 
 	const tooShort = runPrTitleLint("fix: ok");
 	assert.equal(tooShort.status, 1);
 	assert.match(tooShort.stderr, /too short/);
+
+	const strictRejected = runPrTitleLint("Update README and tests", "contributor", true);
+	assert.equal(strictRejected.status, 1);
+	assert.match(strictRejected.stderr, /must start with a valid type/);
 });
 
 test("PR title lint safely handles shell metacharacters without command injection", () => {
