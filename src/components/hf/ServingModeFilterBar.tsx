@@ -44,37 +44,38 @@ export function ServingModeFilterBar({
 		>
 			{/* Stitch-style Minimalist Header Row */}
 			<div className="px-5 py-4 border-b border-neutral-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-				<div className="flex flex-wrap items-center gap-2.5">
+				<div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
 					<h2 className="text-base font-bold tracking-tight text-neutral-950">
-						Telemetry Serving Mode
+						Where Models Run
 					</h2>
-					<span className="inline-flex items-center px-2 py-0.5 rounded-full border border-neutral-900 text-[10px] font-mono font-semibold uppercase tracking-wider text-neutral-900">
-						Synced
+					<span aria-hidden="true" className="text-neutral-400 text-xs">
+						·
 					</span>
+					<span className="text-xs font-medium text-neutral-700">Synced</span>
 					<span className="text-xs text-neutral-500 hidden md:inline">
-						Isolate latency variance across trend &amp; histogram charts
+						Filter speed charts by local or cloud runs
 					</span>
 				</div>
 
-				{/* Stitch-style Compact Right-Aligned Dropdown ("Auto v" aesthetic) */}
+				{/* Compact Right-Aligned Dropdown */}
 				<div className="flex items-center gap-2 self-start sm:self-auto">
 					<label
 						htmlFor="inference-serving-mode-select"
 						className="text-[11px] font-mono uppercase tracking-wider text-neutral-500"
 					>
-						Mode
+						Filter
 					</label>
 					<div className="relative">
 						<select
 							id="inference-serving-mode-select"
-							aria-label="Select serving mode filter"
+							aria-label="Filter where models run"
 							value={modeFilter}
 							onChange={(e) =>
 								onChangeModeFilter(e.target.value as ServingModeFilter)
 							}
 							className="appearance-none bg-neutral-50 hover:bg-neutral-100 border border-neutral-300 rounded-lg pl-3 pr-8 py-1.5 text-xs font-medium text-neutral-900 focus:outline-none focus:ring-2 focus:ring-neutral-900/15 focus:border-neutral-900 transition-colors cursor-pointer"
 						>
-							<optgroup label="Origin Scope (Local vs. Hosted)">
+							<optgroup label="Run Location (Local vs. Cloud)">
 								{SERVING_MODE_FILTER_OPTIONS.filter(
 									(opt) => opt.group === "Scope",
 								).map((opt) => (
@@ -83,7 +84,7 @@ export function ServingModeFilterBar({
 									</option>
 								))}
 							</optgroup>
-							<optgroup label="Specific Serving Modes">
+							<optgroup label="Specific Engines">
 								{SERVING_MODE_FILTER_OPTIONS.filter(
 									(opt) => opt.group === "Serving Mode",
 								).map((opt) => (
@@ -156,12 +157,12 @@ export function ServingModeFilterBar({
 				<div className="rounded-xl border border-neutral-200 bg-neutral-50/50 px-4 py-3.5 space-y-2.5 text-xs">
 					<div className="flex items-center justify-between gap-2 pb-2 border-b border-neutral-200/80">
 						<span className="font-mono text-[11px] font-semibold uppercase tracking-widest text-neutral-500">
-							Variance Isolation Spec
+							Speed Comparison Summary
 						</span>
 						<span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-neutral-600">
 							<Layers className="w-3 h-3 text-neutral-500" aria-hidden="true" />
 							<span data-testid="synced-filter-summary">
-								{counts[modeFilter]} of {counts.all} runs synced
+								{counts[modeFilter]} of {counts.all} runs shown
 							</span>
 						</span>
 					</div>
@@ -169,7 +170,7 @@ export function ServingModeFilterBar({
 					<dl className="grid grid-cols-1 gap-2">
 						<div className="grid grid-cols-1 sm:grid-cols-12 gap-1 sm:gap-4 items-baseline">
 							<dt className="sm:col-span-3 font-mono text-[11px] uppercase tracking-wider text-neutral-500">
-								Active Scope
+								Selected View
 							</dt>
 							<dd className="sm:col-span-9 text-neutral-900">
 								<span className="font-semibold">{activeOption.label}</span>
@@ -184,7 +185,7 @@ export function ServingModeFilterBar({
 
 						<div className="grid grid-cols-1 sm:grid-cols-12 gap-1 sm:gap-4 items-baseline">
 							<dt className="sm:col-span-3 font-mono text-[11px] uppercase tracking-wider text-neutral-500">
-								Local vs. Hosted
+								Local vs. Cloud
 							</dt>
 							<dd
 								data-testid="local-vs-hosted-variance"
@@ -195,17 +196,17 @@ export function ServingModeFilterBar({
 									<strong className="text-neutral-950">
 										{variance.localAvgTotalMs} ms
 									</strong>{" "}
-									avg · p95 {variance.localP95TotalMs} ms
+									avg · slowest 5% {variance.localP95TotalMs} ms
 								</span>
 								<span className="text-neutral-300" aria-hidden="true">
 									|
 								</span>
 								<span>
-									Hosted ({variance.hostedCount}):{" "}
+									Cloud ({variance.hostedCount}):{" "}
 									<strong className="text-neutral-950">
 										{variance.hostedAvgTotalMs} ms
 									</strong>{" "}
-									avg · p95 {variance.hostedP95TotalMs} ms
+									avg · slowest 5% {variance.hostedP95TotalMs} ms
 								</span>
 								{variance.fasterOrigin !== "insufficient" && (
 									<>
@@ -213,10 +214,10 @@ export function ServingModeFilterBar({
 											|
 										</span>
 										<span className="px-2 py-0.5 rounded bg-[#0A0908] text-[#F5D887] text-[11px] font-semibold">
-											&Delta; {variance.varianceGapMs} ms{" "}
+											{variance.varianceGapMs} ms{" "}
 											{variance.fasterOrigin === "equal"
-												? "parity"
-												: `faster ${variance.fasterOrigin}`}
+												? "same speed"
+												: `faster ${variance.fasterOrigin === "hosted" ? "cloud" : "local"}`}
 										</span>
 									</>
 								)}
@@ -225,11 +226,11 @@ export function ServingModeFilterBar({
 
 						<div className="grid grid-cols-1 sm:grid-cols-12 gap-1 sm:gap-4 items-baseline">
 							<dt className="sm:col-span-3 font-mono text-[11px] uppercase tracking-wider text-neutral-500">
-								Linked Views
+								Charts Updated Together
 							</dt>
 							<dd className="sm:col-span-9 text-neutral-600">
-								Latency &amp; Throughput Trend Chart + Latency Distribution
-								Histogram update simultaneously on every selection.
+								Speed Trend and Distribution charts update together when you
+								pick an option.
 							</dd>
 						</div>
 					</dl>

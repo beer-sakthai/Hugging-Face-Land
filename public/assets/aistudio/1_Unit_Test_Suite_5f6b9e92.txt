@@ -1,0 +1,1678 @@
+﻿2026-12-11T11:43:30.1593638Z Current runner version: '2.338.2'
+2026-12-11T11:43:30.1629878Z ##[group]Runner Image Provisioner
+2026-12-11T11:43:30.1631022Z Hosted Compute Agent
+2026-12-11T11:43:30.1631845Z Version: 20261111.635
+2026-12-11T11:43:30.1632768Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-11T11:43:30.1633872Z Build Date: 2026-11-11T01:49:01Z
+2026-12-11T11:43:30.1634887Z Worker ID: {8bfffcb5-0bd9-411f-9115-0b4ef13cc575}
+2026-12-11T11:43:30.1635945Z Region: eastus
+2026-12-11T11:43:30.1636964Z Cloud: Azure
+2026-12-11T11:43:30.1637738Z ##[endgroup]
+2026-12-11T11:43:30.1640028Z ##[group]Operating System
+2026-12-11T11:43:30.1640919Z Ubuntu
+2026-12-11T11:43:30.1641672Z 26.04.1
+2026-12-11T11:43:30.1642366Z LTS
+2026-12-11T11:43:30.1643067Z ##[endgroup]
+2026-12-11T11:43:30.1643833Z ##[group]Runner Image
+2026-12-11T11:43:30.1644739Z Image: ubuntu-26.04
+2026-12-11T11:43:30.1645554Z Version: 20261129.15.1
+2026-12-11T11:43:30.1647605Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-11T11:43:30.1650058Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+2026-12-11T11:43:30.1651601Z ##[endgroup]
+2026-12-11T11:43:30.1653196Z ##[group]GITHUB_TOKEN Permissions
+2026-12-11T11:43:30.1656114Z Contents: read
+2026-12-11T11:43:30.1657133Z Metadata: read
+2026-12-11T11:43:30.1657906Z ##[endgroup]
+2026-12-11T11:43:30.1660961Z Secret source: Dependabot
+2026-12-11T11:43:30.1662289Z Cache mode: write
+2026-12-11T11:43:30.1663797Z Prepare workflow directory
+2026-12-11T11:43:30.2165378Z Prepare all required actions
+2026-12-11T11:43:30.2240325Z Getting action download info
+2026-12-11T11:43:30.4242987Z Download action repository 'actions/checkout@v7' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-11T11:43:30.6491283Z Complete job name: Unit Test Suite
+2026-12-11T11:43:30.7542012Z ##[group]Run actions/checkout@v7
+2026-12-11T11:43:30.7543115Z with:
+2026-12-11T11:43:30.7543773Z   persist-credentials: false
+2026-12-11T11:43:30.7544494Z   repository: beer-sakthai/Hugging-Face-Land
+2026-12-11T11:43:30.7549741Z   token: ***
+2026-12-11T11:43:30.7550411Z   ssh-strict: true
+2026-12-11T11:43:30.7551010Z   ssh-user: git
+2026-12-11T11:43:30.7551678Z   clean: true
+2026-12-11T11:43:30.7552535Z   sparse-checkout-cone-mode: true
+2026-12-11T11:43:30.7553193Z   fetch-depth: 1
+2026-12-11T11:43:30.7553805Z   fetch-tags: false
+2026-12-11T11:43:30.7554446Z   show-progress: true
+2026-12-11T11:43:30.7554983Z   lfs: false
+2026-12-11T11:43:30.7555558Z   submodules: false
+2026-12-11T11:43:30.7556111Z   set-safe-directory: true
+2026-12-11T11:43:30.7557024Z   allow-unsafe-pr-checkout: false
+2026-12-11T11:43:30.7558136Z ##[endgroup]
+2026-12-11T11:43:31.3495613Z Syncing repository: beer-sakthai/Hugging-Face-Land
+2026-12-11T11:43:31.3497939Z ##[group]Getting Git version info
+2026-12-11T11:43:31.3499107Z Working directory is '/home/runner/work/Hugging-Face-Land/Hugging-Face-Land'
+2026-12-11T11:43:31.3500522Z [command]/usr/bin/git version
+2026-12-11T11:43:31.3522707Z git version 2.56.1
+2026-12-11T11:43:31.3545027Z ##[endgroup]
+2026-12-11T11:43:31.3555294Z Temporarily overriding HOME='/home/runner/work/_temp/e98ef634-5eab-4467-817e-9a89565bc990' before making global git config changes
+2026-12-11T11:43:31.3557877Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-11T11:43:31.3560439Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Hugging-Face-Land/Hugging-Face-Land
+2026-12-11T11:43:31.3632552Z Deleting the contents of '/home/runner/work/Hugging-Face-Land/Hugging-Face-Land'
+2026-12-11T11:43:31.3641122Z ##[group]Determining repository object format
+2026-12-11T11:43:31.3643379Z ##[endgroup]
+2026-12-11T11:43:31.3645129Z ##[group]Initializing the repository
+2026-12-11T11:43:31.3648174Z [command]/usr/bin/git init /home/runner/work/Hugging-Face-Land/Hugging-Face-Land
+2026-12-11T11:43:31.3907959Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-11T11:43:31.3909544Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-11T11:43:31.3911229Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-11T11:43:31.3912230Z hint: call:
+2026-12-11T11:43:31.3912747Z hint:
+2026-12-11T11:43:31.3913489Z hint: 	git config --global init.defaultBranch <name>
+2026-12-11T11:43:31.3914278Z hint:
+2026-12-11T11:43:31.3915019Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-11T11:43:31.3916310Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-11T11:43:31.3917983Z hint:
+2026-12-11T11:43:31.3918789Z hint: 	git branch -m <name>
+2026-12-11T11:43:31.3919527Z hint:
+2026-12-11T11:43:31.3920553Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-11T11:43:31.3922794Z Initialized empty Git repository in /home/runner/work/Hugging-Face-Land/Hugging-Face-Land/.git/
+2026-12-11T11:43:31.3933360Z [command]/usr/bin/git remote add origin https://github.com/beer-sakthai/Hugging-Face-Land
+2026-12-11T11:43:31.3983292Z ##[endgroup]
+2026-12-11T11:43:31.3984197Z ##[group]Disabling automatic garbage collection
+2026-12-11T11:43:31.3986451Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-11T11:43:31.4019089Z ##[endgroup]
+2026-12-11T11:43:31.4020192Z ##[group]Setting up auth
+2026-12-11T11:43:31.4021034Z Removing SSH command configuration
+2026-12-11T11:43:31.4026507Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-11T11:43:31.4064412Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-11T11:43:31.4664004Z Removing HTTP extra header
+2026-12-11T11:43:31.4670111Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-11T11:43:31.4703858Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-11T11:43:31.4969041Z Removing includeIf entries pointing to credentials config files
+2026-12-11T11:43:31.4975223Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-11T11:43:31.5009230Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-11T11:43:31.5298948Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-1dca394e-fd21-4a76-8028-1bf3720b42c7.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-11T11:43:31.5355713Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/Hugging-Face-Land/Hugging-Face-Land/.git.path /home/runner/work/_temp/git-credentials-1dca394e-fd21-4a76-8028-1bf3720b42c7.config
+2026-12-11T11:43:31.5389247Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/Hugging-Face-Land/Hugging-Face-Land/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-1dca394e-fd21-4a76-8028-1bf3720b42c7.config
+2026-12-11T11:43:31.5437992Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-1dca394e-fd21-4a76-8028-1bf3720b42c7.config
+2026-12-11T11:43:31.5470994Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-1dca394e-fd21-4a76-8028-1bf3720b42c7.config
+2026-12-11T11:43:31.5502511Z ##[endgroup]
+2026-12-11T11:43:31.5503704Z ##[group]Fetching the repository
+2026-12-11T11:43:31.5509618Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +43761a1cb7bea2f223ebcf7439068fc1519aa3ad:refs/remotes/pull/6/merge
+2026-12-11T11:43:33.0958429Z From https://github.com/beer-sakthai/Hugging-Face-Land
+2026-12-11T11:43:33.0961451Z  * [new ref]         43761a1cb7bea2f223ebcf7439068fc1519aa3ad -> pull/6/merge
+2026-12-11T11:43:33.0967742Z ##[endgroup]
+2026-12-11T11:43:33.0970093Z ##[group]Determining the checkout info
+2026-12-11T11:43:33.0972506Z ##[endgroup]
+2026-12-11T11:43:33.0974096Z [command]/usr/bin/git sparse-checkout disable
+2026-12-11T11:43:33.1060410Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-11T11:43:33.1090946Z ##[group]Checking out the ref
+2026-12-11T11:43:33.1093889Z [command]/usr/bin/git checkout --progress --force refs/remotes/pull/6/merge
+2026-12-11T11:43:33.1848581Z Note: switching to 'refs/remotes/pull/6/merge'.
+2026-12-11T11:43:33.1849483Z 
+2026-12-11T11:43:33.1850119Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-11T11:43:33.1851379Z changes and commit them, and you can discard any commits you make in this
+2026-12-11T11:43:33.1852697Z state without impacting any branches by switching back to a branch.
+2026-12-11T11:43:33.1853396Z 
+2026-12-11T11:43:33.1854001Z If you want to create a new branch to retain commits you create, you may
+2026-12-11T11:43:33.1855213Z do so (now or later) by using -c with the switch command. Example:
+2026-12-11T11:43:33.1855841Z 
+2026-12-11T11:43:33.1856338Z   git switch -c <new-branch-name>
+2026-12-11T11:43:33.1857208Z 
+2026-12-11T11:43:33.1857745Z Or undo this operation with:
+2026-12-11T11:43:33.1858327Z 
+2026-12-11T11:43:33.1858794Z   git switch -
+2026-12-11T11:43:33.1859441Z 
+2026-12-11T11:43:33.1860108Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-11T11:43:33.1861064Z 
+2026-12-11T11:43:33.1862232Z HEAD is now at 43761a1 Merge 3b9bdf3117ddcac7f111e65bea00d168ef2f1feb into ca3cb71b13a97ba29073278ba14e3c862cf4ec62
+2026-12-11T11:43:33.1865588Z ##[endgroup]
+2026-12-11T11:43:33.1916590Z [command]/usr/bin/git log -1 --format=%H
+2026-12-11T11:43:33.1943234Z 43761a1cb7bea2f223ebcf7439068fc1519aa3ad
+2026-12-11T11:43:33.1956302Z ##[group]Removing auth
+2026-12-11T11:43:33.1958372Z Removing SSH command configuration
+2026-12-11T11:43:33.1960814Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-11T11:43:33.1993716Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-11T11:43:33.2267357Z Removing HTTP extra header
+2026-12-11T11:43:33.2271262Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-11T11:43:33.2305335Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-11T11:43:33.2569270Z Removing includeIf entries pointing to credentials config files
+2026-12-11T11:43:33.2572469Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-11T11:43:33.2597393Z includeif.gitdir:/home/runner/work/Hugging-Face-Land/Hugging-Face-Land/.git.path
+2026-12-11T11:43:33.2599522Z includeif.gitdir:/home/runner/work/Hugging-Face-Land/Hugging-Face-Land/.git/worktrees/*.path
+2026-12-11T11:43:33.2601343Z includeif.gitdir:/github/workspace/.git.path
+2026-12-11T11:43:33.2602957Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-11T11:43:33.2607329Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/Hugging-Face-Land/Hugging-Face-Land/.git.path
+2026-12-11T11:43:33.2629940Z /home/runner/work/_temp/git-credentials-1dca394e-fd21-4a76-8028-1bf3720b42c7.config
+2026-12-11T11:43:33.2641950Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/Hugging-Face-Land/Hugging-Face-Land/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-1dca394e\-fd21\-4a76\-8028\-1bf3720b42c7\.config
+2026-12-11T11:43:33.2679779Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/Hugging-Face-Land/Hugging-Face-Land/.git/worktrees/*.path
+2026-12-11T11:43:33.2703646Z /home/runner/work/_temp/git-credentials-1dca394e-fd21-4a76-8028-1bf3720b42c7.config
+2026-12-11T11:43:33.2713898Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/Hugging-Face-Land/Hugging-Face-Land/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-1dca394e\-fd21\-4a76\-8028\-1bf3720b42c7\.config
+2026-12-11T11:43:33.2747986Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-11T11:43:33.2771274Z /github/runner_temp/git-credentials-1dca394e-fd21-4a76-8028-1bf3720b42c7.config
+2026-12-11T11:43:33.2779723Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-1dca394e\-fd21\-4a76\-8028\-1bf3720b42c7\.config
+2026-12-11T11:43:33.2814539Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-11T11:43:33.2838717Z /github/runner_temp/git-credentials-1dca394e-fd21-4a76-8028-1bf3720b42c7.config
+2026-12-11T11:43:33.2848691Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-1dca394e\-fd21\-4a76\-8028\-1bf3720b42c7\.config
+2026-12-11T11:43:33.2884330Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-11T11:43:33.3170769Z Removing credentials config '/home/runner/work/_temp/git-credentials-1dca394e-fd21-4a76-8028-1bf3720b42c7.config'
+2026-12-11T11:43:33.3178926Z ##[endgroup]
+2026-12-11T11:43:33.3527532Z Prepare all required actions
+2026-12-11T11:43:33.3528277Z Getting action download info
+2026-12-11T11:43:33.5335358Z Download action repository 'actions/setup-node@v6' (SHA:249970729cb0ef3589644e2896645e5dc5ba9c38)
+2026-12-11T11:43:33.5938099Z Download action repository 'oven-sh/setup-bun@v2' (SHA:0c5077e51419868618aeaa5fe8019c62421857d6)
+2026-12-11T11:43:33.6983096Z Download action repository 'actions/cache@v6' (SHA:55cc8345863c7cc4c66a329aec7e433d2d1c52a9)
+2026-12-11T11:43:33.8026201Z ##[group]Run ./.github/actions/setup-project
+2026-12-11T11:43:33.8026571Z with:
+2026-12-11T11:43:33.8027005Z   node-version: 22
+2026-12-11T11:43:33.8027278Z   bun-version: latest
+2026-12-11T11:43:33.8027549Z   setup-node: true
+2026-12-11T11:43:33.8027799Z ##[endgroup]
+2026-12-11T11:43:33.8085406Z ##[start-action display=Setup Node.js;id=__self.__actions_setup-node]
+2026-12-11T11:43:33.8192369Z ##[group]Run actions/setup-node@v6
+2026-12-11T11:43:33.8192697Z with:
+2026-12-11T11:43:33.8192992Z   node-version: 22
+2026-12-11T11:43:33.8193254Z   check-latest: false
+2026-12-11T11:43:33.8196058Z   token: ***
+2026-12-11T11:43:33.8196331Z   package-manager-cache: true
+2026-12-11T11:43:33.8196935Z ##[endgroup]
+2026-12-11T11:43:33.9680349Z Found in cache @ /opt/hostedtoolcache/node/22.23.5/x64
+2026-12-11T11:43:33.9684435Z ##[group]Environment details
+2026-12-11T11:43:34.4347380Z node: v22.23.5
+2026-12-11T11:43:34.4347849Z npm: 10.9.9
+2026-12-11T11:43:34.4348234Z yarn: 1.22.22
+2026-12-11T11:43:34.4349160Z ##[endgroup]
+2026-12-11T11:43:34.4462752Z ##[end-action id=__self.__actions_setup-node;outcome=success;conclusion=success;duration_ms=637]
+2026-12-11T11:43:34.4465798Z ##[start-action display=Setup Bun;id=__self.__oven-sh_setup-bun]
+2026-12-11T11:43:34.4534922Z ##[group]Run oven-sh/setup-bun@v2
+2026-12-11T11:43:34.4535189Z with:
+2026-12-11T11:43:34.4535395Z   bun-version: latest
+2026-12-11T11:43:34.4535621Z   no-cache: false
+2026-12-11T11:43:34.4538706Z   token: ***
+2026-12-11T11:43:34.4538926Z ##[endgroup]
+2026-12-11T11:43:34.9207280Z Downloading a new version of Bun: https://github.com/oven-sh/bun/releases/download/bun-v1.4.5/bun-linux-x64.zip
+2026-12-11T11:43:35.2574698Z [command]/usr/bin/unzip -o -q /home/runner/work/_temp/844695f9-399f-4e81-87a6-52293f492f40.zip
+2026-12-11T11:43:36.0987464Z [command]/home/runner/.bun/bin/bun --revision
+2026-12-11T11:43:36.1043577Z 1.4.5+a7733435c
+2026-12-11T11:43:36.1175279Z ##[end-action id=__self.__oven-sh_setup-bun;outcome=success;conclusion=success;duration_ms=1670]
+2026-12-11T11:43:36.1179078Z ##[start-action display=Cache Bun dependencies;id=__self.__actions_cache]
+2026-12-11T11:43:36.1851264Z ##[group]Run actions/cache@v6
+2026-12-11T11:43:36.1851575Z with:
+2026-12-11T11:43:36.1851819Z   path: ~/.bun/install/cache
+2026-12-11T11:43:36.1852338Z   key: Linux-bun-a08e87df39cf9d9e560a851cadad7fd3f9680944a84856aca38c92a35f2228eb
+2026-12-11T11:43:36.1852784Z   restore-keys: Linux-bun-
+
+2026-12-11T11:43:36.1853038Z   enableCrossOsArchive: false
+2026-12-11T11:43:36.1853307Z   fail-on-cache-miss: false
+2026-12-11T11:43:36.1853540Z   lookup-only: false
+2026-12-11T11:43:36.1853752Z   save-always: false
+2026-12-11T11:43:36.1853953Z ##[endgroup]
+2026-12-11T11:43:36.3942001Z Cache hit for restore-key: Linux-bun-5f90991dd364125f801749d5ffb1bcb00dddf80a46624c83e4bc6225c6acc683
+2026-12-11T11:43:37.4345048Z Received 212484111 of 212484111 (100.0%), 208.3 MBs/sec
+2026-12-11T11:43:37.4348687Z Cache Size: ~203 MB (212484111 B)
+2026-12-11T11:43:37.4395035Z [command]/usr/bin/tar -xf /home/runner/work/_temp/ca16529b-5514-49c3-9e2e-be7f55983d55/cache.tzst -P -C /home/runner/work/Hugging-Face-Land/Hugging-Face-Land --use-compress-program unzstd
+2026-12-11T11:43:40.7534679Z Cache restored successfully
+2026-12-11T11:43:40.7730066Z Cache restored from key: Linux-bun-5f90991dd364125f801749d5ffb1bcb00dddf80a46624c83e4bc6225c6acc683
+2026-12-11T11:43:40.7975586Z ##[end-action id=__self.__actions_cache;outcome=success;conclusion=success;duration_ms=4679]
+2026-12-11T11:43:40.7979499Z ##[start-action display=Install dependencies (frozen lockfile);id=__self.__run]
+2026-12-11T11:43:40.8018500Z ##[group]Run bun install --frozen-lockfile
+2026-12-11T11:43:40.8018908Z [36;1mbun install --frozen-lockfile[0m
+2026-12-11T11:43:40.8062431Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-11T11:43:40.8062808Z ##[endgroup]
+2026-12-11T11:43:40.8166198Z bun install v1.4.5 (a7733435c)
+2026-12-11T11:43:41.3993233Z 
+2026-12-11T11:43:41.3994053Z + @eslint/js@9.39.1
+2026-12-11T11:43:41.3994592Z + @tailwindcss/vite@4.3.5
+2026-12-11T11:43:41.3995046Z + @types/react@19.2.7
+2026-12-11T11:43:41.3995459Z + @types/react-dom@19.2.3
+2026-12-11T11:43:41.3995939Z + @vitejs/plugin-react-swc@4.3.3
+2026-12-11T11:43:41.3996354Z + eslint@9.39.2
+2026-12-11T11:43:41.3996987Z + eslint-plugin-react-hooks@7.1.1
+2026-12-11T11:43:41.3997554Z + eslint-plugin-react-refresh@0.5.8
+2026-12-11T11:43:41.3998015Z + globals@16.5.0
+2026-12-11T11:43:41.3998385Z + tailwindcss@4.3.5
+2026-12-11T11:43:41.3998762Z + typescript@5.9.3
+2026-12-11T11:43:41.3999168Z + typescript-eslint@8.75.0
+2026-12-11T11:43:41.3999577Z + vite@7.3.8
+2026-12-11T11:43:41.3999949Z + @google/genai@3.6.1
+2026-12-11T11:43:41.4000436Z + @tanstack/react-query@5.108.4
+2026-12-11T11:43:41.4000905Z + @types/d3@7.4.3
+2026-12-11T11:43:41.4001266Z + @types/express@5.0.6
+2026-12-11T11:43:41.4001643Z + @types/pg@8.23.1
+2026-12-11T11:43:41.4002032Z + @types/three@0.187.0
+2026-12-11T11:43:41.4002467Z + @types/ws@8.18.2
+2026-12-11T11:43:41.4002829Z + d3@7.9.2
+2026-12-11T11:43:41.4003141Z + dotenv@18.0.10
+2026-12-11T11:43:41.4003519Z + drizzle-kit@0.31.11
+2026-12-11T11:43:41.4003925Z + drizzle-orm@0.45.4
+2026-12-11T11:43:41.4004286Z + express@5.3.0
+2026-12-11T11:43:41.4004646Z + firebase@13.4.0
+2026-12-11T11:43:41.4005029Z + firebase-admin@14.5.1
+2026-12-11T11:43:41.4005445Z + lucide-react@1.84.0
+2026-12-11T11:43:41.4005805Z + pg@8.23.1
+2026-12-11T11:43:41.4006129Z + react@19.2.1
+2026-12-11T11:43:41.4006491Z + react-dom@19.2.1
+2026-12-11T11:43:41.4007005Z + recharts@3.11.3
+2026-12-11T11:43:41.4007353Z + three@0.187.0
+2026-12-11T11:43:41.4007687Z + tsx@4.23.15
+2026-12-11T11:43:41.4007998Z + ws@8.23.1
+2026-12-11T11:43:41.4008310Z + zod@4.6.7
+2026-12-11T11:43:41.4008496Z 
+2026-12-11T11:43:41.4008741Z 576 packages installed [583.00ms]
+2026-12-11T11:43:41.4058916Z ##[end-action id=__self.__run;outcome=success;conclusion=success;duration_ms=607]
+2026-12-11T11:43:41.4105306Z ##[group]Run set -o pipefail
+2026-12-11T11:43:41.4105655Z [36;1mset -o pipefail[0m
+2026-12-11T11:43:41.4106125Z [36;1mnpm test | tee /tmp/test-output.log[0m
+2026-12-11T11:43:41.4139942Z shell: /usr/bin/bash -e {0}
+2026-12-11T11:43:41.4140213Z ##[endgroup]
+2026-12-11T11:43:41.5325380Z 
+2026-12-11T11:43:41.5325865Z > test
+2026-12-11T11:43:41.5326505Z > tsx --test "src/**/*.test.ts" "worker/**/*.test.ts"
+2026-12-11T11:43:41.5327106Z 
+2026-12-11T11:43:41.6747967Z TAP version 13
+2026-12-11T11:43:42.0569277Z # Subtest: workflowReducer toggles wsConnected on CONNECTED and DISCONNECTED without losing workflow state
+2026-12-11T11:43:42.0611832Z ok 1 - workflowReducer toggles wsConnected on CONNECTED and DISCONNECTED without losing workflow state
+2026-12-11T11:43:42.0637410Z   ---
+2026-12-11T11:43:42.0644563Z   duration_ms: 1.183942
+2026-12-11T11:43:42.0645275Z   type: 'test'
+2026-12-11T11:43:42.0645919Z   ...
+2026-12-11T11:43:42.0647327Z # Subtest: workflowReducer applies UPDATE snapshots and cleanly restores defaults on RESET
+2026-12-11T11:43:42.0650820Z ok 2 - workflowReducer applies UPDATE snapshots and cleanly restores defaults on RESET
+2026-12-11T11:43:42.0651917Z   ---
+2026-12-11T11:43:42.0652568Z   duration_ms: 0.989696
+2026-12-11T11:43:42.0653301Z   type: 'test'
+2026-12-11T11:43:42.0653921Z   ...
+2026-12-11T11:43:42.0878656Z # Subtest: aiWorkspaceEngine
+2026-12-11T11:43:42.0891046Z     # Subtest: enforces strict free-tier Gemini model allowlist
+2026-12-11T11:43:42.0936336Z     ok 1 - enforces strict free-tier Gemini model allowlist
+2026-12-11T11:43:42.0937611Z       ---
+2026-12-11T11:43:42.0966950Z       duration_ms: 1.419656
+2026-12-11T11:43:42.0967741Z       type: 'test'
+2026-12-11T11:43:42.0968336Z       ...
+2026-12-11T11:43:42.0969236Z     # Subtest: builds grounded Design Doc prompts with proto and drift context
+2026-12-11T11:43:42.0970531Z     ok 2 - builds grounded Design Doc prompts with proto and drift context
+2026-12-11T11:43:42.0971457Z       ---
+2026-12-11T11:43:42.0972060Z       duration_ms: 0.531612
+2026-12-11T11:43:42.0972720Z       type: 'test'
+2026-12-11T11:43:42.0973310Z       ...
+2026-12-11T11:43:42.0974332Z     # Subtest: builds pipeline diagnosis prompts containing latency samples and stage
+2026-12-11T11:43:42.0975730Z     ok 3 - builds pipeline diagnosis prompts containing latency samples and stage
+2026-12-11T11:43:42.0976965Z       ---
+2026-12-11T11:43:42.0977759Z       duration_ms: 0.399252
+2026-12-11T11:43:42.0978501Z       type: 'test'
+2026-12-11T11:43:42.1002697Z       ...
+2026-12-11T11:43:42.1013224Z     # Subtest: filters recommended ecosystem tool IDs strictly against catalog allowlist
+2026-12-11T11:43:42.1037787Z     ok 4 - filters recommended ecosystem tool IDs strictly against catalog allowlist
+2026-12-11T11:43:42.1063605Z       ---
+2026-12-11T11:43:42.1087751Z       duration_ms: 1.188671
+2026-12-11T11:43:42.1110818Z       type: 'test'
+2026-12-11T11:43:42.1169073Z       ...
+2026-12-11T11:43:42.1179555Z     # Subtest: sanitizes Hub model IDs and strips full URL prefixes
+2026-12-11T11:43:42.1207601Z     ok 5 - sanitizes Hub model IDs and strips full URL prefixes
+2026-12-11T11:43:42.1237280Z       ---
+2026-12-11T11:43:42.1267315Z       duration_ms: 0.467872
+2026-12-11T11:43:42.1267994Z       type: 'test'
+2026-12-11T11:43:42.1297328Z       ...
+2026-12-11T11:43:42.1325760Z     # Subtest: builds ops triage and quiz tutor prompts
+2026-12-11T11:43:42.1357434Z     ok 6 - builds ops triage and quiz tutor prompts
+2026-12-11T11:43:42.1387224Z       ---
+2026-12-11T11:43:42.1387845Z       duration_ms: 0.62617
+2026-12-11T11:43:42.1417239Z       type: 'test'
+2026-12-11T11:43:42.1430853Z       ...
+2026-12-11T11:43:42.1431703Z     # Subtest: classifies Gemini API errors accurately without masking
+2026-12-11T11:43:42.1432901Z     ok 7 - classifies Gemini API errors accurately without masking
+2026-12-11T11:43:42.1433764Z       ---
+2026-12-11T11:43:42.1434317Z       duration_ms: 0.33429
+2026-12-11T11:43:42.1434940Z       type: 'test'
+2026-12-11T11:43:42.1435480Z       ...
+2026-12-11T11:43:42.1436838Z     # Subtest: computes tokens per second safely
+2026-12-11T11:43:42.1437794Z     ok 8 - computes tokens per second safely
+2026-12-11T11:43:42.1438762Z       ---
+2026-12-11T11:43:42.1439318Z       duration_ms: 0.247297
+2026-12-11T11:43:42.1439935Z       type: 'test'
+2026-12-11T11:43:42.1440483Z       ...
+2026-12-11T11:43:42.1441233Z     # Subtest: builds stack advisor prompt with catalog entries
+2026-12-11T11:43:42.1442229Z     ok 9 - builds stack advisor prompt with catalog entries
+2026-12-11T11:43:42.1443237Z       ---
+2026-12-11T11:43:42.1443773Z       duration_ms: 0.485646
+2026-12-11T11:43:42.1444345Z       type: 'test'
+2026-12-11T11:43:42.1444847Z       ...
+2026-12-11T11:43:42.1445331Z     1..9
+2026-12-11T11:43:42.1445863Z ok 3 - aiWorkspaceEngine
+2026-12-11T11:43:42.1446411Z   ---
+2026-12-11T11:43:42.1447138Z   duration_ms: 7.967462
+2026-12-11T11:43:42.1477267Z   type: 'suite'
+2026-12-11T11:43:42.1507288Z   ...
+2026-12-11T11:43:42.1537890Z # Subtest: extractApiErrorMessage normalizes flat, nested, message-only, and empty API error payloads
+2026-12-11T11:43:42.1567765Z ok 4 - extractApiErrorMessage normalizes flat, nested, message-only, and empty API error payloads
+2026-12-11T11:43:42.1568951Z   ---
+2026-12-11T11:43:42.1597235Z   duration_ms: 5.417574
+2026-12-11T11:43:42.1627305Z   type: 'test'
+2026-12-11T11:43:42.1657154Z   ...
+2026-12-11T11:43:42.1677851Z # Subtest: shouldRetryApiError skips 4xx client errors and retries transient 408, 5xx, network, and generic errors
+2026-12-11T11:43:42.1708022Z ok 5 - shouldRetryApiError skips 4xx client errors and retries transient 408, 5xx, network, and generic errors
+2026-12-11T11:43:42.1737125Z   ---
+2026-12-11T11:43:42.1737786Z   duration_ms: 0.414562
+2026-12-11T11:43:42.1767356Z   type: 'test'
+2026-12-11T11:43:42.1770933Z   ...
+2026-12-11T11:43:42.1771957Z # Subtest: apiRequestJson sets default JSON headers and parses successful responses
+2026-12-11T11:43:42.1773363Z ok 6 - apiRequestJson sets default JSON headers and parses successful responses
+2026-12-11T11:43:42.1774280Z   ---
+2026-12-11T11:43:42.1774788Z   duration_ms: 42.709694
+2026-12-11T11:43:42.1775361Z   type: 'test'
+2026-12-11T11:43:42.1775859Z   ...
+2026-12-11T11:43:42.1777122Z # Subtest: apiRequestJson returns null on empty 204 body and throws INVALID_RESPONSE on non-JSON 200
+2026-12-11T11:43:42.1778696Z ok 7 - apiRequestJson returns null on empty 204 body and throws INVALID_RESPONSE on non-JSON 200
+2026-12-11T11:43:42.1779659Z   ---
+2026-12-11T11:43:42.1780191Z   duration_ms: 2.292432
+2026-12-11T11:43:42.1780750Z   type: 'test'
+2026-12-11T11:43:42.1781233Z   ...
+2026-12-11T11:43:42.1782217Z # Subtest: apiRequestJson maps HTTP error envelopes and falls back to x-request-id header
+2026-12-11T11:43:42.1783629Z ok 8 - apiRequestJson maps HTTP error envelopes and falls back to x-request-id header
+2026-12-11T11:43:42.1784617Z   ---
+2026-12-11T11:43:42.1785307Z   duration_ms: 1.25168
+2026-12-11T11:43:42.1785971Z   type: 'test'
+2026-12-11T11:43:42.1786906Z   ...
+2026-12-11T11:43:42.1788484Z # Subtest: apiRequestJson handles timeout expiration, external AbortSignal, and network rejections
+2026-12-11T11:43:42.1790325Z ok 9 - apiRequestJson handles timeout expiration, external AbortSignal, and network rejections
+2026-12-11T11:43:42.1791442Z   ---
+2026-12-11T11:43:42.1792152Z   duration_ms: 27.566494
+2026-12-11T11:43:42.1792874Z   type: 'test'
+2026-12-11T11:43:42.1793553Z   ...
+2026-12-11T11:43:42.3287225Z # Subtest: high-concurrency batch preset cuts multi-hour sequential timeout down to minutes
+2026-12-11T11:43:42.3312416Z ok 10 - high-concurrency batch preset cuts multi-hour sequential timeout down to minutes
+2026-12-11T11:43:42.3330094Z   ---
+2026-12-11T11:43:42.3367405Z   duration_ms: 1.789003
+2026-12-11T11:43:42.3368166Z   type: 'test'
+2026-12-11T11:43:42.3397267Z   ...
+2026-12-11T11:43:42.3418026Z # Subtest: RTL dataflow path computes cumulative cycle latency across connected sub-blocks
+2026-12-11T11:43:42.3458427Z ok 11 - RTL dataflow path computes cumulative cycle latency across connected sub-blocks
+2026-12-11T11:43:42.3459858Z   ---
+2026-12-11T11:43:42.3566212Z   duration_ms: 0.380568
+2026-12-11T11:43:42.3593556Z   type: 'test'
+2026-12-11T11:43:42.3627121Z   ...
+2026-12-11T11:43:42.3647751Z # Subtest: parseProtoSchema extracts RPCs and messages accurately from protobuf definitions
+2026-12-11T11:43:42.3727952Z ok 12 - parseProtoSchema extracts RPCs and messages accurately from protobuf definitions
+2026-12-11T11:43:42.3757179Z   ---
+2026-12-11T11:43:42.3757785Z   duration_ms: 0.295347
+2026-12-11T11:43:42.3787249Z   type: 'test'
+2026-12-11T11:43:42.3817056Z   ...
+2026-12-11T11:43:42.3889453Z # Subtest: generateGroundedDesignDoc achieves 100% contract symbol accuracy against selected protobuf schemas
+2026-12-11T11:43:42.3964016Z ok 13 - generateGroundedDesignDoc achieves 100% contract symbol accuracy against selected protobuf schemas
+2026-12-11T11:43:42.3965032Z   ---
+2026-12-11T11:43:42.4007267Z   duration_ms: 0.640308
+2026-12-11T11:43:42.4017501Z   type: 'test'
+2026-12-11T11:43:42.4018200Z   ...
+2026-12-11T11:43:42.4019616Z # Subtest: Indexed capital model aggregates all 320 programs accurately across scenarios
+2026-12-11T11:43:42.4057742Z ok 14 - Indexed capital model aggregates all 320 programs accurately across scenarios
+2026-12-11T11:43:42.4058686Z   ---
+2026-12-11T11:43:42.4059215Z   duration_ms: 2.249381
+2026-12-11T11:43:42.4059741Z   type: 'test'
+2026-12-11T11:43:42.4060250Z   ...
+2026-12-11T11:43:42.4061516Z # Subtest: Public docs backlog tracks 12 linter errors and blocks PR finalization until all 12 are fixed
+2026-12-11T11:43:42.4063212Z ok 15 - Public docs backlog tracks 12 linter errors and blocks PR finalization until all 12 are fixed
+2026-12-11T11:43:42.4064169Z   ---
+2026-12-11T11:43:42.4064741Z   duration_ms: 0.223822
+2026-12-11T11:43:42.4065264Z   type: 'test'
+2026-12-11T11:43:42.4065773Z   ...
+2026-12-11T11:43:42.4066977Z # Subtest: MCP context aggregator pulls citations from all selected connectors and computes time saved
+2026-12-11T11:43:42.4068614Z ok 16 - MCP context aggregator pulls citations from all selected connectors and computes time saved
+2026-12-11T11:43:42.4069632Z   ---
+2026-12-11T11:43:42.4070196Z   duration_ms: 0.197602
+2026-12-11T11:43:42.4070695Z   type: 'test'
+2026-12-11T11:43:42.4071162Z   ...
+2026-12-11T11:43:42.4072287Z # Subtest: Scheduling discrepancy audit isolates concurrency & SQL fan-out bugs and verifies full fix
+2026-12-11T11:43:42.4073985Z ok 17 - Scheduling discrepancy audit isolates concurrency & SQL fan-out bugs and verifies full fix
+2026-12-11T11:43:42.4074984Z   ---
+2026-12-11T11:43:42.4075468Z   duration_ms: 0.286741
+2026-12-11T11:43:42.4076175Z   type: 'test'
+2026-12-11T11:43:42.4076817Z   ...
+2026-12-11T11:43:42.4077887Z # Subtest: Regional territory sync reproduces offset pagination bug and resolves 100% with keyset cursor
+2026-12-11T11:43:42.4079453Z ok 18 - Regional territory sync reproduces offset pagination bug and resolves 100% with keyset cursor
+2026-12-11T11:43:42.4080389Z   ---
+2026-12-11T11:43:42.4080918Z   duration_ms: 0.27044
+2026-12-11T11:43:42.4081485Z   type: 'test'
+2026-12-11T11:43:42.4081978Z   ...
+2026-12-11T11:43:42.4798304Z # Subtest: classifyInterventionLevel maps coverage percentages to immediate, monitor, and healthy tiers
+2026-12-11T11:43:42.4800334Z ok 19 - classifyInterventionLevel maps coverage percentages to immediate, monitor, and healthy tiers
+2026-12-11T11:43:42.4827382Z   ---
+2026-12-11T11:43:42.4857396Z   duration_ms: 1.221924
+2026-12-11T11:43:42.4888854Z   type: 'test'
+2026-12-11T11:43:42.4889771Z   ...
+2026-12-11T11:43:42.4924382Z # Subtest: classifyTaskNodeSeverity distinguishes Critical, High, Medium, and Low intervention severities
+2026-12-11T11:43:42.4960714Z ok 20 - classifyTaskNodeSeverity distinguishes Critical, High, Medium, and Low intervention severities
+2026-12-11T11:43:42.4966523Z   ---
+2026-12-11T11:43:42.4997172Z   duration_ms: 0.277443
+2026-12-11T11:43:42.5027146Z   type: 'test'
+2026-12-11T11:43:42.5040827Z   ...
+2026-12-11T11:43:42.5060072Z # Subtest: BLUEPRINT_SEVERITY_CRITERIA defines all four severity levels in descending order with non-empty criteria
+2026-12-11T11:43:42.5068087Z ok 21 - BLUEPRINT_SEVERITY_CRITERIA defines all four severity levels in descending order with non-empty criteria
+2026-12-11T11:43:42.5069485Z   ---
+2026-12-11T11:43:42.5070104Z   duration_ms: 0.993964
+2026-12-11T11:43:42.5070718Z   type: 'test'
+2026-12-11T11:43:42.5071217Z   ...
+2026-12-11T11:43:42.5072487Z # Subtest: buildBlueprintCoverageReport flags uncovered nodes for immediate intervention and updates when tests exist
+2026-12-11T11:43:42.5074395Z ok 22 - buildBlueprintCoverageReport flags uncovered nodes for immediate intervention and updates when tests exist
+2026-12-11T11:43:42.5075528Z   ---
+2026-12-11T11:43:42.5076018Z   duration_ms: 6.308604
+2026-12-11T11:43:42.5076567Z   type: 'test'
+2026-12-11T11:43:42.5078480Z   ...
+2026-12-11T11:43:42.5079756Z # Subtest: formatBlueprintReportMarkdown outputs structured executive summary, intervention list, and markdown matrix
+2026-12-11T11:43:42.5081699Z ok 23 - formatBlueprintReportMarkdown outputs structured executive summary, intervention list, and markdown matrix
+2026-12-11T11:43:42.5082849Z   ---
+2026-12-11T11:43:42.5083332Z   duration_ms: 1.919779
+2026-12-11T11:43:42.5083884Z   type: 'test'
+2026-12-11T11:43:42.5084373Z   ...
+2026-12-11T11:43:42.5085420Z # Subtest: toggleSeveritySelection toggles levels in canonical severity order and resets cleanly
+2026-12-11T11:43:42.5087142Z ok 24 - toggleSeveritySelection toggles levels in canonical severity order and resets cleanly
+2026-12-11T11:43:42.5088193Z   ---
+2026-12-11T11:43:42.5088692Z   duration_ms: 0.346884
+2026-12-11T11:43:42.5089230Z   type: 'test'
+2026-12-11T11:43:42.5089713Z   ...
+2026-12-11T11:43:42.5091079Z # Subtest: filterBlueprintReportRows and countRowsBySeverity support single, multi-severity, and combined intervention filtering
+2026-12-11T11:43:42.5093175Z ok 25 - filterBlueprintReportRows and countRowsBySeverity support single, multi-severity, and combined intervention filtering
+2026-12-11T11:43:42.5094376Z   ---
+2026-12-11T11:43:42.5094875Z   duration_ms: 1.00771
+2026-12-11T11:43:42.5095409Z   type: 'test'
+2026-12-11T11:43:42.5095903Z   ...
+2026-12-11T11:43:42.5097470Z # Subtest: getCriticalSeverityAlertSummary returns actionable alert when Critical nodes exist and null when none exist
+2026-12-11T11:43:42.5099442Z ok 26 - getCriticalSeverityAlertSummary returns actionable alert when Critical nodes exist and null when none exist
+2026-12-11T11:43:42.5100573Z   ---
+2026-12-11T11:43:42.5101059Z   duration_ms: 1.100725
+2026-12-11T11:43:42.5101599Z   type: 'test'
+2026-12-11T11:43:42.5102092Z   ...
+2026-12-11T11:43:42.6785698Z # Subtest: inferLanguageFromPath identifies python, typescript, javascript, yaml, dockerfile, and fallback
+2026-12-11T11:43:42.6838058Z ok 27 - inferLanguageFromPath identifies python, typescript, javascript, yaml, dockerfile, and fallback
+2026-12-11T11:43:42.6864313Z   ---
+2026-12-11T11:43:42.6909252Z   duration_ms: 2.126159
+2026-12-11T11:43:42.6994278Z   type: 'test'
+2026-12-11T11:43:42.7007340Z   ...
+2026-12-11T11:43:42.7027909Z # Subtest: deriveSuggestedTestPath maps source files to conventional test paths
+2026-12-11T11:43:42.7038110Z ok 28 - deriveSuggestedTestPath maps source files to conventional test paths
+2026-12-11T11:43:42.7094302Z   ---
+2026-12-11T11:43:42.7111782Z   duration_ms: 0.659644
+2026-12-11T11:43:42.7147477Z   type: 'test'
+2026-12-11T11:43:42.7148192Z   ...
+2026-12-11T11:43:42.7149357Z # Subtest: detectAddedTaskNodeLogic flags newly added Python functions and extracts symbol names
+2026-12-11T11:43:42.7150983Z ok 29 - detectAddedTaskNodeLogic flags newly added Python functions and extracts symbol names
+2026-12-11T11:43:42.7151965Z   ---
+2026-12-11T11:43:42.7152467Z   duration_ms: 2.200278
+2026-12-11T11:43:42.7153048Z   type: 'test'
+2026-12-11T11:43:42.7153583Z   ...
+2026-12-11T11:43:42.7154620Z # Subtest: detectAddedTaskNodeLogic flags newly added TypeScript functions and arrow helpers
+2026-12-11T11:43:42.7156525Z ok 30 - detectAddedTaskNodeLogic flags newly added TypeScript functions and arrow helpers
+2026-12-11T11:43:42.7157739Z   ---
+2026-12-11T11:43:42.7158265Z   duration_ms: 0.987231
+2026-12-11T11:43:42.7159086Z   type: 'test'
+2026-12-11T11:43:42.7159634Z   ...
+2026-12-11T11:43:42.7160749Z # Subtest: detectAddedTaskNodeLogic ignores comment-only, whitespace-only, or identical saves
+2026-12-11T11:43:42.7162416Z ok 31 - detectAddedTaskNodeLogic ignores comment-only, whitespace-only, or identical saves
+2026-12-11T11:43:42.7163446Z   ---
+2026-12-11T11:43:42.7163950Z   duration_ms: 0.376911
+2026-12-11T11:43:42.7164500Z   type: 'test'
+2026-12-11T11:43:42.7164998Z   ...
+2026-12-11T11:43:42.7166002Z # Subtest: detectAddedTaskNodeLogic ignores markdown documentation edits
+2026-12-11T11:43:42.7168043Z ok 32 - detectAddedTaskNodeLogic ignores markdown documentation edits
+2026-12-11T11:43:42.7168934Z   ---
+2026-12-11T11:43:42.7169440Z   duration_ms: 0.227699
+2026-12-11T11:43:42.7170705Z   type: 'test'
+2026-12-11T11:43:42.7171233Z   ...
+2026-12-11T11:43:42.7172391Z # Subtest: generateUnitTestSuiteForTaskNode generates pytest suite for Python artifacts
+2026-12-11T11:43:42.7173976Z ok 33 - generateUnitTestSuiteForTaskNode generates pytest suite for Python artifacts
+2026-12-11T11:43:42.7174968Z   ---
+2026-12-11T11:43:42.7175517Z   duration_ms: 0.78467
+2026-12-11T11:43:42.7176098Z   type: 'test'
+2026-12-11T11:43:42.7176825Z   ...
+2026-12-11T11:43:42.7177937Z # Subtest: generateUnitTestSuiteForTaskNode generates node:test suite for TypeScript artifacts
+2026-12-11T11:43:42.7179721Z ok 34 - generateUnitTestSuiteForTaskNode generates node:test suite for TypeScript artifacts
+2026-12-11T11:43:42.7180933Z   ---
+2026-12-11T11:43:42.7181564Z   duration_ms: 0.383593
+2026-12-11T11:43:42.7182295Z   type: 'test'
+2026-12-11T11:43:42.7182937Z   ...
+2026-12-11T11:43:42.7184160Z # Subtest: generateUnitTestSuiteForTaskNode generates config assertions for YAML artifacts
+2026-12-11T11:43:42.7185951Z ok 35 - generateUnitTestSuiteForTaskNode generates config assertions for YAML artifacts
+2026-12-11T11:43:42.7192889Z   ---
+2026-12-11T11:43:42.7193585Z   duration_ms: 0.671435
+2026-12-11T11:43:42.7194257Z   type: 'test'
+2026-12-11T11:43:42.7194762Z   ...
+2026-12-11T11:43:42.7195734Z # Subtest: buildSampleHelperSnippet produces logic that detectAddedTaskNodeLogic detects
+2026-12-11T11:43:42.7197610Z ok 36 - buildSampleHelperSnippet produces logic that detectAddedTaskNodeLogic detects
+2026-12-11T11:43:42.7198766Z   ---
+2026-12-11T11:43:42.7199281Z   duration_ms: 0.852999
+2026-12-11T11:43:42.7199865Z   type: 'test'
+2026-12-11T11:43:42.7200341Z   ...
+2026-12-11T11:43:42.7201589Z # Subtest: evaluateExistingTestCoverage computes 0% when no test file exists and partial/full ratios when tests exist
+2026-12-11T11:43:42.7203445Z ok 37 - evaluateExistingTestCoverage computes 0% when no test file exists and partial/full ratios when tests exist
+2026-12-11T11:43:42.7204571Z   ---
+2026-12-11T11:43:42.7205051Z   duration_ms: 0.581456
+2026-12-11T11:43:42.7205585Z   type: 'test'
+2026-12-11T11:43:42.7206057Z   ...
+2026-12-11T11:43:42.7207465Z # Subtest: normalizeBlueprintAiAnalysis enforces ground-truth hasTestFile, coverage thresholds, and toast eligibility
+2026-12-11T11:43:42.7218110Z ok 38 - normalizeBlueprintAiAnalysis enforces ground-truth hasTestFile, coverage thresholds, and toast eligibility
+2026-12-11T11:43:42.7219219Z   ---
+2026-12-11T11:43:42.7219700Z   duration_ms: 0.873356
+2026-12-11T11:43:42.7220256Z   type: 'test'
+2026-12-11T11:43:42.7220740Z   ...
+2026-12-11T11:43:42.7221910Z # Subtest: buildBlueprintNodeAnalysisPrompt includes task metadata, diff, and test presence context
+2026-12-11T11:43:42.7223565Z ok 39 - buildBlueprintNodeAnalysisPrompt includes task metadata, diff, and test presence context
+2026-12-11T11:43:42.7224513Z   ---
+2026-12-11T11:43:42.7224932Z   duration_ms: 0.367723
+2026-12-11T11:43:42.7225395Z   type: 'test'
+2026-12-11T11:43:42.7225806Z   ...
+2026-12-11T11:43:42.7226954Z # Subtest: generateUnitTestSuiteForTaskNode embeds AI suggestedTestCases into generated output
+2026-12-11T11:43:42.7228660Z ok 40 - generateUnitTestSuiteForTaskNode embeds AI suggestedTestCases into generated output
+2026-12-11T11:43:42.7229574Z   ---
+2026-12-11T11:43:42.7230170Z   duration_ms: 0.228922
+2026-12-11T11:43:42.7230625Z   type: 'test'
+2026-12-11T11:43:42.7231031Z   ...
+2026-12-11T11:43:42.7231979Z # Subtest: classifyCoverageTier enforces red (<50%), yellow (50-85%), and green (>85%) boundaries
+2026-12-11T11:43:42.7233349Z ok 41 - classifyCoverageTier enforces red (<50%), yellow (50-85%), and green (>85%) boundaries
+2026-12-11T11:43:42.7234245Z   ---
+2026-12-11T11:43:42.7234672Z   duration_ms: 0.139784
+2026-12-11T11:43:42.7235146Z   type: 'test'
+2026-12-11T11:43:42.7235567Z   ...
+2026-12-11T11:43:42.7237300Z # Subtest: computeTaskNodeCoverageSummary aggregates static and AI coverage across testable task artifacts
+2026-12-11T11:43:42.7238949Z ok 42 - computeTaskNodeCoverageSummary aggregates static and AI coverage across testable task artifacts
+2026-12-11T11:43:42.7239967Z   ---
+2026-12-11T11:43:42.7240383Z   duration_ms: 0.761766
+2026-12-11T11:43:42.7240902Z   type: 'test'
+2026-12-11T11:43:42.7241317Z   ...
+2026-12-11T11:43:42.7242498Z # Subtest: buildAutoFixCoveragePrompt and mergeAppendedUnitTests preserve existing tests and append missing ones cleanly
+2026-12-11T11:43:42.7244367Z ok 43 - buildAutoFixCoveragePrompt and mergeAppendedUnitTests preserve existing tests and append missing ones cleanly
+2026-12-11T11:43:42.7245457Z   ---
+2026-12-11T11:43:42.7245866Z   duration_ms: 0.989876
+2026-12-11T11:43:42.7246353Z   type: 'test'
+2026-12-11T11:43:42.7246931Z   ...
+2026-12-11T11:43:42.7248189Z # Subtest: extractTestCaseNames, verifyBlueprintTestSuite, and summarizeBlueprintTestRun execute and summarize blueprint suites
+2026-12-11T11:43:42.7250226Z ok 44 - extractTestCaseNames, verifyBlueprintTestSuite, and summarizeBlueprintTestRun execute and summarize blueprint suites
+2026-12-11T11:43:42.7251333Z   ---
+2026-12-11T11:43:42.7251775Z   duration_ms: 1.488726
+2026-12-11T11:43:42.7252235Z   type: 'test'
+2026-12-11T11:43:42.7252643Z   ...
+2026-12-11T11:43:42.7253654Z # Subtest: scenario suggestion helpers normalize, deduplicate, queue, and generate automated unit tests
+2026-12-11T11:43:42.7255168Z ok 45 - scenario suggestion helpers normalize, deduplicate, queue, and generate automated unit tests
+2026-12-11T11:43:42.7256066Z   ---
+2026-12-11T11:43:42.7256469Z   duration_ms: 1.138326
+2026-12-11T11:43:42.7257899Z   type: 'test'
+2026-12-11T11:43:42.7258311Z   ...
+2026-12-11T11:43:42.7338772Z # Subtest: copyTextToClipboard returns false in SSR environments without window
+2026-12-11T11:43:42.7340102Z ok 46 - copyTextToClipboard returns false in SSR environments without window
+2026-12-11T11:43:42.7377418Z   ---
+2026-12-11T11:43:42.7407610Z   duration_ms: 2.077197
+2026-12-11T11:43:42.7437302Z   type: 'test'
+2026-12-11T11:43:42.7437927Z   ...
+2026-12-11T11:43:42.7468472Z # Subtest: copyTextToClipboard uses navigator.clipboard.writeText when available
+2026-12-11T11:43:42.7474619Z ok 47 - copyTextToClipboard uses navigator.clipboard.writeText when available
+2026-12-11T11:43:42.7475639Z   ---
+2026-12-11T11:43:42.7476163Z   duration_ms: 0.510803
+2026-12-11T11:43:42.7477906Z   type: 'test'
+2026-12-11T11:43:42.7478432Z   ...
+2026-12-11T11:43:42.7479503Z # Subtest: copyTextToClipboard falls back to textarea + execCommand when Clipboard API rejects
+2026-12-11T11:43:42.7487427Z ok 48 - copyTextToClipboard falls back to textarea + execCommand when Clipboard API rejects
+2026-12-11T11:43:42.7488315Z   ---
+2026-12-11T11:43:42.7493392Z   duration_ms: 1.705005
+2026-12-11T11:43:42.7495268Z   type: 'test'
+2026-12-11T11:43:42.7495749Z   ...
+2026-12-11T11:43:42.7496905Z # Subtest: copyTextToClipboard cleans up textarea and returns false when execCommand throws
+2026-12-11T11:43:42.7498262Z ok 49 - copyTextToClipboard cleans up textarea and returns false when execCommand throws
+2026-12-11T11:43:42.7499073Z   ---
+2026-12-11T11:43:42.7499435Z   duration_ms: 0.630649
+2026-12-11T11:43:42.7499841Z   type: 'test'
+2026-12-11T11:43:42.7500199Z   ...
+2026-12-11T11:43:42.8135154Z # Subtest: INITIAL_BUG_AUDIT_TICKETS contains 134 bugs with 97 resolved/obsolete tickets linked to commits
+2026-12-11T11:43:42.8138100Z ok 50 - INITIAL_BUG_AUDIT_TICKETS contains 134 bugs with 97 resolved/obsolete tickets linked to commits
+2026-12-11T11:43:42.8157541Z   ---
+2026-12-11T11:43:42.8158037Z   duration_ms: 1.562185
+2026-12-11T11:43:42.8159182Z   type: 'test'
+2026-12-11T11:43:42.8159731Z   ...
+2026-12-11T11:43:42.8160808Z # Subtest: FEATURE_REMOVAL_PHASES spans >300 files and exactly 16,000 LOC removed across 4 phases
+2026-12-11T11:43:42.8162386Z ok 51 - FEATURE_REMOVAL_PHASES spans >300 files and exactly 16,000 LOC removed across 4 phases
+2026-12-11T11:43:42.8163939Z   ---
+2026-12-11T11:43:42.8164475Z   duration_ms: 0.291048
+2026-12-11T11:43:42.8166265Z   type: 'test'
+2026-12-11T11:43:42.8168048Z   ...
+2026-12-11T11:43:42.8169331Z # Subtest: Legacy decommissioning tracks ~40,000 deprecated LOC and unblocks wave PRs once references decouple
+2026-12-11T11:43:42.8178806Z ok 52 - Legacy decommissioning tracks ~40,000 deprecated LOC and unblocks wave PRs once references decouple
+2026-12-11T11:43:42.8179940Z   ---
+2026-12-11T11:43:42.8180460Z   duration_ms: 0.443276
+2026-12-11T11:43:42.8180969Z   type: 'test'
+2026-12-11T11:43:42.8181434Z   ...
+2026-12-11T11:43:42.8189449Z # Subtest: Scheduler call graph confirms 1 unreachable filter, 2 draft PRs, and TTL edge-case fix
+2026-12-11T11:43:42.8190951Z ok 53 - Scheduler call graph confirms 1 unreachable filter, 2 draft PRs, and TTL edge-case fix
+2026-12-11T11:43:42.8191850Z   ---
+2026-12-11T11:43:42.8199209Z   duration_ms: 0.325133
+2026-12-11T11:43:42.8199837Z   type: 'test'
+2026-12-11T11:43:42.8200301Z   ...
+2026-12-11T11:43:42.9737267Z # Subtest: pipeline adapters round-trip legacy-v1, dual-write, and stream-v2 into identical canonical records
+2026-12-11T11:43:42.9782522Z ok 54 - pipeline adapters round-trip legacy-v1, dual-write, and stream-v2 into identical canonical records
+2026-12-11T11:43:42.9803819Z   ---
+2026-12-11T11:43:42.9808212Z   duration_ms: 2.289927
+2026-12-11T11:43:42.9808972Z   type: 'test'
+2026-12-11T11:43:42.9809576Z   ...
+2026-12-11T11:43:42.9810930Z # Subtest: normalizePipelineRecord handles unknown domains, invalid health codes, and sparse envelopes gracefully
+2026-12-11T11:43:42.9812993Z ok 55 - normalizePipelineRecord handles unknown domains, invalid health codes, and sparse envelopes gracefully
+2026-12-11T11:43:42.9814246Z   ---
+2026-12-11T11:43:42.9814839Z   duration_ms: 0.266733
+2026-12-11T11:43:42.9815458Z   type: 'test'
+2026-12-11T11:43:42.9816048Z   ...
+2026-12-11T11:43:42.9817652Z # Subtest: runParityVerification, getActiveLatencyMs, and computeMigrationParitySummary cover all stages and empty records
+2026-12-11T11:43:42.9819653Z ok 56 - runParityVerification, getActiveLatencyMs, and computeMigrationParitySummary cover all stages and empty records
+2026-12-11T11:43:42.9820896Z   ---
+2026-12-11T11:43:42.9821412Z   duration_ms: 0.804186
+2026-12-11T11:43:42.9821976Z   type: 'test'
+2026-12-11T11:43:42.9822505Z   ...
+2026-12-11T11:43:42.9823771Z # Subtest: filterDashboardRecords and buildCompatCsvExport preserve domain, owner, health search, and CSV escaping
+2026-12-11T11:43:42.9825674Z ok 57 - filterDashboardRecords and buildCompatCsvExport preserve domain, owner, health search, and CSV escaping
+2026-12-11T11:43:42.9827012Z   ---
+2026-12-11T11:43:42.9827535Z   duration_ms: 0.336535
+2026-12-11T11:43:42.9828078Z   type: 'test'
+2026-12-11T11:43:42.9828582Z   ...
+2026-12-11T11:43:43.0249206Z # Subtest: parseProtoSchemaDetailed extracts service, package, streaming RPCs, and typed fields
+2026-12-11T11:43:43.0258654Z ok 58 - parseProtoSchemaDetailed extracts service, package, streaming RPCs, and typed fields
+2026-12-11T11:43:43.0278411Z   ---
+2026-12-11T11:43:43.0281020Z   duration_ms: 1.952261
+2026-12-11T11:43:43.0281632Z   type: 'test'
+2026-12-11T11:43:43.0282157Z   ...
+2026-12-11T11:43:43.0283374Z # Subtest: extractExpressEndpointsFromSource extracts HTTP methods, mount paths, and exported symbols
+2026-12-11T11:43:43.0285813Z ok 59 - extractExpressEndpointsFromSource extracts HTTP methods, mount paths, and exported symbols
+2026-12-11T11:43:43.0287293Z   ---
+2026-12-11T11:43:43.0288142Z   duration_ms: 0.6572
+2026-12-11T11:43:43.0288752Z   type: 'test'
+2026-12-11T11:43:43.0289319Z   ...
+2026-12-11T11:43:43.0290478Z # Subtest: draftGroundedRfc produces 100% interface alignment across selected schemas and services
+2026-12-11T11:43:43.0292118Z ok 60 - draftGroundedRfc produces 100% interface alignment across selected schemas and services
+2026-12-11T11:43:43.0293234Z   ---
+2026-12-11T11:43:43.0293805Z   duration_ms: 1.503054
+2026-12-11T11:43:43.0294454Z   type: 'test'
+2026-12-11T11:43:43.0295027Z   ...
+2026-12-11T11:43:43.0296261Z # Subtest: analyzeSpecAlignment flags missing protobuf symbols and deprecated/drifted field names
+2026-12-11T11:43:43.0298137Z ok 61 - analyzeSpecAlignment flags missing protobuf symbols and deprecated/drifted field names
+2026-12-11T11:43:43.0299215Z   ---
+2026-12-11T11:43:43.0299761Z   duration_ms: 0.5623
+2026-12-11T11:43:43.0300354Z   type: 'test'
+2026-12-11T11:43:43.0300888Z   ...
+2026-12-11T11:43:43.0301929Z # Subtest: formatDesignDocMarkdown outputs YAML frontmatter, bound schemas, and review comments
+2026-12-11T11:43:43.0303542Z ok 62 - formatDesignDocMarkdown outputs YAML frontmatter, bound schemas, and review comments
+2026-12-11T11:43:43.0304580Z   ---
+2026-12-11T11:43:43.0305089Z   duration_ms: 1.107928
+2026-12-11T11:43:43.0305653Z   type: 'test'
+2026-12-11T11:43:43.0306185Z   ...
+2026-12-11T11:43:43.0307514Z # Subtest: formatDesignDocMarkdown safely escapes backslashes and quotes in YAML frontmatter
+2026-12-11T11:43:43.0309106Z ok 63 - formatDesignDocMarkdown safely escapes backslashes and quotes in YAML frontmatter
+2026-12-11T11:43:43.0310132Z   ---
+2026-12-11T11:43:43.0310673Z   duration_ms: 0.796983
+2026-12-11T11:43:43.0311299Z   type: 'test'
+2026-12-11T11:43:43.0311822Z   ...
+2026-12-11T11:43:43.1279088Z # Subtest: parsePlanCsv parses the attached CSV on disk into all 11 tasks and 16 effort hours
+2026-12-11T11:43:43.1298048Z ok 64 - parsePlanCsv parses the attached CSV on disk into all 11 tasks and 16 effort hours
+2026-12-11T11:43:43.1317387Z   ---
+2026-12-11T11:43:43.1337492Z   duration_ms: 1.738297
+2026-12-11T11:43:43.1351652Z   type: 'test'
+2026-12-11T11:43:43.1377220Z   ...
+2026-12-11T11:43:43.1378259Z # Subtest: buildFamilyTreeGraph accurately captures trunk and P06 dual fork to P07 and P09
+2026-12-11T11:43:43.1379709Z ok 65 - buildFamilyTreeGraph accurately captures trunk and P06 dual fork to P07 and P09
+2026-12-11T11:43:43.1380600Z   ---
+2026-12-11T11:43:43.1380927Z   duration_ms: 1.279062
+2026-12-11T11:43:43.1381178Z   type: 'test'
+2026-12-11T11:43:43.1381392Z   ...
+2026-12-11T11:43:43.1381956Z # Subtest: buildLinkTreeByRelation groups tasks and connections across use, run, train, involve, review
+2026-12-11T11:43:43.1382810Z ok 66 - buildLinkTreeByRelation groups tasks and connections across use, run, train, involve, review
+2026-12-11T11:43:43.1383294Z   ---
+2026-12-11T11:43:43.1383505Z   duration_ms: 0.623856
+2026-12-11T11:43:43.1383761Z   type: 'test'
+2026-12-11T11:43:43.1383971Z   ...
+2026-12-11T11:43:43.1384547Z # Subtest: computePlanMetrics separates core path hours, optional train hours, and tested vs listed connections
+2026-12-11T11:43:43.1385448Z ok 67 - computePlanMetrics separates core path hours, optional train hours, and tested vs listed connections
+2026-12-11T11:43:43.1385947Z   ---
+2026-12-11T11:43:43.1386147Z   duration_ms: 0.440681
+2026-12-11T11:43:43.1386374Z   type: 'test'
+2026-12-11T11:43:43.1386564Z   ...
+2026-12-11T11:43:43.1387848Z # Subtest: Microsoft export builders produce valid OpenXML .xlsx archive, Word HTML, Planner CSV, and Teams Markdown
+2026-12-11T11:43:43.1388802Z ok 68 - Microsoft export builders produce valid OpenXML .xlsx archive, Word HTML, Planner CSV, and Teams Markdown
+2026-12-11T11:43:43.1389307Z   ---
+2026-12-11T11:43:43.1389513Z   duration_ms: 15.315917
+2026-12-11T11:43:43.1389744Z   type: 'test'
+2026-12-11T11:43:43.1389938Z   ...
+2026-12-11T11:43:43.2531168Z # Subtest: buildDocBuilderCliCommands emits valid hf-doc-builder install, build, and preview commands
+2026-12-11T11:43:43.2533446Z ok 69 - buildDocBuilderCliCommands emits valid hf-doc-builder install, build, and preview commands
+2026-12-11T11:43:43.2547484Z   ---
+2026-12-11T11:43:43.2548028Z   duration_ms: 1.110344
+2026-12-11T11:43:43.2548573Z   type: 'test'
+2026-12-11T11:43:43.2549061Z   ...
+2026-12-11T11:43:43.2598311Z # Subtest: buildDocBuilderPackage builds valid _toctree.yml, MDX docs, [[autodoc]] blocks, and passes integrity & lint checks
+2026-12-11T11:43:43.2628309Z ok 70 - buildDocBuilderPackage builds valid _toctree.yml, MDX docs, [[autodoc]] blocks, and passes integrity & lint checks
+2026-12-11T11:43:43.2657350Z   ---
+2026-12-11T11:43:43.2657753Z   duration_ms: 8.538849
+2026-12-11T11:43:43.2658159Z   type: 'test'
+2026-12-11T11:43:43.2658497Z   ...
+2026-12-11T11:43:43.2659264Z # Subtest: checkTocIntegrity detects orphan docs and missing _toctree.yml entries
+2026-12-11T11:43:43.2660544Z ok 71 - checkTocIntegrity detects orphan docs and missing _toctree.yml entries
+2026-12-11T11:43:43.2661262Z   ---
+2026-12-11T11:43:43.2661605Z   duration_ms: 1.063392
+2026-12-11T11:43:43.2662058Z   type: 'test'
+2026-12-11T11:43:43.2662483Z   ...
+2026-12-11T11:43:43.2666875Z # Subtest: lintDocBuilderMdx flags missing blank lines after [[autodoc]] and unbalanced <Tip> tags
+2026-12-11T11:43:43.2668379Z ok 72 - lintDocBuilderMdx flags missing blank lines after [[autodoc]] and unbalanced <Tip> tags
+2026-12-11T11:43:43.2669242Z   ---
+2026-12-11T11:43:43.2669591Z   duration_ms: 0.262535
+2026-12-11T11:43:43.2669970Z   type: 'test'
+2026-12-11T11:43:43.2670355Z   ...
+2026-12-11T11:43:43.2671372Z # Subtest: parseDocBuilderMdxPreview safely parses headings, <Tip>, [[autodoc]], tables, and code fences
+2026-12-11T11:43:43.2672890Z ok 73 - parseDocBuilderMdxPreview safely parses headings, <Tip>, [[autodoc]], tables, and code fences
+2026-12-11T11:43:43.2673724Z   ---
+2026-12-11T11:43:43.2674091Z   duration_ms: 1.051733
+2026-12-11T11:43:43.2674498Z   type: 'test'
+2026-12-11T11:43:43.2674917Z   ...
+2026-12-11T11:43:43.3028249Z # Subtest: HF_ECOSYSTEM_PRODUCTS includes all 38 tools across the exact 5 categories
+2026-12-11T11:43:43.3038291Z ok 74 - HF_ECOSYSTEM_PRODUCTS includes all 38 tools across the exact 5 categories
+2026-12-11T11:43:43.3053704Z   ---
+2026-12-11T11:43:43.3066140Z   duration_ms: 1.492574
+2026-12-11T11:43:43.3077737Z   type: 'test'
+2026-12-11T11:43:43.3078343Z   ...
+2026-12-11T11:43:43.3079585Z # Subtest: filterEcosystemProducts filters cleanly by category, runtime, and search query
+2026-12-11T11:43:43.3081315Z ok 75 - filterEcosystemProducts filters cleanly by category, runtime, and search query
+2026-12-11T11:43:43.3082434Z   ---
+2026-12-11T11:43:43.3083076Z   duration_ms: 0.564504
+2026-12-11T11:43:43.3083841Z   type: 'test'
+2026-12-11T11:43:43.3084463Z   ...
+2026-12-11T11:43:43.3085719Z # Subtest: buildStackInstallBundle deduplicates pip and npm packages into one bootstrap script
+2026-12-11T11:43:43.3087856Z ok 76 - buildStackInstallBundle deduplicates pip and npm packages into one bootstrap script
+2026-12-11T11:43:43.3089019Z   ---
+2026-12-11T11:43:43.3089758Z   duration_ms: 0.619769
+2026-12-11T11:43:43.3090435Z   type: 'test'
+2026-12-11T11:43:43.3091020Z   ...
+2026-12-11T11:43:43.3928233Z # Subtest: computeTrainingEstimate fits QLoRA 7B on L4-24GB and flags full BF16 OOM on L4-24GB
+2026-12-11T11:43:43.3977525Z ok 77 - computeTrainingEstimate fits QLoRA 7B on L4-24GB and flags full BF16 OOM on L4-24GB
+2026-12-11T11:43:43.3978483Z   ---
+2026-12-11T11:43:43.4027691Z   duration_ms: 1.569249
+2026-12-11T11:43:43.4087925Z   type: 'test'
+2026-12-11T11:43:43.4092120Z   ...
+2026-12-11T11:43:43.4117922Z # Subtest: generateTaskArtifacts interpolates customized project identity across all 6 tasks
+2026-12-11T11:43:43.4147806Z ok 78 - generateTaskArtifacts interpolates customized project identity across all 6 tasks
+2026-12-11T11:43:43.4167351Z   ---
+2026-12-11T11:43:43.4177421Z   duration_ms: 0.856915
+2026-12-11T11:43:43.4178065Z   type: 'test'
+2026-12-11T11:43:43.4178610Z   ...
+2026-12-11T11:43:43.4180009Z # Subtest: computeBlueprintProgress and filterEcosystemStack compute accurate counts
+2026-12-11T11:43:43.4181751Z ok 79 - computeBlueprintProgress and filterEcosystemStack compute accurate counts
+2026-12-11T11:43:43.4182701Z   ---
+2026-12-11T11:43:43.4183191Z   duration_ms: 0.603908
+2026-12-11T11:43:43.4183726Z   type: 'test'
+2026-12-11T11:43:43.4184237Z   ...
+2026-12-11T11:43:43.4185397Z # Subtest: getRecommendedAssetsForModality and runClientSidePromptAnalysis return grounded data
+2026-12-11T11:43:43.4187198Z ok 80 - getRecommendedAssetsForModality and runClientSidePromptAnalysis return grounded data
+2026-12-11T11:43:43.4188219Z   ---
+2026-12-11T11:43:43.4188707Z   duration_ms: 0.418659
+2026-12-11T11:43:43.4189253Z   type: 'test'
+2026-12-11T11:43:43.4189734Z   ...
+2026-12-11T11:43:43.5284033Z # Subtest: HF_LEARN_COURSES contains all 12 official Hugging Face Learn courses with exact URLs
+2026-12-11T11:43:43.5316850Z ok 81 - HF_LEARN_COURSES contains all 12 official Hugging Face Learn courses with exact URLs
+2026-12-11T11:43:43.5347236Z   ---
+2026-12-11T11:43:43.5347865Z   duration_ms: 1.332082
+2026-12-11T11:43:43.5354470Z   type: 'test'
+2026-12-11T11:43:43.5355200Z   ...
+2026-12-11T11:43:43.5368067Z # Subtest: filterCoursesByTrackAndQuery filters accurately across tracks and libraries
+2026-12-11T11:43:43.5370939Z ok 82 - filterCoursesByTrackAndQuery filters accurately across tracks and libraries
+2026-12-11T11:43:43.5371936Z   ---
+2026-12-11T11:43:43.5372470Z   duration_ms: 0.356052
+2026-12-11T11:43:43.5373048Z   type: 'test'
+2026-12-11T11:43:43.5373574Z   ...
+2026-12-11T11:43:43.5374622Z # Subtest: Diffusion, Deep RL, Context Window, ViT, and Game Frame simulators compute valid math
+2026-12-11T11:43:43.5376122Z ok 83 - Diffusion, Deep RL, Context Window, ViT, and Game Frame simulators compute valid math
+2026-12-11T11:43:43.5379123Z   ---
+2026-12-11T11:43:43.5379694Z   duration_ms: 1.072643
+2026-12-11T11:43:43.5380288Z   type: 'test'
+2026-12-11T11:43:43.5380823Z   ...
+2026-12-11T11:43:43.5382027Z # Subtest: computeOverallAcademyProgress aggregates LLM Chapter 1 lessons and all other course units
+2026-12-11T11:43:43.5418007Z ok 84 - computeOverallAcademyProgress aggregates LLM Chapter 1 lessons and all other course units
+2026-12-11T11:43:43.5451720Z   ---
+2026-12-11T11:43:43.5476086Z   duration_ms: 0.474344
+2026-12-11T11:43:43.5480173Z   type: 'test'
+2026-12-11T11:43:43.5489381Z   ...
+2026-12-11T11:43:43.6208791Z # Subtest: mapEcosystemToolToHubQuery returns valid live query specs for all 38 HF ecosystem tools
+2026-12-11T11:43:43.6223769Z ok 85 - mapEcosystemToolToHubQuery returns valid live query specs for all 38 HF ecosystem tools
+2026-12-11T11:43:43.6225216Z   ---
+2026-12-11T11:43:43.6225752Z   duration_ms: 1.387946
+2026-12-11T11:43:43.6226332Z   type: 'test'
+2026-12-11T11:43:43.6227079Z   ...
+2026-12-11T11:43:43.6248032Z # Subtest: normalizers parse real Hugging Face Hub payloads with real dates and safe URLs
+2026-12-11T11:43:43.6249861Z ok 86 - normalizers parse real Hugging Face Hub payloads with real dates and safe URLs
+2026-12-11T11:43:43.6263999Z   ---
+2026-12-11T11:43:43.6265752Z   duration_ms: 52.783327
+2026-12-11T11:43:43.6266489Z   type: 'test'
+2026-12-11T11:43:43.6267236Z   ...
+2026-12-11T11:43:43.6268238Z # Subtest: sanitizeHubUrl rejects unsafe schemes or traversal ids and formatCompactMetric formats cleanly
+2026-12-11T11:43:43.6269736Z ok 87 - sanitizeHubUrl rejects unsafe schemes or traversal ids and formatCompactMetric formats cleanly
+2026-12-11T11:43:43.6270603Z   ---
+2026-12-11T11:43:43.6271002Z   duration_ms: 0.248819
+2026-12-11T11:43:43.6271398Z   type: 'test'
+2026-12-11T11:43:43.6271724Z   ...
+2026-12-11T11:43:43.6608820Z # Subtest: buildLatencyTrendSeries sorts chronologically, computes decodeLatencyMs, and filters by serving mode
+2026-12-11T11:43:43.6628544Z ok 88 - buildLatencyTrendSeries sorts chronologically, computes decodeLatencyMs, and filters by serving mode
+2026-12-11T11:43:43.6657468Z   ---
+2026-12-11T11:43:43.6687245Z   duration_ms: 4.145095
+2026-12-11T11:43:43.6698687Z   type: 'test'
+2026-12-11T11:43:43.6708196Z   ...
+2026-12-11T11:43:43.6709445Z # Subtest: computeLatencySummary accurately calculates mean, p95, fastest TTFT, throughput, and delta %
+2026-12-11T11:43:43.6711466Z ok 89 - computeLatencySummary accurately calculates mean, p95, fastest TTFT, throughput, and delta %
+2026-12-11T11:43:43.6712540Z   ---
+2026-12-11T11:43:43.6713091Z   duration_ms: 0.432726
+2026-12-11T11:43:43.6713684Z   type: 'test'
+2026-12-11T11:43:43.6714233Z   ...
+2026-12-11T11:43:43.6715504Z # Subtest: buildLatencyHistogram and computeLatencyDistributionStats identify long-tail bottlenecks accurately
+2026-12-11T11:43:43.6717763Z ok 90 - buildLatencyHistogram and computeLatencyDistributionStats identify long-tail bottlenecks accurately
+2026-12-11T11:43:43.6718912Z   ---
+2026-12-11T11:43:43.6719465Z   duration_ms: 1.317855
+2026-12-11T11:43:43.6720059Z   type: 'test'
+2026-12-11T11:43:43.6720610Z   ...
+2026-12-11T11:43:43.6721677Z # Subtest: HF_HARDWARE_PROFILES and HF_BRAND_REFERENCE expose official URLs and hardware specs
+2026-12-11T11:43:43.6723180Z ok 91 - HF_HARDWARE_PROFILES and HF_BRAND_REFERENCE expose official URLs and hardware specs
+2026-12-11T11:43:43.6724158Z   ---
+2026-12-11T11:43:43.6724684Z   duration_ms: 1.814481
+2026-12-11T11:43:43.6725257Z   type: 'test'
+2026-12-11T11:43:43.6725783Z   ...
+2026-12-11T11:43:43.6726983Z # Subtest: local vs hosted serving mode filter isolates variance and counts accurately
+2026-12-11T11:43:43.6728495Z ok 92 - local vs hosted serving mode filter isolates variance and counts accurately
+2026-12-11T11:43:43.6729500Z   ---
+2026-12-11T11:43:43.6730104Z   duration_ms: 0.565335
+2026-12-11T11:43:43.6730728Z   type: 'test'
+2026-12-11T11:43:43.6732444Z   ...
+2026-12-11T11:43:43.8260343Z # Subtest: Chapter 1 syllabus covers all 11 official Hugging Face LLM Course sections
+2026-12-11T11:43:43.8314602Z ok 93 - Chapter 1 syllabus covers all 11 official Hugging Face LLM Course sections
+2026-12-11T11:43:43.8328691Z   ---
+2026-12-11T11:43:43.8357574Z   duration_ms: 1.179564
+2026-12-11T11:43:43.8367874Z   type: 'test'
+2026-12-11T11:43:43.8368384Z   ...
+2026-12-11T11:43:43.8369680Z # Subtest: runPipelineSimulation handles sentiment, zero-shot, NER, and fill-mask deterministically
+2026-12-11T11:43:43.8371464Z ok 94 - runPipelineSimulation handles sentiment, zero-shot, NER, and fill-mask deterministically
+2026-12-11T11:43:43.8372623Z   ---
+2026-12-11T11:43:43.8373232Z   duration_ms: 1.058726
+2026-12-11T11:43:43.8373864Z   type: 'test'
+2026-12-11T11:43:43.8374419Z   ...
+2026-12-11T11:43:43.8375613Z # Subtest: computeAttentionMatrix enforces bidirectional encoder vs causal decoder masking invariants
+2026-12-11T11:43:43.8377649Z ok 95 - computeAttentionMatrix enforces bidirectional encoder vs causal decoder masking invariants
+2026-12-11T11:43:43.8378811Z   ---
+2026-12-11T11:43:43.8379410Z   duration_ms: 0.932328
+2026-12-11T11:43:43.8380068Z   type: 'test'
+2026-12-11T11:43:43.8380649Z   ...
+2026-12-11T11:43:43.8381931Z # Subtest: computeInferenceSimulation scales KV cache with context and sharpens softmax at low temperature
+2026-12-11T11:43:43.8383797Z ok 96 - computeInferenceSimulation scales KV cache with context and sharpens softmax at low temperature
+2026-12-11T11:43:43.8385005Z   ---
+2026-12-11T11:43:43.8385556Z   duration_ms: 0.611864
+2026-12-11T11:43:43.8386163Z   type: 'test'
+2026-12-11T11:43:43.8386938Z   ...
+2026-12-11T11:43:43.8388098Z # Subtest: gradeCourseAssessment and calculateCourseProgress compute exact scores and thresholds
+2026-12-11T11:43:43.8389813Z ok 97 - gradeCourseAssessment and calculateCourseProgress compute exact scores and thresholds
+2026-12-11T11:43:43.8390919Z   ---
+2026-12-11T11:43:43.8391520Z   duration_ms: 0.512606
+2026-12-11T11:43:43.8392153Z   type: 'test'
+2026-12-11T11:43:43.8392752Z   ...
+2026-12-11T11:43:43.9349455Z # Subtest: calculatePaceZones computes accurate 3:30:00 marathon pace and splits
+2026-12-11T11:43:43.9357819Z ok 98 - calculatePaceZones computes accurate 3:30:00 marathon pace and splits
+2026-12-11T11:43:43.9368324Z   ---
+2026-12-11T11:43:43.9369344Z   duration_ms: 1.87749
+2026-12-11T11:43:43.9369967Z   type: 'test'
+2026-12-11T11:43:43.9370743Z   ...
+2026-12-11T11:43:43.9371579Z # Subtest: calculatePaceZones handles 3:15:00 finish goal
+2026-12-11T11:43:43.9372586Z ok 99 - calculatePaceZones handles 3:15:00 finish goal
+2026-12-11T11:43:43.9373319Z   ---
+2026-12-11T11:43:43.9373829Z   duration_ms: 0.271031
+2026-12-11T11:43:43.9374383Z   type: 'test'
+2026-12-11T11:43:43.9374860Z   ...
+2026-12-11T11:43:43.9375825Z # Subtest: calculateFuelingPlan scales gels and hydration with duration and carb target
+2026-12-11T11:43:43.9377409Z ok 100 - calculateFuelingPlan scales gels and hydration with duration and carb target
+2026-12-11T11:43:43.9378356Z   ---
+2026-12-11T11:43:43.9378846Z   duration_ms: 0.463855
+2026-12-11T11:43:43.9379389Z   type: 'test'
+2026-12-11T11:43:43.9379897Z   ...
+2026-12-11T11:43:43.9391828Z # Subtest: haversineDistanceMiles returns accurate Boston-to-NYC distance
+2026-12-11T11:43:43.9393457Z ok 101 - haversineDistanceMiles returns accurate Boston-to-NYC distance
+2026-12-11T11:43:43.9394575Z   ---
+2026-12-11T11:43:43.9395363Z   duration_ms: 0.267554
+2026-12-11T11:43:43.9396079Z   type: 'test'
+2026-12-11T11:43:43.9397036Z   ...
+2026-12-11T11:43:43.9398370Z # Subtest: filterAndSortRaces sorts nearest to Boston and respects BQ & radius filters
+2026-12-11T11:43:43.9428115Z ok 102 - filterAndSortRaces sorts nearest to Boston and respects BQ & radius filters
+2026-12-11T11:43:43.9432976Z   ---
+2026-12-11T11:43:43.9433655Z   duration_ms: 0.882403
+2026-12-11T11:43:43.9434252Z   type: 'test'
+2026-12-11T11:43:43.9434859Z   ...
+2026-12-11T11:43:43.9435967Z # Subtest: filterPartners filters by pace bracket and preferred workout
+2026-12-11T11:43:43.9437445Z ok 103 - filterPartners filters by pace bracket and preferred workout
+2026-12-11T11:43:43.9438335Z   ---
+2026-12-11T11:43:43.9438864Z   duration_ms: 0.30254
+2026-12-11T11:43:43.9439456Z   type: 'test'
+2026-12-11T11:43:43.9439997Z   ...
+2026-12-11T11:43:43.9440879Z # Subtest: filterCommunityPosts filters by category and search text
+2026-12-11T11:43:43.9442023Z ok 104 - filterCommunityPosts filters by category and search text
+2026-12-11T11:43:43.9442870Z   ---
+2026-12-11T11:43:43.9443410Z   duration_ms: 0.350271
+2026-12-11T11:43:43.9443966Z   type: 'test'
+2026-12-11T11:43:43.9444504Z   ...
+2026-12-11T11:43:43.9449269Z # Subtest: computePlanProgress computes accurate completion percentage and mileage
+2026-12-11T11:43:43.9450697Z ok 105 - computePlanProgress computes accurate completion percentage and mileage
+2026-12-11T11:43:43.9451579Z   ---
+2026-12-11T11:43:43.9452068Z   duration_ms: 0.252356
+2026-12-11T11:43:43.9452599Z   type: 'test'
+2026-12-11T11:43:43.9453085Z   ...
+2026-12-11T11:43:43.9678051Z # Subtest: generateWorkflowArtifact produces valid line ranges for every workflow step
+2026-12-11T11:43:43.9680027Z ok 106 - generateWorkflowArtifact produces valid line ranges for every workflow step
+2026-12-11T11:43:43.9697809Z   ---
+2026-12-11T11:43:43.9727373Z   duration_ms: 1.54364
+2026-12-11T11:43:43.9755568Z   type: 'test'
+2026-12-11T11:43:43.9756247Z   ...
+2026-12-11T11:43:43.9757739Z # Subtest: generateWorkflowArtifact switches approval step when requireApproval is false
+2026-12-11T11:43:43.9759478Z ok 107 - generateWorkflowArtifact switches approval step when requireApproval is false
+2026-12-11T11:43:43.9760537Z   ---
+2026-12-11T11:43:43.9761109Z   duration_ms: 0.361081
+2026-12-11T11:43:43.9761739Z   type: 'test'
+2026-12-11T11:43:43.9762310Z   ...
+2026-12-11T11:43:43.9763521Z # Subtest: data source adapters normalize legacy v1, dual-write, and stream v2 without breaking contracts
+2026-12-11T11:43:43.9765203Z ok 108 - data source adapters normalize legacy v1, dual-write, and stream v2 without breaking contracts
+2026-12-11T11:43:43.9766186Z   ---
+2026-12-11T11:43:43.9766882Z   duration_ms: 0.916377
+2026-12-11T11:43:43.9767473Z   type: 'test'
+2026-12-11T11:43:43.9767986Z   ...
+2026-12-11T11:43:43.9768952Z # Subtest: computeFleetMetrics and filterFleetServices accurately reflect service state
+2026-12-11T11:43:43.9770785Z ok 109 - computeFleetMetrics and filterFleetServices accurately reflect service state
+2026-12-11T11:43:43.9772010Z   ---
+2026-12-11T11:43:43.9772574Z   duration_ms: 0.534037
+2026-12-11T11:43:43.9773292Z   type: 'test'
+2026-12-11T11:43:43.9774291Z   ...
+2026-12-11T11:43:43.9775571Z # Subtest: sliceWorkItemsIntoPRs respects maxLoc budget and preserves cross-service dependencies
+2026-12-11T11:43:43.9798012Z ok 110 - sliceWorkItemsIntoPRs respects maxLoc budget and preserves cross-service dependencies
+2026-12-11T11:43:43.9799132Z   ---
+2026-12-11T11:43:43.9799691Z   duration_ms: 1.501792
+2026-12-11T11:43:43.9800301Z   type: 'test'
+2026-12-11T11:43:43.9800838Z   ...
+2026-12-11T11:43:44.4508338Z # Subtest: HF Ecosystem catalog has unique IDs, valid categories, HTTPS docs, valid relatedIds, and Hub live query mappings
+2026-12-11T11:43:44.4518153Z ok 111 - HF Ecosystem catalog has unique IDs, valid categories, HTTPS docs, valid relatedIds, and Hub live query mappings
+2026-12-11T11:43:44.4542778Z   ---
+2026-12-11T11:43:44.4554148Z   duration_ms: 1.974322
+2026-12-11T11:43:44.4554918Z   type: 'test'
+2026-12-11T11:43:44.4555539Z   ...
+2026-12-11T11:43:44.4557145Z # Subtest: HF Learn catalog and LLM Course lessons/quizzes have unique IDs, valid HTTPS URLs, and in-bounds answers
+2026-12-11T11:43:44.4559072Z ok 112 - HF Learn catalog and LLM Course lessons/quizzes have unique IDs, valid HTTPS URLs, and in-bounds answers
+2026-12-11T11:43:44.4560293Z   ---
+2026-12-11T11:43:44.4560875Z   duration_ms: 0.347345
+2026-12-11T11:43:44.4561518Z   type: 'test'
+2026-12-11T11:43:44.4562093Z   ...
+2026-12-11T11:43:44.4563212Z # Subtest: Family Tree graph edges resolve to valid task nodes and match the CSV dataset on disk
+2026-12-11T11:43:44.4564810Z ok 113 - Family Tree graph edges resolve to valid task nodes and match the CSV dataset on disk
+2026-12-11T11:43:44.4576456Z   ---
+2026-12-11T11:43:44.4577376Z   duration_ms: 1.264504
+2026-12-11T11:43:44.4577988Z   type: 'test'
+2026-12-11T11:43:44.4579980Z   ...
+2026-12-11T11:43:44.4581334Z # Subtest: 3D Spatial layout presets have valid finite geometry and solve cleanly to zero overlaps
+2026-12-11T11:43:44.4582842Z ok 114 - 3D Spatial layout presets have valid finite geometry and solve cleanly to zero overlaps
+2026-12-11T11:43:44.4592595Z   ---
+2026-12-11T11:43:44.4593175Z   duration_ms: 3.149168
+2026-12-11T11:43:44.4593588Z   type: 'test'
+2026-12-11T11:43:44.4594238Z   ...
+2026-12-11T11:43:44.4595369Z # Subtest: QuickActions seed telemetry stage sums and CI suite totals are arithmetically consistent
+2026-12-11T11:43:44.4596971Z ok 115 - QuickActions seed telemetry stage sums and CI suite totals are arithmetically consistent
+2026-12-11T11:43:44.4597827Z   ---
+2026-12-11T11:43:44.4598167Z   duration_ms: 0.413299
+2026-12-11T11:43:44.4598604Z   type: 'test'
+2026-12-11T11:43:44.4598975Z   ...
+2026-12-11T11:43:44.4600198Z # Subtest: Operational workspace datasets (migration, design docs, QA, audit, bizops, fleet, showcase) have unique IDs
+2026-12-11T11:43:44.4601863Z ok 116 - Operational workspace datasets (migration, design docs, QA, audit, bizops, fleet, showcase) have unique IDs
+2026-12-11T11:43:44.4602803Z   ---
+2026-12-11T11:43:44.4603133Z   duration_ms: 2.313592
+2026-12-11T11:43:44.4603515Z   type: 'test'
+2026-12-11T11:43:44.4603838Z   ...
+2026-12-11T11:43:44.4978485Z # Subtest: INITIAL_FLAKE_TICKETS contains exactly 43 tickets grouped across 3 core root causes
+2026-12-11T11:43:44.4980433Z ok 117 - INITIAL_FLAKE_TICKETS contains exactly 43 tickets grouped across 3 core root causes
+2026-12-11T11:43:44.4990382Z   ---
+2026-12-11T11:43:44.4990905Z   duration_ms: 1.568116
+2026-12-11T11:43:44.4991486Z   type: 'test'
+2026-12-11T11:43:44.4992005Z   ...
+2026-12-11T11:43:44.4993242Z # Subtest: computeBenchmarkSummary verifies CLI wrapper speedup and 3.0 hrs/wk staging savings
+2026-12-11T11:43:44.4994879Z ok 118 - computeBenchmarkSummary verifies CLI wrapper speedup and 3.0 hrs/wk staging savings
+2026-12-11T11:43:44.4995921Z   ---
+2026-12-11T11:43:44.4996416Z   duration_ms: 0.419741
+2026-12-11T11:43:44.4997599Z   type: 'test'
+2026-12-11T11:43:44.4998147Z   ...
+2026-12-11T11:43:44.4999242Z # Subtest: buildMobileRunSteps inserts ADB disconnect recovery steps when lease expiry is simulated
+2026-12-11T11:43:44.5001087Z ok 119 - buildMobileRunSteps inserts ADB disconnect recovery steps when lease expiry is simulated
+2026-12-11T11:43:44.5002067Z   ---
+2026-12-11T11:43:44.5002550Z   duration_ms: 0.443115
+2026-12-11T11:43:44.5003089Z   type: 'test'
+2026-12-11T11:43:44.5003563Z   ...
+2026-12-11T11:43:44.5004722Z # Subtest: Canvas and Web Audio math maps normalized coordinates to valid pentatonic frequencies and filter cutoffs
+2026-12-11T11:43:44.5006573Z ok 120 - Canvas and Web Audio math maps normalized coordinates to valid pentatonic frequencies and filter cutoffs
+2026-12-11T11:43:44.5007947Z   ---
+2026-12-11T11:43:44.5008449Z   duration_ms: 0.309273
+2026-12-11T11:43:44.5008980Z   type: 'test'
+2026-12-11T11:43:44.5009434Z   ...
+2026-12-11T11:43:44.5010803Z # Subtest: getPipelineStatusMeta maps Synced, Reconnecting, and Offline to metallic tokens, distinct icons, and accessible labels
+2026-12-11T11:43:44.5012948Z ok 121 - getPipelineStatusMeta maps Synced, Reconnecting, and Offline to metallic tokens, distinct icons, and accessible labels
+2026-12-11T11:43:44.5014190Z   ---
+2026-12-11T11:43:44.5014651Z   duration_ms: 1.371535
+2026-12-11T11:43:44.5015209Z   type: 'test'
+2026-12-11T11:43:44.5015663Z   ...
+2026-12-11T11:43:44.5017215Z # Subtest: applyQuickActionUpdate handles maintenance toggle, sync cycling, and immediate resync with bounded 10-sample history
+2026-12-11T11:43:44.5019314Z ok 122 - applyQuickActionUpdate handles maintenance toggle, sync cycling, and immediate resync with bounded 10-sample history
+2026-12-11T11:43:44.5020518Z   ---
+2026-12-11T11:43:44.5021017Z   duration_ms: 1.301043
+2026-12-11T11:43:44.5021579Z   type: 'test'
+2026-12-11T11:43:44.5022025Z   ...
+2026-12-11T11:43:44.5022924Z # Subtest: formatRelativeSyncAge produces concise human-readable sync timestamps
+2026-12-11T11:43:44.5024355Z ok 123 - formatRelativeSyncAge produces concise human-readable sync timestamps
+2026-12-11T11:43:44.5025293Z   ---
+2026-12-11T11:43:44.5025762Z   duration_ms: 0.166935
+2026-12-11T11:43:44.5026296Z   type: 'test'
+2026-12-11T11:43:44.5026961Z   ...
+2026-12-11T11:43:44.5028213Z # Subtest: resync duration formatter, progress interpolator, and auto-retry policy enforce bounded retries
+2026-12-11T11:43:44.5030114Z ok 124 - resync duration formatter, progress interpolator, and auto-retry policy enforce bounded retries
+2026-12-11T11:43:44.5031212Z   ---
+2026-12-11T11:43:44.5031692Z   duration_ms: 0.455639
+2026-12-11T11:43:44.5032254Z   type: 'test'
+2026-12-11T11:43:44.5032740Z   ...
+2026-12-11T11:43:44.5033914Z # Subtest: appendResyncSample and analyzeResyncLatencyTrend cap at 10 samples and flag network degradation
+2026-12-11T11:43:44.5035708Z ok 125 - appendResyncSample and analyzeResyncLatencyTrend cap at 10 samples and flag network degradation
+2026-12-11T11:43:44.5037009Z   ---
+2026-12-11T11:43:44.5037511Z   duration_ms: 0.481418
+2026-12-11T11:43:44.5038044Z   type: 'test'
+2026-12-11T11:43:44.5038541Z   ...
+2026-12-11T11:43:44.5039655Z # Subtest: deriveStageDurationsMs preserves explicit stage telemetry and falls back proportionally
+2026-12-11T11:43:44.5041382Z ok 126 - deriveStageDurationsMs preserves explicit stage telemetry and falls back proportionally
+2026-12-11T11:43:44.5042428Z   ---
+2026-12-11T11:43:44.5042963Z   duration_ms: 0.71062
+2026-12-11T11:43:44.5043499Z   type: 'test'
+2026-12-11T11:43:44.5043953Z   ...
+2026-12-11T11:43:44.5045267Z # Subtest: computeQuantile and computeStageLatencyDistributions compute monotonic quartiles, shares, and bottleneck stage
+2026-12-11T11:43:44.5047482Z ok 127 - computeQuantile and computeStageLatencyDistributions compute monotonic quartiles, shares, and bottleneck stage
+2026-12-11T11:43:44.5048726Z   ---
+2026-12-11T11:43:44.5049184Z   duration_ms: 1.243385
+2026-12-11T11:43:44.5049707Z   type: 'test'
+2026-12-11T11:43:44.5050160Z   ...
+2026-12-11T11:43:44.5051646Z # Subtest: evaluateRecentResyncAlert triggers copper alert only when last 3 runs average exceeds threshold
+2026-12-11T11:43:44.5053696Z ok 128 - evaluateRecentResyncAlert triggers copper alert only when last 3 runs average exceeds threshold
+2026-12-11T11:43:44.5054798Z   ---
+2026-12-11T11:43:44.5055266Z   duration_ms: 0.280258
+2026-12-11T11:43:44.5055868Z   type: 'test'
+2026-12-11T11:43:44.5056339Z   ...
+2026-12-11T11:43:44.5057722Z # Subtest: evaluateResyncFailureStability maps resync failure counts to silver/gold/copper stability tiers
+2026-12-11T11:43:44.5059478Z ok 129 - evaluateResyncFailureStability maps resync failure counts to silver/gold/copper stability tiers
+2026-12-11T11:43:44.5060403Z   ---
+2026-12-11T11:43:44.5060833Z   duration_ms: 0.564555
+2026-12-11T11:43:44.5061305Z   type: 'test'
+2026-12-11T11:43:44.5061723Z   ...
+2026-12-11T11:43:44.5062880Z # Subtest: resync error history log captures newest 5 failures with sanitized messages, UTC timestamps, deduplication, and clearing
+2026-12-11T11:43:44.5064690Z ok 130 - resync error history log captures newest 5 failures with sanitized messages, UTC timestamps, deduplication, and clearing
+2026-12-11T11:43:44.5065749Z   ---
+2026-12-11T11:43:44.5066177Z   duration_ms: 1.540264
+2026-12-11T11:43:44.5067049Z   type: 'test'
+2026-12-11T11:43:44.5067523Z   ...
+2026-12-11T11:43:44.5068660Z # Subtest: parseAutoScrollPreference and shouldAutoScrollToLatestLog govern error log auto-scroll locking
+2026-12-11T11:43:44.5070126Z ok 131 - parseAutoScrollPreference and shouldAutoScrollToLatestLog govern error log auto-scroll locking
+2026-12-11T11:43:44.5071030Z   ---
+2026-12-11T11:43:44.5071455Z   duration_ms: 0.406737
+2026-12-11T11:43:44.5071928Z   type: 'test'
+2026-12-11T11:43:44.5072350Z   ...
+2026-12-11T11:43:44.5073465Z # Subtest: CI test run metrics normalize safely, summarize pass/fail states, and synchronize with pipeline resyncs
+2026-12-11T11:43:44.5075193Z ok 132 - CI test run metrics normalize safely, summarize pass/fail states, and synchronize with pipeline resyncs
+2026-12-11T11:43:44.5076346Z   ---
+2026-12-11T11:43:44.5077006Z   duration_ms: 0.804898
+2026-12-11T11:43:44.5077549Z   type: 'test'
+2026-12-11T11:43:44.5077997Z   ...
+2026-12-11T11:43:44.5079296Z # Subtest: getPipelineHealthPulseSpec maps live sync and stability states to deterministic pulse cadence and tone
+2026-12-11T11:43:44.5081098Z ok 133 - getPipelineHealthPulseSpec maps live sync and stability states to deterministic pulse cadence and tone
+2026-12-11T11:43:44.5082190Z   ---
+2026-12-11T11:43:44.5082655Z   duration_ms: 0.29696
+2026-12-11T11:43:44.5083189Z   type: 'test'
+2026-12-11T11:43:44.5083612Z   ...
+2026-12-11T11:43:44.5084686Z # Subtest: formatExactTelemetryTimestamp formats exact UTC date/time with milliseconds and handles invalid input
+2026-12-11T11:43:44.5086493Z ok 134 - formatExactTelemetryTimestamp formats exact UTC date/time with milliseconds and handles invalid input
+2026-12-11T11:43:44.5087867Z   ---
+2026-12-11T11:43:44.5088395Z   duration_ms: 0.524339
+2026-12-11T11:43:44.5088986Z   type: 'test'
+2026-12-11T11:43:44.5089481Z   ...
+2026-12-11T11:43:44.5090597Z # Subtest: findNearestSparklineSampleIndex clamps pointer coordinates and snaps cleanly to nearest sample
+2026-12-11T11:43:44.5092424Z ok 135 - findNearestSparklineSampleIndex clamps pointer coordinates and snaps cleanly to nearest sample
+2026-12-11T11:43:44.5093570Z   ---
+2026-12-11T11:43:44.5094109Z   duration_ms: 0.213322
+2026-12-11T11:43:44.5094671Z   type: 'test'
+2026-12-11T11:43:44.5095180Z   ...
+2026-12-11T11:43:44.5096819Z # Subtest: computeSparklineEntryAnimationSpec provides smooth timings and disables motion when reduced-motion is preferred
+2026-12-11T11:43:44.5099019Z ok 136 - computeSparklineEntryAnimationSpec provides smooth timings and disables motion when reduced-motion is preferred
+2026-12-11T11:43:44.5100295Z   ---
+2026-12-11T11:43:44.5100847Z   duration_ms: 0.19664
+2026-12-11T11:43:44.5101444Z   type: 'test'
+2026-12-11T11:43:44.5101942Z   ...
+2026-12-11T11:43:44.5103856Z # Subtest: parseTelemetryStreamPreference, parseTelemetryStreamEvent, and mergeStreamedQuickActionsState enforce idempotent live stream sync
+2026-12-11T11:43:44.5106515Z ok 137 - parseTelemetryStreamPreference, parseTelemetryStreamEvent, and mergeStreamedQuickActionsState enforce idempotent live stream sync
+2026-12-11T11:43:44.5108148Z   ---
+2026-12-11T11:43:44.5108663Z   duration_ms: 0.741378
+2026-12-11T11:43:44.5109230Z   type: 'test'
+2026-12-11T11:43:44.5109772Z   ...
+2026-12-11T11:43:44.5111201Z # Subtest: resolveSparklineLiveGlowState resolves idle, live gold, alert copper, connecting, reconnecting, and reduced-motion glow states
+2026-12-11T11:43:44.5113491Z ok 138 - resolveSparklineLiveGlowState resolves idle, live gold, alert copper, connecting, reconnecting, and reduced-motion glow states
+2026-12-11T11:43:44.5114788Z   ---
+2026-12-11T11:43:44.5115255Z   duration_ms: 0.503329
+2026-12-11T11:43:44.5115820Z   type: 'test'
+2026-12-11T11:43:44.5116302Z   ...
+2026-12-11T11:43:44.5117649Z # Subtest: detectSpatialOverlaps identifies initial overlapping objects and clean verified gallery
+2026-12-11T11:43:44.5119413Z ok 139 - detectSpatialOverlaps identifies initial overlapping objects and clean verified gallery
+2026-12-11T11:43:44.5120475Z   ---
+2026-12-11T11:43:44.5121000Z   duration_ms: 2.019277
+2026-12-11T11:43:44.5121525Z   type: 'test'
+2026-12-11T11:43:44.5122009Z   ...
+2026-12-11T11:43:44.5123159Z # Subtest: solveLayoutToSpec iteratively resolves both initial and crowded presets to 100% spec match
+2026-12-11T11:43:44.5125095Z ok 140 - solveLayoutToSpec iteratively resolves both initial and crowded presets to 100% spec match
+2026-12-11T11:43:44.5126221Z   ---
+2026-12-11T11:43:44.5126837Z   duration_ms: 2.628676
+2026-12-11T11:43:44.5127410Z   type: 'test'
+2026-12-11T11:43:44.5127906Z   ...
+2026-12-11T11:43:44.5149351Z # Subtest: runIterativeLayoutStep keeps anchored Hero_Display_Plinth fixed while nudging overlapping objects
+2026-12-11T11:43:44.5152007Z ok 141 - runIterativeLayoutStep keeps anchored Hero_Display_Plinth fixed while nudging overlapping objects
+2026-12-11T11:43:44.5169580Z   ---
+2026-12-11T11:43:44.5177407Z   duration_ms: 0.370799
+2026-12-11T11:43:44.5178268Z   type: 'test'
+2026-12-11T11:43:44.5178708Z   ...
+2026-12-11T11:43:44.5179467Z # Subtest: generateBlenderPythonScript and parseBlenderScriptCoordinates round-trip edited coordinates
+2026-12-11T11:43:44.5180518Z ok 142 - generateBlenderPythonScript and parseBlenderScriptCoordinates round-trip edited coordinates
+2026-12-11T11:43:44.5181155Z   ---
+2026-12-11T11:43:44.5181471Z   duration_ms: 0.846817
+2026-12-11T11:43:44.5181812Z   type: 'test'
+2026-12-11T11:43:44.5182138Z   ...
+2026-12-11T11:43:44.5647283Z # Subtest: themeEngine
+2026-12-11T11:43:44.5652653Z     # Subtest: validates theme variants and defaults unknown values to obsidian
+2026-12-11T11:43:44.5654129Z     ok 1 - validates theme variants and defaults unknown values to obsidian
+2026-12-11T11:43:44.5655162Z       ---
+2026-12-11T11:43:44.5655848Z       duration_ms: 1.277929
+2026-12-11T11:43:44.5656581Z       type: 'test'
+2026-12-11T11:43:44.5657565Z       ...
+2026-12-11T11:43:44.5659108Z     # Subtest: toggles cleanly between obsidian and light-neutral
+2026-12-11T11:43:44.5660315Z     ok 2 - toggles cleanly between obsidian and light-neutral
+2026-12-11T11:43:44.5661202Z       ---
+2026-12-11T11:43:44.5661848Z       duration_ms: 0.196591
+2026-12-11T11:43:44.5662546Z       type: 'test'
+2026-12-11T11:43:44.5663183Z       ...
+2026-12-11T11:43:44.5668415Z     # Subtest: keeps identical CSS custom property keys across obsidian and light-neutral palettes
+2026-12-11T11:43:44.5671183Z     ok 3 - keeps identical CSS custom property keys across obsidian and light-neutral palettes
+2026-12-11T11:43:44.5672452Z       ---
+2026-12-11T11:43:44.5673104Z       duration_ms: 1.21449
+2026-12-11T11:43:44.5673820Z       type: 'test'
+2026-12-11T11:43:44.5674467Z       ...
+2026-12-11T11:43:44.5685304Z     # Subtest: dynamically updates all :root CSS variables, color-scheme, dataset, and classes
+2026-12-11T11:43:44.5687378Z     ok 4 - dynamically updates all :root CSS variables, color-scheme, dataset, and classes
+2026-12-11T11:43:44.5694970Z       ---
+2026-12-11T11:43:44.5695373Z       duration_ms: 0.664402
+2026-12-11T11:43:44.5696172Z       type: 'test'
+2026-12-11T11:43:44.5696527Z       ...
+2026-12-11T11:43:44.5697681Z     # Subtest: toggles 'theme-transition' on body when switching themes and cleans it up after the transition duration
+2026-12-11T11:43:44.5699167Z     ok 5 - toggles 'theme-transition' on body when switching themes and cleans it up after the transition duration
+2026-12-11T11:43:44.5700043Z       ---
+2026-12-11T11:43:44.5700398Z       duration_ms: 0.734525
+2026-12-11T11:43:44.5700799Z       type: 'test'
+2026-12-11T11:43:44.5701144Z       ...
+2026-12-11T11:43:44.5715355Z     # Subtest: returns cloned CSS variable maps to avoid mutating palette definitions
+2026-12-11T11:43:44.5720779Z     ok 6 - returns cloned CSS variable maps to avoid mutating palette definitions
+2026-12-11T11:43:44.5721762Z       ---
+2026-12-11T11:43:44.5722471Z       duration_ms: 0.289445
+2026-12-11T11:43:44.5723271Z       type: 'test'
+2026-12-11T11:43:44.5723922Z       ...
+2026-12-11T11:43:44.5724602Z     1..6
+2026-12-11T11:43:44.5725283Z ok 143 - themeEngine
+2026-12-11T11:43:44.5725948Z   ---
+2026-12-11T11:43:44.5726570Z   duration_ms: 5.956089
+2026-12-11T11:43:44.5727471Z   type: 'suite'
+2026-12-11T11:43:44.5728075Z   ...
+2026-12-11T11:43:44.7552604Z # Subtest: HF_STACK_PRESETS reference only valid Hugging Face ecosystem product IDs
+2026-12-11T11:43:44.7558182Z ok 144 - HF_STACK_PRESETS reference only valid Hugging Face ecosystem product IDs
+2026-12-11T11:43:44.7559231Z   ---
+2026-12-11T11:43:44.7559861Z   duration_ms: 1.328074
+2026-12-11T11:43:44.7560435Z   type: 'test'
+2026-12-11T11:43:44.7560960Z   ...
+2026-12-11T11:43:44.7562114Z # Subtest: searchCommandPaletteItems ranks exact tools, workspaces, and quick actions accurately
+2026-12-11T11:43:44.7563789Z ok 145 - searchCommandPaletteItems ranks exact tools, workspaces, and quick actions accurately
+2026-12-11T11:43:44.7564865Z   ---
+2026-12-11T11:43:44.7565439Z   duration_ms: 0.834363
+2026-12-11T11:43:44.7566065Z   type: 'test'
+2026-12-11T11:43:44.7566802Z   ...
+2026-12-11T11:43:44.7567727Z # Subtest: searchCommandPaletteItems filters accurately by kindFilter
+2026-12-11T11:43:44.7589966Z ok 146 - searchCommandPaletteItems filters accurately by kindFilter
+2026-12-11T11:43:44.7597884Z   ---
+2026-12-11T11:43:44.7598331Z   duration_ms: 23.966944
+2026-12-11T11:43:44.7599069Z   type: 'test'
+2026-12-11T11:43:44.7599833Z   ...
+2026-12-11T11:43:46.0109803Z # Subtest: createRequireAuth rejects missing, non-Bearer, and empty *** with 401 UNAUTHORIZED
+2026-12-11T11:43:46.0111562Z ok 147 - createRequireAuth rejects missing, non-Bearer, and empty *** with 401 UNAUTHORIZED
+2026-12-11T11:43:46.0112465Z   ---
+2026-12-11T11:43:46.0112848Z   duration_ms: 1.155308
+2026-12-11T11:43:46.0113278Z   type: 'test'
+2026-12-11T11:43:46.0113649Z   ...
+2026-12-11T11:43:46.0115015Z # Subtest: createRequireAuth verifies *** hydrates req.firebaseToken & req.authUser, and applies email/name fallbacks
+2026-12-11T11:43:46.0118008Z ok 148 - createRequireAuth verifies *** hydrates req.firebaseToken & req.authUser, and applies email/name fallbacks
+2026-12-11T11:43:46.0119084Z   ---
+2026-12-11T11:43:46.0119472Z   duration_ms: 0.838351
+2026-12-11T11:43:46.0119908Z   type: 'test'
+2026-12-11T11:43:46.0120276Z   ...
+2026-12-11T11:43:46.0124178Z # Subtest: createRequireAuth returns 401 INVALID_TOKEN when token verification fails
+2026-12-11T11:43:46.0125519Z ok 149 - createRequireAuth returns 401 INVALID_TOKEN when token verification fails
+2026-12-11T11:43:46.0130896Z   ---
+2026-12-11T11:43:46.0131372Z   duration_ms: 0.812441
+2026-12-11T11:43:46.0131900Z   type: 'test'
+2026-12-11T11:43:46.0132414Z   ...
+2026-12-11T11:43:46.0133462Z # Subtest: requireRole enforces 401 without user, 403 for disallowed roles, and passes allowed roles
+2026-12-11T11:43:46.0135087Z ok 150 - requireRole enforces 401 without user, 403 for disallowed roles, and passes allowed roles
+2026-12-11T11:43:46.0136166Z   ---
+2026-12-11T11:43:46.0137509Z   duration_ms: 0.258879
+2026-12-11T11:43:46.0138243Z   type: 'test'
+2026-12-11T11:43:46.0139148Z   ...
+2026-12-11T11:43:46.9198447Z # Subtest: QuickActionsController: validates PATCH updates, persists state across restarts, and streams SSE resync
+2026-12-11T11:43:46.9201173Z ok 151 - QuickActionsController: validates PATCH updates, persists state across restarts, and streams SSE resync
+2026-12-11T11:43:46.9202622Z   ---
+2026-12-11T11:43:46.9203150Z   duration_ms: 1228.598157
+2026-12-11T11:43:46.9203852Z   type: 'test'
+2026-12-11T11:43:46.9204415Z   ...
+2026-12-11T11:43:47.7338454Z # Subtest: QuickActionsController: GET /telemetry/stream delivers connected snapshot and live telemetry SSE frames
+2026-12-11T11:43:47.7348627Z ok 152 - QuickActionsController: GET /telemetry/stream delivers connected snapshot and live telemetry SSE frames
+2026-12-11T11:43:47.7364031Z   ---
+2026-12-11T11:43:47.7364638Z   duration_ms: 815.441598
+2026-12-11T11:43:47.7365418Z   type: 'test'
+2026-12-11T11:43:47.7366110Z   ...
+2026-12-11T11:43:47.7470689Z # Subtest: QuickActionsController: enforces maxSubscribers cap with 503 and closes streams on shutdownSignal
+2026-12-11T11:43:47.7494022Z ok 153 - QuickActionsController: enforces maxSubscribers cap with 503 and closes streams on shutdownSignal
+2026-12-11T11:43:47.7501045Z   ---
+2026-12-11T11:43:47.7501608Z   duration_ms: 10.819645
+2026-12-11T11:43:47.7502361Z   type: 'test'
+2026-12-11T11:43:47.7503057Z   ...
+2026-12-11T11:43:47.7921799Z # Subtest: DashboardMigrationController: supports stage cutover, work-item updates, workflow checks, and reset
+2026-12-11T11:43:47.7988732Z ok 154 - DashboardMigrationController: supports stage cutover, work-item updates, workflow checks, and reset
+2026-12-11T11:43:47.8017541Z   ---
+2026-12-11T11:43:47.8067645Z   duration_ms: 40.790859
+2026-12-11T11:43:47.8068527Z   type: 'test'
+2026-12-11T11:43:47.8092257Z   ...
+2026-12-11T11:43:47.8365750Z # Subtest: DesignDocsController: scans repo services, enforces alignment gate on approval, and manages review comments
+2026-12-11T11:43:47.8403696Z ok 155 - DesignDocsController: scans repo services, enforces alignment gate on approval, and manages review comments
+2026-12-11T11:43:47.8427505Z   ---
+2026-12-11T11:43:47.8457505Z   duration_ms: 49.432258
+2026-12-11T11:43:47.8458276Z   type: 'test'
+2026-12-11T11:43:47.8477698Z   ...
+2026-12-11T11:43:47.8588915Z # Subtest: HfEcosystemController & 404 handler: validates, deduplicates, persists, and resets stack selections
+2026-12-11T11:43:47.8618351Z ok 156 - HfEcosystemController & 404 handler: validates, deduplicates, persists, and resets stack selections
+2026-12-11T11:43:47.8647409Z   ---
+2026-12-11T11:43:47.8648192Z   duration_ms: 23.543398
+2026-12-11T11:43:47.8654009Z   type: 'test'
+2026-12-11T11:43:47.8654662Z   ...
+2026-12-11T11:43:47.8770728Z # Subtest: BlueprintAnalysisController: validates payload, analyzes missing/low/adequate coverage via Gemini JSON client, and propagates errors
+2026-12-11T11:43:47.8792147Z ok 157 - BlueprintAnalysisController: validates payload, analyzes missing/low/adequate coverage via Gemini JSON client, and propagates errors
+2026-12-11T11:43:47.8817353Z   ---
+2026-12-11T11:43:47.8847390Z   duration_ms: 18.599011
+2026-12-11T11:43:47.8877334Z   type: 'test'
+2026-12-11T11:43:47.8877989Z   ...
+2026-12-11T11:43:47.9102047Z # Subtest: BlueprintAnalysisController: auto-fix-coverage appends Gemini unit tests and run-tests executes verified suites
+2026-12-11T11:43:47.9148424Z ok 158 - BlueprintAnalysisController: auto-fix-coverage appends Gemini unit tests and run-tests executes verified suites
+2026-12-11T11:43:47.9150008Z   ---
+2026-12-11T11:43:47.9177462Z   duration_ms: 30.910207
+2026-12-11T11:43:47.9207346Z   type: 'test'
+2026-12-11T11:43:47.9208014Z   ...
+2026-12-11T11:43:47.9268911Z # Subtest: BlueprintAnalysisController: suggest-scenarios validates payload, returns deduplicated edge cases, and propagates upstream errors
+2026-12-11T11:43:47.9272824Z ok 159 - BlueprintAnalysisController: suggest-scenarios validates payload, returns deduplicated edge cases, and propagates upstream errors
+2026-12-11T11:43:47.9274496Z   ---
+2026-12-11T11:43:47.9275464Z   duration_ms: 17.869696
+2026-12-11T11:43:47.9276154Z   type: 'test'
+2026-12-11T11:43:47.9276953Z   ...
+2026-12-11T11:43:47.9417217Z # Subtest: BlueprintAnalysisController: runs analyze-node, auto-fix-coverage, suggest-scenarios, and run-tests completely keyless when GEMINI_API_KEY is unset
+2026-12-11T11:43:47.9427362Z ok 160 - BlueprintAnalysisController: runs analyze-node, auto-fix-coverage, suggest-scenarios, and run-tests completely keyless when GEMINI_API_KEY is unset
+2026-12-11T11:43:47.9429116Z   ---
+2026-12-11T11:43:47.9429738Z   duration_ms: 17.296595
+2026-12-11T11:43:47.9430418Z   type: 'test'
+2026-12-11T11:43:47.9431017Z   ...
+2026-12-11T11:43:47.9728118Z # Subtest: createAiAssistantRouter HTTP integration
+2026-12-11T11:43:47.9747311Z     # Subtest: returns configuration status and free-tier model catalog on GET /status
+2026-12-11T11:43:47.9748960Z     ok 1 - returns configuration status and free-tier model catalog on GET /status
+2026-12-11T11:43:47.9750113Z       ---
+2026-12-11T11:43:47.9750787Z       duration_ms: 53.749628
+2026-12-11T11:43:47.9751516Z       type: 'test'
+2026-12-11T11:43:47.9752141Z       ...
+2026-12-11T11:43:47.9753224Z     # Subtest: validates, routes models by action, and maps Gemini errors on POST /design-doc
+2026-12-11T11:43:47.9754682Z     ok 2 - validates, routes models by action, and maps Gemini errors on POST /design-doc
+2026-12-11T11:43:47.9755671Z       ---
+2026-12-11T11:43:47.9756216Z       duration_ms: 50.931974
+2026-12-11T11:43:47.9757040Z       type: 'test'
+2026-12-11T11:43:47.9757779Z       ...
+2026-12-11T11:43:47.9758949Z     # Subtest: validates payload, caps recommendedActions to 5, and handles errors on POST /diagnose-pipeline
+2026-12-11T11:43:47.9760682Z     ok 3 - validates payload, caps recommendedActions to 5, and handles errors on POST /diagnose-pipeline
+2026-12-11T11:43:47.9761834Z       ---
+2026-12-11T11:43:47.9762401Z       duration_ms: 13.15346
+2026-12-11T11:43:47.9763072Z       type: 'test'
+2026-12-11T11:43:47.9763627Z       ...
+2026-12-11T11:43:47.9764717Z     # Subtest: filters unknown ecosystem IDs and sanitizes Hub model IDs on POST /recommend-stack
+2026-12-11T11:43:47.9766137Z     ok 4 - filters unknown ecosystem IDs and sanitizes Hub model IDs on POST /recommend-stack
+2026-12-11T11:43:47.9767268Z       ---
+2026-12-11T11:43:47.9767809Z       duration_ms: 17.710211
+2026-12-11T11:43:47.9768454Z       type: 'test'
+2026-12-11T11:43:47.9768980Z       ...
+2026-12-11T11:43:47.9770021Z     # Subtest: streams dual-model SSE events including partial model-error recovery on POST /compare-stream
+2026-12-11T11:43:47.9773242Z     ok 5 - streams dual-model SSE events including partial model-error recovery on POST /compare-stream
+2026-12-11T11:43:47.9774412Z       ---
+2026-12-11T11:43:47.9775025Z       duration_ms: 287.80626
+2026-12-11T11:43:47.9775707Z       type: 'test'
+2026-12-11T11:43:47.9776315Z       ...
+2026-12-11T11:43:47.9777665Z     # Subtest: handles model routing, title mapping, and validation on POST /ops-triage and POST /quiz-tutor
+2026-12-11T11:43:47.9779342Z     ok 6 - handles model routing, title mapping, and validation on POST /ops-triage and POST /quiz-tutor
+2026-12-11T11:43:47.9780466Z       ---
+2026-12-11T11:43:47.9781088Z       duration_ms: 22.295202
+2026-12-11T11:43:47.9781790Z       type: 'test'
+2026-12-11T11:43:47.9782406Z       ...
+2026-12-11T11:43:47.9783365Z     # Subtest: runs all /api/ai/* endpoints keyless (200 OK) when GEMINI_API_KEY is unset
+2026-12-11T11:43:47.9784622Z     ok 7 - runs all /api/ai/* endpoints keyless (200 OK) when GEMINI_API_KEY is unset
+2026-12-11T11:43:47.9785591Z       ---
+2026-12-11T11:43:47.9786186Z       duration_ms: 291.567712
+2026-12-11T11:43:47.9787268Z       type: 'test'
+2026-12-11T11:43:47.9787955Z       ...
+2026-12-11T11:43:47.9788503Z     1..7
+2026-12-11T11:43:47.9789305Z ok 161 - createAiAssistantRouter HTTP integration
+2026-12-11T11:43:47.9790062Z   ---
+2026-12-11T11:43:47.9791005Z   duration_ms: 739.06411
+2026-12-11T11:43:47.9791641Z   type: 'suite'
+2026-12-11T11:43:47.9792166Z   ...
+2026-12-11T11:43:47.9793527Z # HF Design Controller unexpected error: Error: DB connection timed out
+2026-12-11T11:43:47.9795664Z #     at TestContext.<anonymous> (/home/runner/work/Hugging-Face-Land/Hugging-Face-Land/src/server/controllers/serverControllers.integration.test.ts:772:23)
+2026-12-11T11:43:47.9797888Z #     at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+2026-12-11T11:43:47.9799260Z #     at async Test.run (node:internal/test_runner/test:1054:7)
+2026-12-11T11:43:47.9800259Z #     at async Promise.all (index 0)
+2026-12-11T11:43:47.9801320Z #     at async Suite.run (node:internal/test_runner/test:1442:7)
+2026-12-11T11:43:47.9802605Z #     at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+2026-12-11T11:43:47.9803921Z # HF Design Controller unexpected error: raw-non-error-throw
+2026-12-11T11:43:47.9804998Z # Subtest: createHfDesignRouter HTTP integration
+2026-12-11T11:43:47.9806418Z     # Subtest: serves public showcase, authenticated workspace, CRUD routes, RBAC, ID validation, and error envelopes
+2026-12-11T11:43:47.9808425Z     ok 1 - serves public showcase, authenticated workspace, CRUD routes, RBAC, ID validation, and error envelopes
+2026-12-11T11:43:47.9809618Z       ---
+2026-12-11T11:43:47.9810240Z       duration_ms: 47.995118
+2026-12-11T11:43:47.9810891Z       type: 'test'
+2026-12-11T11:43:47.9811522Z       ...
+2026-12-11T11:43:47.9812115Z     1..1
+2026-12-11T11:43:47.9812881Z ok 162 - createHfDesignRouter HTTP integration
+2026-12-11T11:43:47.9813880Z   ---
+2026-12-11T11:43:47.9814604Z   duration_ms: 48.292295
+2026-12-11T11:43:47.9815409Z   type: 'suite'
+2026-12-11T11:43:47.9815975Z   ...
+2026-12-11T11:43:47.9816866Z # Subtest: createHfLiveHubRouter HTTP integration
+2026-12-11T11:43:47.9818269Z     # Subtest: validates query params, normalizes models, caches hits, honors refresh=1, and forwards HF_TOKEN
+2026-12-11T11:43:47.9819941Z     ok 1 - validates query params, normalizes models, caches hits, honors refresh=1, and forwards HF_TOKEN
+2026-12-11T11:43:47.9821082Z       ---
+2026-12-11T11:43:47.9821709Z       duration_ms: 10.442279
+2026-12-11T11:43:47.9822412Z       type: 'test'
+2026-12-11T11:43:47.9822997Z       ...
+2026-12-11T11:43:47.9824224Z     # Subtest: handles datasets, spaces sort remap (downloads->likes), papers search/sort/limit, and 502 upstream errors
+2026-12-11T11:43:47.9826249Z     ok 2 - handles datasets, spaces sort remap (downloads->likes), papers search/sort/limit, and 502 upstream errors
+2026-12-11T11:43:47.9853824Z       ---
+2026-12-11T11:43:47.9854476Z       duration_ms: 17.554362
+2026-12-11T11:43:47.9855149Z       type: 'test'
+2026-12-11T11:43:47.9855735Z       ...
+2026-12-11T11:43:47.9857210Z     # Subtest: validates toolId, resolves mapped Hub query, and maps network errors to 502 on GET /tool/:toolId
+2026-12-11T11:43:47.9858913Z     ok 3 - validates toolId, resolves mapped Hub query, and maps network errors to 502 on GET /tool/:toolId
+2026-12-11T11:43:47.9867613Z       ---
+2026-12-11T11:43:47.9868193Z       duration_ms: 6.283899
+2026-12-11T11:43:47.9868845Z       type: 'test'
+2026-12-11T11:43:47.9869400Z       ...
+2026-12-11T11:43:47.9870155Z     1..3
+2026-12-11T11:43:47.9870886Z ok 163 - createHfLiveHubRouter HTTP integration
+2026-12-11T11:43:47.9871628Z   ---
+2026-12-11T11:43:47.9872139Z   duration_ms: 34.588344
+2026-12-11T11:43:47.9872772Z   type: 'suite'
+2026-12-11T11:43:47.9873272Z   ...
+2026-12-11T11:43:47.9874290Z # [apiErrorHandler] Unhandled error (requestId=req-500): SELECT * FROM secret_table failed
+2026-12-11T11:43:47.9875904Z # Subtest: requestContextAndSecurityHeaders sets tracing and safe headers without X-Frame-Options
+2026-12-11T11:43:47.9877734Z ok 164 - requestContextAndSecurityHeaders sets tracing and safe headers without X-Frame-Options
+2026-12-11T11:43:47.9878281Z   ---
+2026-12-11T11:43:47.9878501Z   duration_ms: 1.417692
+2026-12-11T11:43:47.9878735Z   type: 'test'
+2026-12-11T11:43:47.9878929Z   ...
+2026-12-11T11:43:47.9879636Z # Subtest: createSlidingWindowRateLimiter enforces limit and resets after window expires
+2026-12-11T11:43:47.9880537Z ok 165 - createSlidingWindowRateLimiter enforces limit and resets after window expires
+2026-12-11T11:43:47.9880976Z   ---
+2026-12-11T11:43:47.9881180Z   duration_ms: 0.579483
+2026-12-11T11:43:47.9881407Z   type: 'test'
+2026-12-11T11:43:47.9881602Z   ...
+2026-12-11T11:43:47.9881962Z # Subtest: apiNotFoundHandler returns structured 404 JSON envelope
+2026-12-11T11:43:47.9882497Z ok 166 - apiNotFoundHandler returns structured 404 JSON envelope
+2026-12-11T11:43:47.9882839Z   ---
+2026-12-11T11:43:47.9883026Z   duration_ms: 0.712303
+2026-12-11T11:43:47.9883251Z   type: 'test'
+2026-12-11T11:43:47.9883440Z   ...
+2026-12-11T11:43:47.9883891Z # Subtest: apiErrorHandler maps malformed JSON to 400 and sanitizes unexpected 500 errors
+2026-12-11T11:43:47.9884582Z ok 167 - apiErrorHandler maps malformed JSON to 400 and sanitizes unexpected 500 errors
+2026-12-11T11:43:47.9884998Z   ---
+2026-12-11T11:43:47.9885194Z   duration_ms: 0.950513
+2026-12-11T11:43:47.9885413Z   type: 'test'
+2026-12-11T11:43:47.9885613Z   ...
+2026-12-11T11:43:47.9886073Z # Subtest: selectPreferredEncoding negotiates brotli, gzip, and q=0 exclusions accurately
+2026-12-11T11:43:47.9887099Z ok 168 - selectPreferredEncoding negotiates brotli, gzip, and q=0 exclusions accurately
+2026-12-11T11:43:47.9887551Z   ---
+2026-12-11T11:43:47.9887748Z   duration_ms: 0.397119
+2026-12-11T11:43:47.9887969Z   type: 'test'
+2026-12-11T11:43:47.9888166Z   ...
+2026-12-11T11:43:47.9888727Z # Subtest: createResponseCompressionMiddleware compresses large JSON while bypassing SSE and tiny responses
+2026-12-11T11:43:47.9889619Z ok 169 - createResponseCompressionMiddleware compresses large JSON while bypassing SSE and tiny responses
+2026-12-11T11:43:47.9890138Z   ---
+2026-12-11T11:43:47.9890331Z   duration_ms: 49.508131
+2026-12-11T11:43:47.9890559Z   type: 'test'
+2026-12-11T11:43:47.9890750Z   ...
+2026-12-11T11:43:47.9891192Z # Subtest: isGeminiConfigured and getGeminiClient validate env key and cache by key
+2026-12-11T11:43:47.9891844Z ok 170 - isGeminiConfigured and getGeminiClient validate env key and cache by key
+2026-12-11T11:43:47.9892249Z   ---
+2026-12-11T11:43:47.9892441Z   duration_ms: 3.0165
+2026-12-11T11:43:47.9892658Z   type: 'test'
+2026-12-11T11:43:47.9892845Z   ...
+2026-12-11T11:43:47.9893401Z # Subtest: generateFreeText enforces model allowlist, thinking config, transient retry, and empty-output guard
+2026-12-11T11:43:47.9894267Z ok 171 - generateFreeText enforces model allowlist, thinking config, transient retry, and empty-output guard
+2026-12-11T11:43:47.9894762Z   ---
+2026-12-11T11:43:47.9894953Z   duration_ms: 1.309151
+2026-12-11T11:43:47.9895172Z   type: 'test'
+2026-12-11T11:43:47.9895356Z   ...
+2026-12-11T11:43:47.9895909Z # Subtest: generateFreeJson validates allowlist, sends JSON schema config, parses JSON, and rejects empty output
+2026-12-11T11:43:47.9897006Z ok 172 - generateFreeJson validates allowlist, sends JSON schema config, parses JSON, and rejects empty output
+2026-12-11T11:43:47.9897810Z   ---
+2026-12-11T11:43:47.9898161Z   duration_ms: 1.777346
+2026-12-11T11:43:47.9898523Z   type: 'test'
+2026-12-11T11:43:47.9898838Z   ...
+2026-12-11T11:43:47.9899831Z # Subtest: streamFreeModel emits deltas, reports token metrics, falls back to char estimate, and validates allowlist
+2026-12-11T11:43:47.9901426Z ok 173 - streamFreeModel emits deltas, reports token metrics, falls back to char estimate, and validates allowlist
+2026-12-11T11:43:47.9902093Z   ---
+2026-12-11T11:43:47.9902288Z   duration_ms: 1.252295
+2026-12-11T11:43:47.9902519Z   type: 'test'
+2026-12-11T11:43:47.9902811Z   ...
+2026-12-11T11:43:47.9903469Z # Subtest: getPublicShowcase returns unauthenticated showcase and getWorkspaceForUser bootstraps org projects
+2026-12-11T11:43:47.9904356Z ok 174 - getPublicShowcase returns unauthenticated showcase and getWorkspaceForUser bootstraps org projects
+2026-12-11T11:43:47.9905030Z   ---
+2026-12-11T11:43:47.9905336Z   duration_ms: 1.435829
+2026-12-11T11:43:47.9905937Z   type: 'test'
+2026-12-11T11:43:47.9906290Z   ...
+2026-12-11T11:43:47.9907495Z # Subtest: viewer accounts are blocked with 403 FORBIDDEN on project and feature mutations
+2026-12-11T11:43:47.9908739Z ok 175 - viewer accounts are blocked with 403 FORBIDDEN on project and feature mutations
+2026-12-11T11:43:47.9909479Z   ---
+2026-12-11T11:43:47.9909810Z   duration_ms: 1.153326
+2026-12-11T11:43:47.9910198Z   type: 'test'
+2026-12-11T11:43:47.9910542Z   ...
+2026-12-11T11:43:47.9911287Z # Subtest: createProject generates a slugified suffix and delegates with org scope
+2026-12-11T11:43:47.9912432Z ok 176 - createProject generates a slugified suffix and delegates with org scope
+2026-12-11T11:43:47.9913141Z   ---
+2026-12-11T11:43:47.9913461Z   duration_ms: 0.659964
+2026-12-11T11:43:47.9913842Z   type: 'test'
+2026-12-11T11:43:47.9914172Z   ...
+2026-12-11T11:43:47.9915199Z # Subtest: updateProject enforces 404 for missing projects and 409 INCOMPLETE_DESIGN_SPEC when publishing without features
+2026-12-11T11:43:47.9917135Z ok 177 - updateProject enforces 404 for missing projects and 409 INCOMPLETE_DESIGN_SPEC when publishing without features
+2026-12-11T11:43:47.9918089Z   ---
+2026-12-11T11:43:47.9918427Z   duration_ms: 0.521594
+2026-12-11T11:43:47.9918813Z   type: 'test'
+2026-12-11T11:43:47.9919139Z   ...
+2026-12-11T11:43:47.9920027Z # Subtest: deleteProject, feature mutations, and addReviewNote enforce 404 and review approval RBAC
+2026-12-11T11:43:47.9921453Z ok 178 - deleteProject, feature mutations, and addReviewNote enforce 404 and review approval RBAC
+2026-12-11T11:43:47.9922280Z   ---
+2026-12-11T11:43:47.9922621Z   duration_ms: 1.004554
+2026-12-11T11:43:47.9923010Z   type: 'test'
+2026-12-11T11:43:47.9923346Z   ...
+2026-12-11T11:43:47.9924647Z # [workspaceStateStore] Failed reading quick-actions; falling back to defaults: Expected property name or '}' in JSON at position 1 (line 1 column 2)
+2026-12-11T11:43:47.9925744Z # [workspaceStateStore] Validation failed for quick-actions; using defaults.
+2026-12-11T11:43:47.9926401Z # Subtest: workspaceStateStore persists and reloads namespace state atomically
+2026-12-11T11:43:47.9927336Z ok 179 - workspaceStateStore persists and reloads namespace state atomically
+2026-12-11T11:43:47.9927740Z   ---
+2026-12-11T11:43:47.9927940Z   duration_ms: 4.363148
+2026-12-11T11:43:47.9928168Z   type: 'test'
+2026-12-11T11:43:47.9928361Z   ...
+2026-12-11T11:43:47.9928810Z # Subtest: workspaceStateStore falls back cleanly on corrupt JSON or failed validation
+2026-12-11T11:43:47.9929487Z ok 180 - workspaceStateStore falls back cleanly on corrupt JSON or failed validation
+2026-12-11T11:43:47.9929909Z   ---
+2026-12-11T11:43:47.9930102Z   duration_ms: 4.154216
+2026-12-11T11:43:47.9930324Z   type: 'test'
+2026-12-11T11:43:47.9930520Z   ...
+2026-12-11T11:43:47.9930940Z # Subtest: resolveSafeNamespaceFile blocks path traversal and unknown namespaces
+2026-12-11T11:43:47.9931577Z ok 181 - resolveSafeNamespaceFile blocks path traversal and unknown namespaces
+2026-12-11T11:43:47.9931992Z   ---
+2026-12-11T11:43:47.9932181Z   duration_ms: 0.846184
+2026-12-11T11:43:47.9932394Z   type: 'test'
+2026-12-11T11:43:47.9932590Z   ...
+2026-12-11T11:43:48.0056993Z # Subtest: CreateHfProjectSchema validates valid HF repo IDs and rejects invalid formats
+2026-12-11T11:43:48.0059017Z ok 182 - CreateHfProjectSchema validates valid HF repo IDs and rejects invalid formats
+2026-12-11T11:43:48.0060194Z   ---
+2026-12-11T11:43:48.0060697Z   duration_ms: 5.175212
+2026-12-11T11:43:48.0061105Z   type: 'test'
+2026-12-11T11:43:48.0061443Z   ...
+2026-12-11T11:43:48.0070050Z # Subtest: computeDesignReadiness weights P0 features higher and reaches 100% when all verified
+2026-12-11T11:43:48.0081832Z ok 183 - computeDesignReadiness weights P0 features higher and reaches 100% when all verified
+2026-12-11T11:43:48.0083040Z   ---
+2026-12-11T11:43:48.0083918Z   duration_ms: 0.30206
+2026-12-11T11:43:48.0084345Z   type: 'test'
+2026-12-11T11:43:48.0084682Z   ...
+2026-12-11T11:43:48.0085745Z # Subtest: generateHfModelCardMarkdown emits valid YAML frontmatter and feature checklist
+2026-12-11T11:43:48.0087260Z ok 184 - generateHfModelCardMarkdown emits valid YAML frontmatter and feature checklist
+2026-12-11T11:43:48.0088458Z   ---
+2026-12-11T11:43:48.0088838Z   duration_ms: 0.522536
+2026-12-11T11:43:48.0089310Z   type: 'test'
+2026-12-11T11:43:48.0089699Z   ...
+2026-12-11T11:43:48.0090509Z # Subtest: RBAC role helper and feature schema enforce strict boundaries
+2026-12-11T11:43:48.0091702Z ok 185 - RBAC role helper and feature schema enforce strict boundaries
+2026-12-11T11:43:48.0092418Z   ---
+2026-12-11T11:43:48.0092654Z   duration_ms: 1.331191
+2026-12-11T11:43:48.0092892Z   type: 'test'
+2026-12-11T11:43:48.0093171Z   ...
+2026-12-11T11:43:48.2623546Z # Subtest: Gemini worker client and error handling
+2026-12-11T11:43:48.2626170Z     # Subtest: throws when GEMINI_API_KEY is missing instead of returning fake output
+2026-12-11T11:43:48.2627583Z     ok 1 - throws when GEMINI_API_KEY is missing instead of returning fake output
+2026-12-11T11:43:48.2628374Z       ---
+2026-12-11T11:43:48.2628780Z       duration_ms: 0.92824
+2026-12-11T11:43:48.2629268Z       type: 'test'
+2026-12-11T11:43:48.2629663Z       ...
+2026-12-11T11:43:48.2630594Z     # Subtest: accepts only active Gemini worker models and rejects deprecated models
+2026-12-11T11:43:48.2632444Z     ok 2 - accepts only active Gemini worker models and rejects deprecated models
+2026-12-11T11:43:48.2633407Z       ---
+2026-12-11T11:43:48.2633940Z       duration_ms: 0.565918
+2026-12-11T11:43:48.2634566Z       type: 'test'
+2026-12-11T11:43:48.2635024Z       ...
+2026-12-11T11:43:48.2635845Z     # Subtest: classifies Gemini errors into actionable HTTP status codes
+2026-12-11T11:43:48.2637138Z     ok 3 - classifies Gemini errors into actionable HTTP status codes
+2026-12-11T11:43:48.2637873Z       ---
+2026-12-11T11:43:48.2638301Z       duration_ms: 0.337586
+2026-12-11T11:43:48.2638817Z       type: 'test'
+2026-12-11T11:43:48.2661708Z       ...
+2026-12-11T11:43:48.2662139Z     1..3
+2026-12-11T11:43:48.2662732Z ok 186 - Gemini worker client and error handling
+2026-12-11T11:43:48.2663302Z   ---
+2026-12-11T11:43:48.2663681Z   duration_ms: 2.805972
+2026-12-11T11:43:48.2664127Z   type: 'suite'
+2026-12-11T11:43:48.2664507Z   ...
+2026-12-11T11:43:48.2695176Z # Subtest: GeminiWorkflowRunner
+2026-12-11T11:43:48.2696900Z     # Subtest: executes all 4 Gemini workflow steps and completes after user approval
+2026-12-11T11:43:48.2698337Z     ok 1 - executes all 4 Gemini workflow steps and completes after user approval
+2026-12-11T11:43:48.2699046Z       ---
+2026-12-11T11:43:48.2699426Z       duration_ms: 11.256352
+2026-12-11T11:43:48.2699695Z       type: 'test'
+2026-12-11T11:43:48.2699904Z       ...
+2026-12-11T11:43:48.2807710Z     # Subtest: records rejected status when reviewer rejects approval
+2026-12-11T11:43:48.2809349Z     ok 2 - records rejected status when reviewer rejects approval
+2026-12-11T11:43:48.2810023Z       ---
+2026-12-11T11:43:48.2810432Z       duration_ms: 10.664396
+2026-12-11T11:43:48.2810973Z       type: 'test'
+2026-12-11T11:43:48.2811327Z       ...
+2026-12-11T11:43:48.2811910Z     # Subtest: propagates Gemini step errors without masking failures
+2026-12-11T11:43:48.2812766Z     ok 3 - propagates Gemini step errors without masking failures
+2026-12-11T11:43:48.2813363Z       ---
+2026-12-11T11:43:48.2813736Z       duration_ms: 0.483242
+2026-12-11T11:43:48.2814155Z       type: 'test'
+2026-12-11T11:43:48.2814505Z       ...
+2026-12-11T11:43:48.3355540Z     # Subtest: marks workflow as error when approval wait times out
+2026-12-11T11:43:48.3358235Z     ok 4 - marks workflow as error when approval wait times out
+2026-12-11T11:43:48.3359108Z       ---
+2026-12-11T11:43:48.3359670Z       duration_ms: 25.626948
+2026-12-11T11:43:48.3360515Z       type: 'test'
+2026-12-11T11:43:48.3361173Z       ...
+2026-12-11T11:43:48.3361512Z     1..4
+2026-12-11T11:43:48.3361885Z ok 187 - GeminiWorkflowRunner
+2026-12-11T11:43:48.3362410Z   ---
+2026-12-11T11:43:48.3362736Z   duration_ms: 48.786491
+2026-12-11T11:43:48.3363257Z   type: 'suite'
+2026-12-11T11:43:48.3363474Z   ...
+2026-12-11T11:43:48.3364683Z # Subtest: createGeminiWorker HTTP & SSE handler
+2026-12-11T11:43:48.3365863Z     # Subtest: serves health, workflow lifecycle, and live SSE stream over standard Web APIs
+2026-12-11T11:43:48.3367574Z     ok 1 - serves health, workflow lifecycle, and live SSE stream over standard Web APIs
+2026-12-11T11:43:48.3368301Z       ---
+2026-12-11T11:43:48.3368582Z       duration_ms: 21.639877
+2026-12-11T11:43:48.3368828Z       type: 'test'
+2026-12-11T11:43:48.3369028Z       ...
+2026-12-11T11:43:48.3370485Z     # Subtest: returns proper HTTP errors for invalid routes, missing IDs, malformed JSON, and cleans up canceled SSE streams
+2026-12-11T11:43:48.3372018Z     ok 2 - returns proper HTTP errors for invalid routes, missing IDs, malformed JSON, and cleans up canceled SSE streams
+2026-12-11T11:43:48.3372674Z       ---
+2026-12-11T11:43:48.3372879Z       duration_ms: 6.533122
+2026-12-11T11:43:48.3373281Z       type: 'test'
+2026-12-11T11:43:48.3373636Z       ...
+2026-12-11T11:43:48.3373944Z     1..2
+2026-12-11T11:43:48.3397108Z ok 188 - createGeminiWorker HTTP & SSE handler
+2026-12-11T11:43:48.3397802Z   ---
+2026-12-11T11:43:48.3398236Z   duration_ms: 28.508493
+2026-12-11T11:43:48.3398732Z   type: 'suite'
+2026-12-11T11:43:48.3399161Z   ...
+2026-12-11T11:43:48.3552854Z 1..188
+2026-12-11T11:43:48.3553583Z # tests 215
+2026-12-11T11:43:48.3554173Z # suites 8
+2026-12-11T11:43:48.3554756Z # pass 215
+2026-12-11T11:43:48.3555091Z # fail 0
+2026-12-11T11:43:48.3555411Z # cancelled 0
+2026-12-11T11:43:48.3555757Z # skipped 0
+2026-12-11T11:43:48.3556078Z # todo 0
+2026-12-11T11:43:48.3556465Z # duration_ms 6707.86576
+2026-12-11T11:43:48.3829267Z ##[group]Run TEST_TOTAL=$(grep -E '^# tests ' /tmp/test-output.log 2>/dev/null | tail -n 1 | awk '{print $3}' || echo "n/a")
+2026-12-11T11:43:48.3830741Z [36;1mTEST_TOTAL=$(grep -E '^# tests ' /tmp/test-output.log 2>/dev/null | tail -n 1 | awk '{print $3}' || echo "n/a")[0m
+2026-12-11T11:43:48.3832046Z [36;1mTEST_PASS=$(grep -E '^# pass ' /tmp/test-output.log 2>/dev/null | tail -n 1 | awk '{print $3}' || echo "n/a")[0m
+2026-12-11T11:43:48.3833219Z [36;1mTEST_FAIL=$(grep -E '^# fail ' /tmp/test-output.log 2>/dev/null | tail -n 1 | awk '{print $3}' || echo "n/a")[0m
+2026-12-11T11:43:48.3833721Z [36;1m{[0m
+2026-12-11T11:43:48.3833952Z [36;1m  echo "### Automated Unit Test Suite"[0m
+2026-12-11T11:43:48.3834247Z [36;1m  echo ""[0m
+2026-12-11T11:43:48.3834517Z [36;1m  echo "- **Runner**: Node 22 + \`tsx --test\`"[0m
+2026-12-11T11:43:48.3834963Z [36;1m  echo "- **Passed**: \`${TEST_PASS}/${TEST_TOTAL}\` (Failed: \`${TEST_FAIL}\`)"[0m
+2026-12-11T11:43:48.3835619Z [36;1m  echo "- **Result**: \`success\`"[0m
+2026-12-11T11:43:48.3836131Z [36;1m} >> "$GITHUB_STEP_SUMMARY"[0m
+2026-12-11T11:43:48.3878793Z shell: /usr/bin/bash -e {0}
+2026-12-11T11:43:48.3879236Z ##[endgroup]
+2026-12-11T11:43:48.4225733Z Post job cleanup.
+2026-12-11T11:43:48.4233011Z ##[start-action display=Cache Bun dependencies;id=__46fb42fe-45b6-45dc-bc86-c77a7ccf1a5e.__actions_cache]
+2026-12-11T11:43:48.4979283Z Post job cleanup.
+2026-12-11T11:43:48.7016315Z [command]/usr/bin/tar --posix -cf cache.tzst --exclude cache.tzst -P -C /home/runner/work/Hugging-Face-Land/Hugging-Face-Land --files-from manifest.txt --use-compress-program zstdmt
+2026-12-11T11:43:51.9936411Z Failed to save: Unable to reserve cache with key Linux-bun-a08e87df39cf9d9e560a851cadad7fd3f9680944a84856aca38c92a35f2228eb, another job may be creating this cache.
+2026-12-11T11:43:52.0217851Z ##[end-action id=__46fb42fe-45b6-45dc-bc86-c77a7ccf1a5e.__actions_cache;outcome=success;conclusion=success;duration_ms=3598]
+2026-12-11T11:43:52.0220945Z ##[start-action display=Setup Bun;id=__46fb42fe-45b6-45dc-bc86-c77a7ccf1a5e.__oven-sh_setup-bun]
+2026-12-11T11:43:52.0295919Z Post job cleanup.
+2026-12-11T11:43:52.2100960Z ##[end-action id=__46fb42fe-45b6-45dc-bc86-c77a7ccf1a5e.__oven-sh_setup-bun;outcome=success;conclusion=success;duration_ms=187]
+2026-12-11T11:43:52.2103665Z ##[start-action display=Setup Node.js;id=__46fb42fe-45b6-45dc-bc86-c77a7ccf1a5e.__actions_setup-node]
+2026-12-11T11:43:52.2152331Z Post job cleanup.
+2026-12-11T11:43:52.3534021Z ##[end-action id=__46fb42fe-45b6-45dc-bc86-c77a7ccf1a5e.__actions_setup-node;outcome=success;conclusion=success;duration_ms=142]
+2026-12-11T11:43:52.3607078Z Post job cleanup.
+2026-12-11T11:43:52.4479985Z [command]/usr/bin/git version
+2026-12-11T11:43:52.4521200Z git version 2.56.1
+2026-12-11T11:43:52.4560272Z Temporarily overriding HOME='/home/runner/work/_temp/91a78507-76bb-428a-ab42-01e0f6b64514' before making global git config changes
+2026-12-11T11:43:52.4561894Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-11T11:43:52.4566235Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Hugging-Face-Land/Hugging-Face-Land
+2026-12-11T11:43:52.4602449Z Removing SSH command configuration
+2026-12-11T11:43:52.4608985Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-11T11:43:52.4653405Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-11T11:43:52.4948687Z Removing HTTP extra header
+2026-12-11T11:43:52.4954993Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-11T11:43:52.4993892Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-11T11:43:52.5261007Z Removing includeIf entries pointing to credentials config files
+2026-12-11T11:43:52.5267953Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-11T11:43:52.5308572Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-11T11:43:52.5720750Z Cleaning up orphan processes

@@ -15,13 +15,18 @@ export function ThemeSwitcher({ theme, onChangeTheme }: ThemeSwitcherProps) {
 		>
 			{THEME_OPTIONS.map((option) => {
 				const active = theme === option.id;
-				const Icon = option.id === "obsidian" ? Moon : Sun;
+				const isDark = option.id === "obsidian";
+				const Icon = isDark ? Moon : Sun;
+				const plainLabel = isDark ? "Dark" : "Light";
+				const plainTitle = isDark
+					? "Switch to dark theme"
+					: "Switch to light theme";
 				return (
 					<button
 						key={option.id}
 						type="button"
 						aria-pressed={active}
-						title={option.description}
+						title={plainTitle}
 						onClick={() => onChangeTheme(option.id)}
 						className={`inline-flex items-center gap-1.5 px-2 sm:px-2.5 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0 outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-gold)] ${
 							active
@@ -39,7 +44,7 @@ export function ThemeSwitcher({ theme, onChangeTheme }: ThemeSwitcherProps) {
 							}`}
 							aria-hidden="true"
 						/>
-						<span className="sr-only sm:not-sr-only">{option.shortLabel}</span>
+						<span className="sr-only sm:not-sr-only">{plainLabel}</span>
 					</button>
 				);
 			})}

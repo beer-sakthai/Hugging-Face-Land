@@ -768,7 +768,9 @@ export function SpatialViewportCanvas({
 }: SpatialViewportCanvasProps) {
 	const canvasMountRef = useRef<HTMLDivElement | null>(null);
 	const onSelectRef = useRef(onSelectObject);
-	onSelectRef.current = onSelectObject;
+	useEffect(() => {
+		onSelectRef.current = onSelectObject;
+	}, [onSelectObject]);
 
 	const [hudOpen, setHudOpen] = useState(true);
 	const [showBounds, setShowBounds] = useState(true);
@@ -1216,15 +1218,6 @@ export function SpatialViewportCanvas({
 			setPreset,
 			resetCamera: () => setPreset("perspective"),
 		};
-
-		// Perform initial sync immediately so first frame has all props rendered
-		syncScene(
-			objects,
-			selectedObjectId,
-			overlapObjectIds,
-			conflictingObjectIds,
-			showBounds,
-		);
 
 		return () => {
 			disposed = true;

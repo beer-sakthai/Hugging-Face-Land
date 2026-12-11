@@ -1,0 +1,12 @@
+﻿2026-12-11T11:43:48.4846575Z Post job cleanup.
+2026-12-11T11:43:48.4850949Z ##[start-action display=Cache Bun dependencies;id=__5e3da8e7-a0f4-4ba3-a96c-e0fb7678db3a.__actions_cache]
+2026-12-11T11:43:48.5312380Z Post job cleanup.
+2026-12-11T11:43:48.6432480Z [command]/usr/bin/tar --posix -cf cache.tzst --exclude cache.tzst -P -C /home/runner/work/Hugging-Face-Land/Hugging-Face-Land --files-from manifest.txt --use-compress-program zstdmt
+2026-12-11T11:43:51.9659025Z Sent 0 of 235958597 (0.0%), 0.0 MBs/sec
+2026-12-11T11:43:52.9660182Z Sent 34632005 of 235958597 (14.7%), 16.5 MBs/sec
+2026-12-11T11:43:53.7316871Z Sent 235958597 of 235958597 (100.0%), 81.2 MBs/sec
+2026-12-11T11:43:54.0202386Z Cache saved with key: Linux-bun-a08e87df39cf9d9e560a851cadad7fd3f9680944a84856aca38c92a35f2228eb
+2026-12-11T11:43:54.0255812Z ##[end-action id=__5e3da8e7-a0f4-4ba3-a96c-e0fb7678db3a.__actions_cache;outcome=success;conclusion=success;duration_ms=5540]
+2026-12-11T11:43:54.0258441Z ##[start-action display=Setup Bun;id=__5e3da8e7-a0f4-4ba3-a96c-e0fb7678db3a.__oven-sh_setup-bun]
+2026-12-11T11:43:54.0311081Z Post job cleanup.
+2026-12-11T11:43:54.1472125Z ##[end-action id=__5e3da8e7-a0f4-4ba3-a96c-e0fb7678db3a.__oven-sh_setup-bun;outcome=success;conclusion=success;duration_ms=121]
