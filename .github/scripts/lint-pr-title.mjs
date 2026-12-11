@@ -17,9 +17,10 @@ export const ALLOWED_TYPES = [
 ];
 
 const CONVENTIONAL_PATTERN =
-	/^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([a-zA-Z0-9._/@ -]+\))?!?: (.+)$/;
+	/^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([a-zA-Z0-9._/@ -]+\))?!?: (.+)$/i;
 
-const AUTOMATED_GITHUB_PATTERN = /^(Revert ".+"|Merge .+)$/;
+const AUTOMATED_GITHUB_PATTERN = /^(Revert ".+"|Merge .+|Bump .+)$/i;
+const PLACEHOLDER_PATTERN = /^(wip|test|fix|update|temp|tmp|todo|\.+|-+)$/i;
 const BOT_AUTHORS = new Set([
 	"dependabot[bot]",
 	"app/dependabot",
@@ -27,24 +28,24 @@ const BOT_AUTHORS = new Set([
 	"app/renovate",
 	"github-actions[bot]",
 ]);
-const BOT_BUMP_PATTERN =
-	/^((chore|build|ci|fix)(\([a-zA-Z0-9._/@ -]+\))?:?\s+)?[Bb]ump\s+.+/;
 
 const MIN_SUBJECT_LENGTH = 3;
 const MAX_TITLE_LENGTH = 160;
 
 /**
- * Validates a Pull Request title against Conventional Commits while safely
- * allowing standard GitHub Revert/Merge titles and trusted bot dependency bumps.
+ * Validates a Pull Request title.
+ * - Passes Conventional Commits, automated GitHub/bot PRs, and clear descriptive titles.
+ * - Fails empty, placeholder, or overly short titles (or non-conventional titles when strict=true).
  *
  * @param {string} rawTitle
- * @param {{ author?: string }} [options]
+ * @param {{ author?: string; strict?: boolean }} [options]
  */
 export function validatePrTitle(rawTitle, options = {}) {
 	const title = String(rawTitle ?? "").trim();
 	const author = String(options.author ?? "")
 		.trim()
 		.toLowerCase();
+	const strict = Boolean(options.strict);
 
 	if (!title) {
 		return {
@@ -55,19 +56,29 @@ export function validatePrTitle(rawTitle, options = {}) {
 		};
 	}
 
-	if (AUTOMATED_GITHUB_PATTERN.test(title)) {
+	if (title.length < MIN_SUBJECT_LENGTH || PLACEHOLDER_PATTERN.test(title)) {
+		return {
+			valid: false,
+			reason: `The PR title "${title}" is too short or generic to describe the change.`,
+			suggestion:
+				"Use a short, clear title such as: feat: add menu theme colors or fix: resolve PR lint error",
+		};
+	}
+
+	if (BOT_AUTHORS.has(author) || AUTOMATED_GITHUB_PATTERN.test(title)) {
 		return {
 			valid: true,
 			type: "automated",
 			scope: null,
 			subject: title,
-			message: "Valid automated GitHub pull request title.",
+			message: "Accepted automated or bot pull request title.",
 		};
 	}
 
 	const match = CONVENTIONAL_PATTERN.exec(title);
 	if (match) {
-		const [, type, rawScope, rawSubject] = match;
+		const [, rawType, rawScope, rawSubject] = match;
+		const type = rawType.toLowerCase();
 		const subject = rawSubject.trim();
 		const scope = rawScope ? rawScope.slice(1, -1).trim() : null;
 
@@ -87,7 +98,7 @@ export function validatePrTitle(rawTitle, options = {}) {
 			};
 		}
 
-		if (title.length > MAX_TITLE_LENGTH && !BOT_AUTHORS.has(author)) {
+		if (title.length > MAX_TITLE_LENGTH) {
 			return {
 				valid: false,
 				reason: `The PR title is ${title.length} characters long (maximum is ${MAX_TITLE_LENGTH}).`,
@@ -100,47 +111,26 @@ export function validatePrTitle(rawTitle, options = {}) {
 			type,
 			scope,
 			subject,
-			message: `Valid PR title (${type}${scope ? `(${scope})` : ""}).`,
+			message: `Valid Conventional Commit PR title (${type}${scope ? `(${scope})` : ""}).`,
 		};
 	}
 
-	if (BOT_AUTHORS.has(author) && BOT_BUMP_PATTERN.test(title)) {
-		return {
-			valid: true,
-			type: "chore",
-			scope: "deps",
-			subject: title,
-			message: `Accepted trusted bot dependency update title from ${author}.`,
-		};
-	}
-
-	// Build a friendly, easy-to-understand diagnostic for common mistakes
-	const uppercaseTypeMatch =
-		/^([A-Z][a-zA-Z]+)(\([^)]*\))?!?: (.+)$/.exec(title);
-	if (uppercaseTypeMatch) {
-		const lowerType = uppercaseTypeMatch[1].toLowerCase();
-		if (ALLOWED_TYPES.includes(lowerType)) {
-			const scopePart = uppercaseTypeMatch[2] ?? "";
+	if (!strict) {
+		if (title.length > MAX_TITLE_LENGTH) {
 			return {
 				valid: false,
-				reason: `The prefix "${uppercaseTypeMatch[1]}" must be lowercase.`,
-				suggestion: `Change it to: ${lowerType}${scopePart}: ${uppercaseTypeMatch[3]}`,
+				reason: `The PR title is ${title.length} characters long (maximum is ${MAX_TITLE_LENGTH}).`,
+				suggestion: "Shorten the title and put extra details in the PR description.",
 			};
 		}
-	}
 
-	const missingColonSpaceMatch =
-		/^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([a-zA-Z0-9._/@ -]+\))?!?(?::([^\s].*)|\s+(.+))$/.exec(
-			title,
-		);
-	if (missingColonSpaceMatch) {
-		const [, type, scopePart = "", afterColon, afterSpace] =
-			missingColonSpaceMatch;
-		const rest = (afterColon ?? afterSpace ?? "").trim();
 		return {
-			valid: false,
-			reason: `Missing ": " (colon followed by a space) after "${type}${scopePart}".`,
-			suggestion: `Change it to: ${type}${scopePart}: ${rest}`,
+			valid: true,
+			type: "descriptive",
+			scope: null,
+			subject: title,
+			notice: `Tip: you can also use Conventional Commit format like "feat: ${title}".`,
+			message: "Accepted descriptive PR title.",
 		};
 	}
 
@@ -165,15 +155,12 @@ function writeSummary(title, result) {
 
 	if (result.valid) {
 		lines.push(`- **Details**: ${result.message}`);
+		if (result.notice) {
+			lines.push(`- **Tip**: ${result.notice}`);
+		}
 	} else {
 		lines.push(`- **Problem**: ${result.reason}`);
 		lines.push(`- **How to fix**: ${result.suggestion}`);
-		lines.push("");
-		lines.push("#### Accepted Formats");
-		lines.push("- `feat: add new feature`");
-		lines.push("- `fix(ui): resolve layout issue`");
-		lines.push("- `docs: update README guide`");
-		lines.push("- `chore(deps): bump package version`");
 	}
 
 	appendFileSync(summaryPath, `${lines.join("\n")}\n`, "utf8");
@@ -182,11 +169,15 @@ function writeSummary(title, result) {
 function main() {
 	const title = process.env.PR_TITLE ?? "";
 	const author = process.env.PR_AUTHOR ?? "";
-	const result = validatePrTitle(title, { author });
+	const strict = process.env.STRICT_CONVENTIONAL === "true";
+	const result = validatePrTitle(title, { author, strict });
 
 	writeSummary(title, result);
 
 	if (result.valid) {
+		if (result.notice) {
+			console.log(`::notice::${result.notice}`);
+		}
 		console.log(`PASS: ${result.message}`);
 		console.log(`Title: ${title}`);
 		process.exit(0);
@@ -195,7 +186,6 @@ function main() {
 	console.error(`::error::PR Title Lint failed: ${result.reason}`);
 	console.error(`Title received: "${title}"`);
 	console.error(`How to fix: ${result.suggestion}`);
-	console.error(`Allowed types: ${ALLOWED_TYPES.join(", ")}`);
 	process.exit(1);
 }
 
