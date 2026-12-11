@@ -406,8 +406,15 @@ export function createAiAssistantRouter(
 		res.setHeader("Connection", "keep-alive");
 		res.flushHeaders?.();
 
-		const sendEvent = (event: CompareStreamEvent) => {
+		let clientClosed = false;
+		res.on("close", () => {
 			if (!res.writableEnded) {
+				clientClosed = true;
+			}
+		});
+
+		const sendEvent = (event: CompareStreamEvent) => {
+			if (!clientClosed && !res.writableEnded) {
 				res.write(`data: ${JSON.stringify(event)}\n\n`);
 			}
 		};

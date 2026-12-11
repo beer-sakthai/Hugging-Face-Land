@@ -10,14 +10,12 @@ import { AuthContext } from "./useAuth";
 
 export function AuthProvider({ children }: { children: ReactNode }) {
 	const [firebaseUser, setFirebaseUser] = useState<User | null>(null);
-	const [authReady, setAuthReady] = useState(false);
+	const [authReady, setAuthReady] = useState(() => !auth);
 	const [authBusy, setAuthBusy] = useState(false);
 	const [authError, setAuthError] = useState<string | null>(null);
 
 	useEffect(() => {
 		if (!auth) {
-			setFirebaseUser(null);
-			setAuthReady(true);
 			return;
 		}
 		const unsubscribe = onAuthStateChanged(auth, (user) => {

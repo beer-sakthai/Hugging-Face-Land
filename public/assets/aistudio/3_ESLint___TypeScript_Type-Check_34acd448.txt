@@ -1,0 +1,422 @@
+﻿2026-12-11T11:43:30.1534166Z Current runner version: '2.338.2'
+2026-12-11T11:43:30.1558456Z ##[group]Runner Image Provisioner
+2026-12-11T11:43:30.1559248Z Hosted Compute Agent
+2026-12-11T11:43:30.1559747Z Version: 20261111.635
+2026-12-11T11:43:30.1560280Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-11T11:43:30.1561170Z Build Date: 2026-11-11T01:49:01Z
+2026-12-11T11:43:30.1561854Z Worker ID: {8377fa15-10e8-48e3-b128-48a7d86a9fc4}
+2026-12-11T11:43:30.1562472Z Region: centralus
+2026-12-11T11:43:30.1562924Z Cloud: Azure
+2026-12-11T11:43:30.1563384Z ##[endgroup]
+2026-12-11T11:43:30.1564797Z ##[group]Operating System
+2026-12-11T11:43:30.1565360Z Ubuntu
+2026-12-11T11:43:30.1565809Z 26.04.1
+2026-12-11T11:43:30.1566228Z LTS
+2026-12-11T11:43:30.1566643Z ##[endgroup]
+2026-12-11T11:43:30.1567089Z ##[group]Runner Image
+2026-12-11T11:43:30.1567570Z Image: ubuntu-26.04
+2026-12-11T11:43:30.1568035Z Version: 20261129.15.1
+2026-12-11T11:43:30.1569127Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-11T11:43:30.1570747Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+2026-12-11T11:43:30.1571769Z ##[endgroup]
+2026-12-11T11:43:30.1572701Z ##[group]GITHUB_TOKEN Permissions
+2026-12-11T11:43:30.1574617Z Contents: read
+2026-12-11T11:43:30.1575090Z Metadata: read
+2026-12-11T11:43:30.1575543Z ##[endgroup]
+2026-12-11T11:43:30.1577428Z Secret source: Dependabot
+2026-12-11T11:43:30.1578293Z Cache mode: write
+2026-12-11T11:43:30.1578893Z Prepare workflow directory
+2026-12-11T11:43:30.1918754Z Prepare all required actions
+2026-12-11T11:43:30.1968355Z Getting action download info
+2026-12-11T11:43:30.5407276Z Download action repository 'actions/checkout@v7' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-11T11:43:30.7138536Z Complete job name: ESLint & TypeScript Type-Check
+2026-12-11T11:43:30.8089502Z ##[group]Run actions/checkout@v7
+2026-12-11T11:43:30.8090902Z with:
+2026-12-11T11:43:30.8091547Z   persist-credentials: false
+2026-12-11T11:43:30.8092299Z   repository: beer-sakthai/Hugging-Face-Land
+2026-12-11T11:43:30.8097097Z   token: ***
+2026-12-11T11:43:30.8097705Z   ssh-strict: true
+2026-12-11T11:43:30.8098325Z   ssh-user: git
+2026-12-11T11:43:30.8098895Z   clean: true
+2026-12-11T11:43:30.8099481Z   sparse-checkout-cone-mode: true
+2026-12-11T11:43:30.8100201Z   fetch-depth: 1
+2026-12-11T11:43:30.8101407Z   fetch-tags: false
+2026-12-11T11:43:30.8102085Z   show-progress: true
+2026-12-11T11:43:30.8102686Z   lfs: false
+2026-12-11T11:43:30.8103242Z   submodules: false
+2026-12-11T11:43:30.8103869Z   set-safe-directory: true
+2026-12-11T11:43:30.8104555Z   allow-unsafe-pr-checkout: false
+2026-12-11T11:43:30.8105481Z ##[endgroup]
+2026-12-11T11:43:31.0771447Z Syncing repository: beer-sakthai/Hugging-Face-Land
+2026-12-11T11:43:31.0774662Z ##[group]Getting Git version info
+2026-12-11T11:43:31.0776856Z Working directory is '/home/runner/work/Hugging-Face-Land/Hugging-Face-Land'
+2026-12-11T11:43:31.0779569Z [command]/usr/bin/git version
+2026-12-11T11:43:31.0781013Z git version 2.56.1
+2026-12-11T11:43:31.0797800Z ##[endgroup]
+2026-12-11T11:43:31.0807275Z Temporarily overriding HOME='/home/runner/work/_temp/36c26607-32f1-4292-914e-94486ea7e4f8' before making global git config changes
+2026-12-11T11:43:31.0811164Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-11T11:43:31.0814097Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Hugging-Face-Land/Hugging-Face-Land
+2026-12-11T11:43:31.0877021Z Deleting the contents of '/home/runner/work/Hugging-Face-Land/Hugging-Face-Land'
+2026-12-11T11:43:31.0882373Z ##[group]Determining repository object format
+2026-12-11T11:43:31.0886044Z ##[endgroup]
+2026-12-11T11:43:31.0888304Z ##[group]Initializing the repository
+2026-12-11T11:43:31.0890777Z [command]/usr/bin/git init /home/runner/work/Hugging-Face-Land/Hugging-Face-Land
+2026-12-11T11:43:31.0972165Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-11T11:43:31.0975223Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-11T11:43:31.0977742Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-11T11:43:31.0980604Z hint: call:
+2026-12-11T11:43:31.0982372Z hint:
+2026-12-11T11:43:31.0984414Z hint: 	git config --global init.defaultBranch <name>
+2026-12-11T11:43:31.0986818Z hint:
+2026-12-11T11:43:31.0989140Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-11T11:43:31.0993293Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-11T11:43:31.0996138Z hint:
+2026-12-11T11:43:31.0997906Z hint: 	git branch -m <name>
+2026-12-11T11:43:31.0999891Z hint:
+2026-12-11T11:43:31.1001942Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-11T11:43:31.1005441Z Initialized empty Git repository in /home/runner/work/Hugging-Face-Land/Hugging-Face-Land/.git/
+2026-12-11T11:43:31.1011308Z [command]/usr/bin/git remote add origin https://github.com/beer-sakthai/Hugging-Face-Land
+2026-12-11T11:43:31.1044360Z ##[endgroup]
+2026-12-11T11:43:31.1047293Z ##[group]Disabling automatic garbage collection
+2026-12-11T11:43:31.1049591Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-11T11:43:31.1080015Z ##[endgroup]
+2026-12-11T11:43:31.1082765Z ##[group]Setting up auth
+2026-12-11T11:43:31.1084462Z Removing SSH command configuration
+2026-12-11T11:43:31.1086596Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-11T11:43:31.1115316Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-11T11:43:31.1501771Z Removing HTTP extra header
+2026-12-11T11:43:31.1506043Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-11T11:43:31.1537828Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-11T11:43:31.1790131Z Removing includeIf entries pointing to credentials config files
+2026-12-11T11:43:31.1793792Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-11T11:43:31.1811950Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-11T11:43:31.2056391Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-c2bb8a1c-83da-4a0e-8b80-a903fe6f6356.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-11T11:43:31.2100557Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/Hugging-Face-Land/Hugging-Face-Land/.git.path /home/runner/work/_temp/git-credentials-c2bb8a1c-83da-4a0e-8b80-a903fe6f6356.config
+2026-12-11T11:43:31.2132912Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/Hugging-Face-Land/Hugging-Face-Land/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-c2bb8a1c-83da-4a0e-8b80-a903fe6f6356.config
+2026-12-11T11:43:31.2166379Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-c2bb8a1c-83da-4a0e-8b80-a903fe6f6356.config
+2026-12-11T11:43:31.2202562Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-c2bb8a1c-83da-4a0e-8b80-a903fe6f6356.config
+2026-12-11T11:43:31.2254070Z ##[endgroup]
+2026-12-11T11:43:31.2256870Z ##[group]Fetching the repository
+2026-12-11T11:43:31.2262285Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +43761a1cb7bea2f223ebcf7439068fc1519aa3ad:refs/remotes/pull/6/merge
+2026-12-11T11:43:32.8423775Z From https://github.com/beer-sakthai/Hugging-Face-Land
+2026-12-11T11:43:32.8425871Z  * [new ref]         43761a1cb7bea2f223ebcf7439068fc1519aa3ad -> pull/6/merge
+2026-12-11T11:43:32.8429739Z ##[endgroup]
+2026-12-11T11:43:32.8430983Z ##[group]Determining the checkout info
+2026-12-11T11:43:32.8431864Z ##[endgroup]
+2026-12-11T11:43:32.8433123Z [command]/usr/bin/git sparse-checkout disable
+2026-12-11T11:43:32.8489799Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-11T11:43:32.8653569Z ##[group]Checking out the ref
+2026-12-11T11:43:32.8655729Z [command]/usr/bin/git checkout --progress --force refs/remotes/pull/6/merge
+2026-12-11T11:43:32.9544304Z Note: switching to 'refs/remotes/pull/6/merge'.
+2026-12-11T11:43:32.9544962Z 
+2026-12-11T11:43:32.9545486Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-11T11:43:32.9546692Z changes and commit them, and you can discard any commits you make in this
+2026-12-11T11:43:32.9547743Z state without impacting any branches by switching back to a branch.
+2026-12-11T11:43:32.9548469Z 
+2026-12-11T11:43:32.9548915Z If you want to create a new branch to retain commits you create, you may
+2026-12-11T11:43:32.9549921Z do so (now or later) by using -c with the switch command. Example:
+2026-12-11T11:43:32.9550693Z 
+2026-12-11T11:43:32.9550981Z   git switch -c <new-branch-name>
+2026-12-11T11:43:32.9551393Z 
+2026-12-11T11:43:32.9551753Z Or undo this operation with:
+2026-12-11T11:43:32.9552141Z 
+2026-12-11T11:43:32.9552414Z   git switch -
+2026-12-11T11:43:32.9552755Z 
+2026-12-11T11:43:32.9553223Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-11T11:43:32.9553708Z 
+2026-12-11T11:43:32.9554183Z HEAD is now at 43761a1 Merge 3b9bdf3117ddcac7f111e65bea00d168ef2f1feb into ca3cb71b13a97ba29073278ba14e3c862cf4ec62
+2026-12-11T11:43:32.9557436Z ##[endgroup]
+2026-12-11T11:43:32.9604182Z [command]/usr/bin/git log -1 --format=%H
+2026-12-11T11:43:32.9627680Z 43761a1cb7bea2f223ebcf7439068fc1519aa3ad
+2026-12-11T11:43:32.9640872Z ##[group]Removing auth
+2026-12-11T11:43:32.9641791Z Removing SSH command configuration
+2026-12-11T11:43:32.9642912Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-11T11:43:32.9669148Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-11T11:43:32.9905415Z Removing HTTP extra header
+2026-12-11T11:43:32.9909455Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-11T11:43:32.9936554Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-11T11:43:33.0160660Z Removing includeIf entries pointing to credentials config files
+2026-12-11T11:43:33.0164372Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-11T11:43:33.0184482Z includeif.gitdir:/home/runner/work/Hugging-Face-Land/Hugging-Face-Land/.git.path
+2026-12-11T11:43:33.0186014Z includeif.gitdir:/home/runner/work/Hugging-Face-Land/Hugging-Face-Land/.git/worktrees/*.path
+2026-12-11T11:43:33.0187041Z includeif.gitdir:/github/workspace/.git.path
+2026-12-11T11:43:33.0187854Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-11T11:43:33.0193414Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/Hugging-Face-Land/Hugging-Face-Land/.git.path
+2026-12-11T11:43:33.0214240Z /home/runner/work/_temp/git-credentials-c2bb8a1c-83da-4a0e-8b80-a903fe6f6356.config
+2026-12-11T11:43:33.0224335Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/Hugging-Face-Land/Hugging-Face-Land/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-c2bb8a1c\-83da\-4a0e\-8b80\-a903fe6f6356\.config
+2026-12-11T11:43:33.0258272Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/Hugging-Face-Land/Hugging-Face-Land/.git/worktrees/*.path
+2026-12-11T11:43:33.0278305Z /home/runner/work/_temp/git-credentials-c2bb8a1c-83da-4a0e-8b80-a903fe6f6356.config
+2026-12-11T11:43:33.0286694Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/Hugging-Face-Land/Hugging-Face-Land/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-c2bb8a1c\-83da\-4a0e\-8b80\-a903fe6f6356\.config
+2026-12-11T11:43:33.0321078Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-11T11:43:33.0340754Z /github/runner_temp/git-credentials-c2bb8a1c-83da-4a0e-8b80-a903fe6f6356.config
+2026-12-11T11:43:33.0347806Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-c2bb8a1c\-83da\-4a0e\-8b80\-a903fe6f6356\.config
+2026-12-11T11:43:33.0383152Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-11T11:43:33.0405717Z /github/runner_temp/git-credentials-c2bb8a1c-83da-4a0e-8b80-a903fe6f6356.config
+2026-12-11T11:43:33.0413175Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-c2bb8a1c\-83da\-4a0e\-8b80\-a903fe6f6356\.config
+2026-12-11T11:43:33.0446981Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-11T11:43:33.0688052Z Removing credentials config '/home/runner/work/_temp/git-credentials-c2bb8a1c-83da-4a0e-8b80-a903fe6f6356.config'
+2026-12-11T11:43:33.0690184Z ##[endgroup]
+2026-12-11T11:43:33.1014194Z Prepare all required actions
+2026-12-11T11:43:33.1015070Z Getting action download info
+2026-12-11T11:43:33.3001256Z Download action repository 'actions/setup-node@v6' (SHA:249970729cb0ef3589644e2896645e5dc5ba9c38)
+2026-12-11T11:43:33.3558143Z Download action repository 'oven-sh/setup-bun@v2' (SHA:0c5077e51419868618aeaa5fe8019c62421857d6)
+2026-12-11T11:43:33.6677789Z Download action repository 'actions/cache@v6' (SHA:55cc8345863c7cc4c66a329aec7e433d2d1c52a9)
+2026-12-11T11:43:33.7908180Z ##[group]Run ./.github/actions/setup-project
+2026-12-11T11:43:33.7908694Z with:
+2026-12-11T11:43:33.7909039Z   node-version: 22
+2026-12-11T11:43:33.7909394Z   bun-version: latest
+2026-12-11T11:43:33.7909780Z   setup-node: true
+2026-12-11T11:43:33.7910126Z ##[endgroup]
+2026-12-11T11:43:33.7977276Z ##[start-action display=Setup Node.js;id=__self.__actions_setup-node]
+2026-12-11T11:43:33.8097088Z ##[group]Run actions/setup-node@v6
+2026-12-11T11:43:33.8097504Z with:
+2026-12-11T11:43:33.8097989Z   node-version: 22
+2026-12-11T11:43:33.8098347Z   check-latest: false
+2026-12-11T11:43:33.8101107Z   token: ***
+2026-12-11T11:43:33.8101553Z   package-manager-cache: true
+2026-12-11T11:43:33.8101937Z ##[endgroup]
+2026-12-11T11:43:33.9581188Z Found in cache @ /opt/hostedtoolcache/node/22.23.5/x64
+2026-12-11T11:43:33.9584344Z ##[group]Environment details
+2026-12-11T11:43:36.7941899Z node: v22.23.5
+2026-12-11T11:43:36.7942547Z npm: 10.9.9
+2026-12-11T11:43:36.7943081Z yarn: 1.22.22
+2026-12-11T11:43:36.7944360Z ##[endgroup]
+2026-12-11T11:43:36.8034252Z ##[end-action id=__self.__actions_setup-node;outcome=success;conclusion=success;duration_ms=3005]
+2026-12-11T11:43:36.8037801Z ##[start-action display=Setup Bun;id=__self.__oven-sh_setup-bun]
+2026-12-11T11:43:36.8114535Z ##[group]Run oven-sh/setup-bun@v2
+2026-12-11T11:43:36.8114937Z with:
+2026-12-11T11:43:36.8115287Z   bun-version: latest
+2026-12-11T11:43:36.8115660Z   no-cache: false
+2026-12-11T11:43:36.8118208Z   token: ***
+2026-12-11T11:43:36.8118701Z ##[endgroup]
+2026-12-11T11:43:37.3927425Z Downloading a new version of Bun: https://github.com/oven-sh/bun/releases/download/bun-v1.4.5/bun-linux-x64.zip
+2026-12-11T11:43:37.7573227Z [command]/usr/bin/unzip -o -q /home/runner/work/_temp/988af010-e7b9-414b-ac68-e647b73fe104.zip
+2026-12-11T11:43:38.7352523Z [command]/home/runner/.bun/bin/bun --revision
+2026-12-11T11:43:38.7396942Z 1.4.5+a7733435c
+2026-12-11T11:43:38.7482424Z ##[end-action id=__self.__oven-sh_setup-bun;outcome=success;conclusion=success;duration_ms=1944]
+2026-12-11T11:43:38.7485776Z ##[start-action display=Cache Bun dependencies;id=__self.__actions_cache]
+2026-12-11T11:43:38.8157505Z ##[group]Run actions/cache@v6
+2026-12-11T11:43:38.8157932Z with:
+2026-12-11T11:43:38.8158288Z   path: ~/.bun/install/cache
+2026-12-11T11:43:38.8158818Z   key: Linux-bun-a08e87df39cf9d9e560a851cadad7fd3f9680944a84856aca38c92a35f2228eb
+2026-12-11T11:43:38.8159408Z   restore-keys: Linux-bun-
+
+2026-12-11T11:43:38.8159799Z   enableCrossOsArchive: false
+2026-12-11T11:43:38.8160184Z   fail-on-cache-miss: false
+2026-12-11T11:43:38.8161091Z   lookup-only: false
+2026-12-11T11:43:38.8161448Z   save-always: false
+2026-12-11T11:43:38.8161825Z ##[endgroup]
+2026-12-11T11:43:39.0826457Z Cache hit for restore-key: Linux-bun-5f90991dd364125f801749d5ffb1bcb00dddf80a46624c83e4bc6225c6acc683
+2026-12-11T11:43:40.2792653Z Received 96468992 of 212484111 (45.4%), 92.0 MBs/sec
+2026-12-11T11:43:41.1292540Z Received 212484111 of 212484111 (100.0%), 109.4 MBs/sec
+2026-12-11T11:43:41.1296368Z Cache Size: ~203 MB (212484111 B)
+2026-12-11T11:43:41.1439799Z [command]/usr/bin/tar -xf /home/runner/work/_temp/4fa43144-8864-4e19-b6aa-737478f4ad36/cache.tzst -P -C /home/runner/work/Hugging-Face-Land/Hugging-Face-Land --use-compress-program unzstd
+2026-12-11T11:43:43.1879087Z Cache restored successfully
+2026-12-11T11:43:43.2137062Z Cache restored from key: Linux-bun-5f90991dd364125f801749d5ffb1bcb00dddf80a46624c83e4bc6225c6acc683
+2026-12-11T11:43:43.2230880Z ##[end-action id=__self.__actions_cache;outcome=success;conclusion=success;duration_ms=4474]
+2026-12-11T11:43:43.2234609Z ##[start-action display=Install dependencies (frozen lockfile);id=__self.__run]
+2026-12-11T11:43:43.2279258Z ##[group]Run bun install --frozen-lockfile
+2026-12-11T11:43:43.2279858Z [36;1mbun install --frozen-lockfile[0m
+2026-12-11T11:43:43.2357657Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-11T11:43:43.2358271Z ##[endgroup]
+2026-12-11T11:43:43.2453095Z bun install v1.4.5 (a7733435c)
+2026-12-11T11:43:43.9554152Z 
+2026-12-11T11:43:43.9562048Z + @eslint/js@9.39.1
+2026-12-11T11:43:43.9562965Z + @tailwindcss/vite@4.3.5
+2026-12-11T11:43:43.9563571Z + @types/react@19.2.7
+2026-12-11T11:43:43.9564157Z + @types/react-dom@19.2.3
+2026-12-11T11:43:43.9564871Z + @vitejs/plugin-react-swc@4.3.3
+2026-12-11T11:43:43.9565467Z + eslint@9.39.2
+2026-12-11T11:43:43.9565917Z + eslint-plugin-react-hooks@7.1.1
+2026-12-11T11:43:43.9566684Z + eslint-plugin-react-refresh@0.5.8
+2026-12-11T11:43:43.9567722Z + globals@16.5.0
+2026-12-11T11:43:43.9568193Z + tailwindcss@4.3.5
+2026-12-11T11:43:43.9568952Z + typescript@5.9.3
+2026-12-11T11:43:43.9569504Z + typescript-eslint@8.75.0
+2026-12-11T11:43:43.9569924Z + vite@7.3.8
+2026-12-11T11:43:43.9570674Z + @google/genai@3.6.1
+2026-12-11T11:43:43.9571325Z + @tanstack/react-query@5.108.4
+2026-12-11T11:43:43.9571886Z + @types/d3@7.4.3
+2026-12-11T11:43:43.9572718Z + @types/express@5.0.6
+2026-12-11T11:43:43.9573337Z + @types/pg@8.23.1
+2026-12-11T11:43:43.9574049Z + @types/three@0.187.0
+2026-12-11T11:43:43.9574672Z + @types/ws@8.18.2
+2026-12-11T11:43:43.9575219Z + d3@7.9.2
+2026-12-11T11:43:43.9575756Z + dotenv@18.0.10
+2026-12-11T11:43:43.9576377Z + drizzle-kit@0.31.11
+2026-12-11T11:43:43.9576935Z + drizzle-orm@0.45.4
+2026-12-11T11:43:43.9577451Z + express@5.3.0
+2026-12-11T11:43:43.9578008Z + firebase@13.4.0
+2026-12-11T11:43:43.9578622Z + firebase-admin@14.5.1
+2026-12-11T11:43:43.9579172Z + lucide-react@1.84.0
+2026-12-11T11:43:43.9579699Z + pg@8.23.1
+2026-12-11T11:43:43.9580201Z + react@19.2.1
+2026-12-11T11:43:43.9581015Z + react-dom@19.2.1
+2026-12-11T11:43:43.9581566Z + recharts@3.11.3
+2026-12-11T11:43:43.9582141Z + three@0.187.0
+2026-12-11T11:43:43.9582611Z + tsx@4.23.15
+2026-12-11T11:43:43.9583089Z + ws@8.23.1
+2026-12-11T11:43:43.9583564Z + zod@4.6.7
+2026-12-11T11:43:43.9583875Z 
+2026-12-11T11:43:43.9584219Z 576 packages installed [710.00ms]
+2026-12-11T11:43:43.9595880Z ##[end-action id=__self.__run;outcome=success;conclusion=success;duration_ms=736]
+2026-12-11T11:43:43.9650080Z ##[group]Run npm run lint
+2026-12-11T11:43:43.9650813Z [36;1mnpm run lint[0m
+2026-12-11T11:43:43.9674165Z shell: /usr/bin/bash -e {0}
+2026-12-11T11:43:43.9674565Z ##[endgroup]
+2026-12-11T11:43:44.1310811Z 
+2026-12-11T11:43:44.1311758Z > lint
+2026-12-11T11:43:44.1312357Z > eslint .
+2026-12-11T11:43:44.1312540Z 
+2026-12-11T11:44:03.1981190Z 
+2026-12-11T11:44:03.1982398Z /home/runner/work/Hugging-Face-Land/Hugging-Face-Land/src/App.tsx
+2026-12-11T11:44:03.1983858Z    719:5  error  Error: This value cannot be modified
+2026-12-11T11:44:03.1984318Z 
+2026-12-11T11:44:03.1985433Z Modifying a value previously passed as an argument to a hook is not allowed. Consider moving the modification before calling the hook.
+2026-12-11T11:44:03.1986279Z 
+2026-12-11T11:44:03.1986841Z /home/runner/work/Hugging-Face-Land/Hugging-Face-Land/src/App.tsx:719:5
+2026-12-11T11:44:03.1987663Z   717 | 					);
+2026-12-11T11:44:03.1988186Z   718 | 				}
+2026-12-11T11:44:03.1989055Z > 719 | 				pendingFailedResyncsRef.current = [];
+2026-12-11T11:44:03.1989870Z       | 				^^^^^^^^^^^^^^^^^^^^^^^ `pendingFailedResyncsRef` cannot be modified
+2026-12-11T11:44:03.1990922Z   720 | 				persistLocalErrorLog([]);
+2026-12-11T11:44:03.1991556Z   721 |
+2026-12-11T11:44:03.1993610Z   722 | 				const reader = res.body.getReader();                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    react-hooks/immutability
+2026-12-11T11:44:03.1996023Z   1224:8  error  Error: Calling setState synchronously within an effect can trigger cascading renders
+2026-12-11T11:44:03.1996781Z 
+2026-12-11T11:44:03.1998444Z Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+2026-12-11T11:44:03.2000512Z * Update external systems with the latest state from React.
+2026-12-11T11:44:03.2001861Z * Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+2026-12-11T11:44:03.2002709Z 
+2026-12-11T11:44:03.2003960Z Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+2026-12-11T11:44:03.2005090Z 
+2026-12-11T11:44:03.2005604Z /home/runner/work/Hugging-Face-Land/Hugging-Face-Land/src/App.tsx:1224:8
+2026-12-11T11:44:03.2006506Z   1222 | 	useEffect(() => {
+2026-12-11T11:44:03.2007196Z   1223 | 		const controller = new AbortController();
+2026-12-11T11:44:03.2007989Z > 1224 | 		void loadState(controller.signal);
+2026-12-11T11:44:03.2009084Z        | 		     ^^^^^^^^^ Avoid calling setState() directly within an effect
+2026-12-11T11:44:03.2009848Z   1225 | 		return () => controller.abort();
+2026-12-11T11:44:03.2010673Z   1226 | 	}, [loadState]);
+2026-12-11T11:44:03.2011372Z   1227 |  react-hooks/set-state-in-effect
+2026-12-11T11:44:03.2011732Z 
+2026-12-11T11:44:03.2012481Z /home/runner/work/Hugging-Face-Land/Hugging-Face-Land/src/components/hf/SpatialViewportCanvas.tsx
+2026-12-11T11:44:03.2013748Z    771:2   error  Error: Cannot access refs during render
+2026-12-11T11:44:03.2014216Z 
+2026-12-11T11:44:03.2016090Z React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+2026-12-11T11:44:03.2018497Z 
+2026-12-11T11:44:03.2019282Z /home/runner/work/Hugging-Face-Land/Hugging-Face-Land/src/components/hf/SpatialViewportCanvas.tsx:771:2
+2026-12-11T11:44:03.2020600Z   769 | 	const canvasMountRef = useRef<HTMLDivElement | null>(null);
+2026-12-11T11:44:03.2021730Z   770 | 	const onSelectRef = useRef(onSelectObject);
+2026-12-11T11:44:03.2022535Z > 771 | 	onSelectRef.current = onSelectObject;
+2026-12-11T11:44:03.2023248Z       | 	^^^^^^^^^^^^^^^^^^^ Cannot update ref during render
+2026-12-11T11:44:03.2023929Z   772 |
+2026-12-11T11:44:03.2024489Z   773 | 	const [hudOpen, setHudOpen] = useState(true);
+2026-12-11T11:44:03.2026791Z   774 | 	const [showBounds, setShowBounds] = useState(true);                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             react-hooks/refs
+2026-12-11T11:44:03.2028958Z    791:12  error  Error: Cannot modify local variables after render completes
+2026-12-11T11:44:03.2029443Z 
+2026-12-11T11:44:03.2030922Z This argument is a function which may reassign or mutate `objects` after render, which can cause inconsistent behavior on subsequent renders. Consider using state instead.
+2026-12-11T11:44:03.2031960Z 
+2026-12-11T11:44:03.2032744Z /home/runner/work/Hugging-Face-Land/Hugging-Face-Land/src/components/hf/SpatialViewportCanvas.tsx:791:12
+2026-12-11T11:44:03.2033710Z    789 | 	} | null>(null);
+2026-12-11T11:44:03.2034230Z    790 |
+2026-12-11T11:44:03.2034732Z >  791 | 	useEffect(() => {
+2026-12-11T11:44:03.2035337Z        | 	          ^^^^^^^
+2026-12-11T11:44:03.2036069Z >  792 | 		const container = canvasMountRef.current;
+2026-12-11T11:44:03.2036897Z        | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-11T11:44:03.2037544Z >  793 | 		if (!container) return;
+2026-12-11T11:44:03.2038308Z        …
+2026-12-11T11:44:03.2038940Z        | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-11T11:44:03.2039734Z > 1257 | 		// eslint-disable-next-line react-hooks/exhaustive-deps
+2026-12-11T11:44:03.2040661Z        | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-11T11:44:03.2041239Z > 1258 | 	}, []);
+2026-12-11T11:44:03.2042257Z        | ^^^ This function may (indirectly) reassign or modify `objects` after render
+2026-12-11T11:44:03.2043207Z   1259 |
+2026-12-11T11:44:03.2043816Z   1260 | 	// Sync reactive props into mounted 3D scene
+2026-12-11T11:44:03.2044551Z   1261 | 	useEffect(() => {
+2026-12-11T11:44:03.2044904Z 
+2026-12-11T11:44:03.2045666Z /home/runner/work/Hugging-Face-Land/Hugging-Face-Land/src/components/hf/SpatialViewportCanvas.tsx:1222:4
+2026-12-11T11:44:03.2047045Z   1220 | 		// Perform initial sync immediately so first frame has all props rendered
+2026-12-11T11:44:03.2047853Z   1221 | 		syncScene(
+2026-12-11T11:44:03.2048710Z > 1222 | 			objects,
+2026-12-11T11:44:03.2049365Z        | 			^^^^^^^ This modifies `objects`
+2026-12-11T11:44:03.2050020Z   1223 | 			selectedObjectId,
+2026-12-11T11:44:03.2050782Z   1224 | 			overlapObjectIds,
+2026-12-11T11:44:03.2051516Z   1225 | 			conflictingObjectIds,  react-hooks/immutability
+2026-12-11T11:44:03.2052388Z   1222:4   error  Error: This value cannot be modified
+2026-12-11T11:44:03.2052864Z 
+2026-12-11T11:44:03.2053531Z Modifying component props or hook arguments is not allowed. Consider using a local variable instead.
+2026-12-11T11:44:03.2054261Z 
+2026-12-11T11:44:03.2055075Z /home/runner/work/Hugging-Face-Land/Hugging-Face-Land/src/components/hf/SpatialViewportCanvas.tsx:1222:4
+2026-12-11T11:44:03.2056544Z   1220 | 		// Perform initial sync immediately so first frame has all props rendered
+2026-12-11T11:44:03.2057442Z   1221 | 		syncScene(
+2026-12-11T11:44:03.2058003Z > 1222 | 			objects,
+2026-12-11T11:44:03.2059031Z        | 			^^^^^^^ `objects` cannot be modified
+2026-12-11T11:44:03.2059718Z   1223 | 			selectedObjectId,
+2026-12-11T11:44:03.2060288Z   1224 | 			overlapObjectIds,
+2026-12-11T11:44:03.2063293Z   1225 | 			conflictingObjectIds,                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        react-hooks/immutability
+2026-12-11T11:44:03.2065762Z   1226:4   error  Error: This value cannot be modified
+2026-12-11T11:44:03.2066260Z 
+2026-12-11T11:44:03.2067150Z Modifying a value returned from 'useState()', which should not be modified directly. Use the setter function to update instead.
+2026-12-11T11:44:03.2068043Z 
+2026-12-11T11:44:03.2068818Z /home/runner/work/Hugging-Face-Land/Hugging-Face-Land/src/components/hf/SpatialViewportCanvas.tsx:1226:4
+2026-12-11T11:44:03.2069847Z   1224 | 			overlapObjectIds,
+2026-12-11T11:44:03.2070626Z   1225 | 			conflictingObjectIds,
+2026-12-11T11:44:03.2071288Z > 1226 | 			showBounds,
+2026-12-11T11:44:03.2071904Z        | 			^^^^^^^^^^ `showBounds` cannot be modified
+2026-12-11T11:44:03.2072703Z   1227 | 		);
+2026-12-11T11:44:03.2073330Z   1228 |
+2026-12-11T11:44:03.2076243Z   1229 | 		return () => {                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            react-hooks/immutability
+2026-12-11T11:44:03.2078345Z 
+2026-12-11T11:44:03.2078966Z /home/runner/work/Hugging-Face-Land/Hugging-Face-Land/src/context/AuthContext.tsx
+2026-12-11T11:44:03.2080473Z   19:4  error  Error: Calling setState synchronously within an effect can trigger cascading renders
+2026-12-11T11:44:03.2081210Z 
+2026-12-11T11:44:03.2082812Z Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+2026-12-11T11:44:03.2084562Z * Update external systems with the latest state from React.
+2026-12-11T11:44:03.2085927Z * Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+2026-12-11T11:44:03.2086749Z 
+2026-12-11T11:44:03.2088048Z Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+2026-12-11T11:44:03.2089215Z 
+2026-12-11T11:44:03.2089832Z /home/runner/work/Hugging-Face-Land/Hugging-Face-Land/src/context/AuthContext.tsx:19:4
+2026-12-11T11:44:03.2090926Z   17 | 	useEffect(() => {
+2026-12-11T11:44:03.2091730Z   18 | 		if (!auth) {
+2026-12-11T11:44:03.2092447Z > 19 | 			setFirebaseUser(null);
+2026-12-11T11:44:03.2093216Z      | 			^^^^^^^^^^^^^^^ Avoid calling setState() directly within an effect
+2026-12-11T11:44:03.2093982Z   20 | 			setAuthReady(true);
+2026-12-11T11:44:03.2094520Z   21 | 			return;
+2026-12-11T11:44:03.2095206Z   22 | 		}  react-hooks/set-state-in-effect
+2026-12-11T11:44:03.2095577Z 
+2026-12-11T11:44:03.2096119Z ✖ 7 problems (7 errors, 0 warnings)
+2026-12-11T11:44:03.2096516Z 
+2026-12-11T11:44:03.3782897Z ##[error]Process completed with exit code 1.
+2026-12-11T11:44:03.3854533Z ##[group]Run {
+2026-12-11T11:44:03.3854968Z [36;1m{[0m
+2026-12-11T11:44:03.3855429Z [36;1m  echo "### Lint & TypeScript Quality Gate"[0m
+2026-12-11T11:44:03.3855869Z [36;1m  echo ""[0m
+2026-12-11T11:44:03.3856270Z [36;1m  echo "- **ESLint** (\`npm run lint\`): Verified"[0m
+2026-12-11T11:44:03.3856888Z [36;1m  echo "- **TypeScript** (\`tsc -b\` + \`tsconfig.worker.json\`): \`failure\`"[0m
+2026-12-11T11:44:03.3857500Z [36;1m} >> "$GITHUB_STEP_SUMMARY"[0m
+2026-12-11T11:44:03.3880029Z shell: /usr/bin/bash -e {0}
+2026-12-11T11:44:03.3880683Z ##[endgroup]
+2026-12-11T11:44:03.4035750Z Post job cleanup.
+2026-12-11T11:44:03.4042539Z ##[start-action display=Cache Bun dependencies;id=__0cc57746-1f27-45b5-b84c-3837b7cb1f7f.__actions_cache]
+2026-12-11T11:44:03.4047270Z ##[end-action id=__0cc57746-1f27-45b5-b84c-3837b7cb1f7f.__actions_cache;outcome=skipped;conclusion=skipped;duration_ms=0]
+2026-12-11T11:44:03.4050842Z ##[start-action display=Setup Bun;id=__0cc57746-1f27-45b5-b84c-3837b7cb1f7f.__oven-sh_setup-bun]
+2026-12-11T11:44:03.4054127Z ##[end-action id=__0cc57746-1f27-45b5-b84c-3837b7cb1f7f.__oven-sh_setup-bun;outcome=skipped;conclusion=skipped;duration_ms=0]
+2026-12-11T11:44:03.4056832Z ##[start-action display=Setup Node.js;id=__0cc57746-1f27-45b5-b84c-3837b7cb1f7f.__actions_setup-node]
+2026-12-11T11:44:03.4059491Z ##[end-action id=__0cc57746-1f27-45b5-b84c-3837b7cb1f7f.__actions_setup-node;outcome=skipped;conclusion=skipped;duration_ms=0]
+2026-12-11T11:44:03.4145209Z Post job cleanup.
+2026-12-11T11:44:03.5033493Z [command]/usr/bin/git version
+2026-12-11T11:44:03.5070857Z git version 2.56.1
+2026-12-11T11:44:03.5100854Z Temporarily overriding HOME='/home/runner/work/_temp/e228742c-ea30-4827-8408-897f7b43eb14' before making global git config changes
+2026-12-11T11:44:03.5102240Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-11T11:44:03.5105575Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Hugging-Face-Land/Hugging-Face-Land
+2026-12-11T11:44:03.5135366Z Removing SSH command configuration
+2026-12-11T11:44:03.5141874Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-11T11:44:03.5173305Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-11T11:44:03.5407846Z Removing HTTP extra header
+2026-12-11T11:44:03.5412670Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-11T11:44:03.5442482Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-11T11:44:03.5664926Z Removing includeIf entries pointing to credentials config files
+2026-12-11T11:44:03.5669678Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-11T11:44:03.5698071Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-11T11:44:03.6157786Z Cleaning up orphan processes

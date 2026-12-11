@@ -1,0 +1,11 @@
+﻿2026-12-11T11:43:39.4661283Z ##[group]Run FORBIDDEN=$(git ls-files -- '.env' '.env.*' 'firebase-applet-config.json' 'firebase_applet_config.xml' | grep -v '^\.env\.example$' || true)
+2026-12-11T11:43:39.4662132Z [36;1mFORBIDDEN=$(git ls-files -- '.env' '.env.*' 'firebase-applet-config.json' 'firebase_applet_config.xml' | grep -v '^\.env\.example$' || true)[0m
+2026-12-11T11:43:39.4662745Z [36;1mif [ -n "$FORBIDDEN" ]; then[0m
+2026-12-11T11:43:39.4663130Z [36;1m  echo "::error::Sensitive local configuration file(s) are tracked in Git:"[0m
+2026-12-11T11:43:39.4663534Z [36;1m  echo "$FORBIDDEN"[0m
+2026-12-11T11:43:39.4663776Z [36;1m  exit 1[0m
+2026-12-11T11:43:39.4663976Z [36;1mfi[0m
+2026-12-11T11:43:39.4664270Z [36;1mecho "PASS: No forbidden secret/config files tracked."[0m
+2026-12-11T11:43:39.4685426Z shell: /usr/bin/bash -e {0}
+2026-12-11T11:43:39.4685725Z ##[endgroup]
+2026-12-11T11:43:39.4752472Z PASS: No forbidden secret/config files tracked.

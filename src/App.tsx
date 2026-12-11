@@ -520,6 +520,17 @@ function App() {
 		autoRetryOnFailureRef.current = quickActionsState.autoRetryOnFailure;
 	}, [quickActionsState.autoRetryOnFailure]);
 
+	const pendingFailedResyncsRef = useRef<
+		Array<{
+			durationMs: number;
+			timestamp: number;
+			message: string;
+			stageId?: string;
+			stageLabel?: string;
+			attempt?: number;
+		}>
+	>([]);
+
 	const quickActionsMutation = useMutation({
 		mutationFn: (patch: {
 			maintenanceMode?: boolean;
@@ -635,16 +646,6 @@ function App() {
 	const executePipelineResyncRef = useRef<((attempt?: number) => Promise<void>) | null>(
 		null,
 	);
-	const pendingFailedResyncsRef = useRef<
-		Array<{
-			durationMs: number;
-			timestamp: number;
-			message: string;
-			stageId?: string;
-			stageLabel?: string;
-			attempt?: number;
-		}>
-	>([]);
 
 	const runPipelineResync = useCallback(
 		async (attempt = 0) => {
@@ -1111,17 +1112,11 @@ function App() {
 	);
 	const [spatialBusy, setSpatialBusy] = useState(false);
 
-	const loadState = useCallback(async (signal?: AbortSignal) => {
-		const [
-			hfResult,
-			qaResult,
-			auditResult,
-			bizResult,
-			courseResult,
-			learnResult,
-			familyResult,
-			spatialResult,
-		] = await Promise.allSettled([
+	useEffect(() => {
+		const controller = new AbortController();
+		const { signal } = controller;
+
+		void Promise.allSettled([
 			apiRequestJson<HfLandStatePayload>("/api/hf/state", { signal }),
 			apiRequestJson<QaLabStatePayload>("/api/qa/state", { signal }),
 			apiRequestJson<CodebaseAuditStatePayload>("/api/audit/state", { signal }),
@@ -1132,98 +1127,105 @@ function App() {
 			apiRequestJson<SpatialLayoutStatePayload>("/api/hf/spatial-layout", {
 				signal,
 			}),
-		]);
+		]).then(
+			([
+				hfResult,
+				qaResult,
+				auditResult,
+				bizResult,
+				courseResult,
+				learnResult,
+				familyResult,
+				spatialResult,
+			]) => {
+				if (signal.aborted) return;
 
-		if (signal?.aborted) return;
+				let failedCount = 0;
 
-		let failedCount = 0;
+				if (hfResult.status === "fulfilled") {
+					const hfData = hfResult.value;
+					setIdentity(hfData.identity);
+					setTrainingConfig(hfData.trainingConfig);
+					setServingMode(hfData.servingMode);
+					setChecklistState(hfData.checklistState);
+					setInferenceRuns(hfData.inferenceRuns);
+					setHfTokenConfigured(hfData.hfTokenConfigured);
+				} else {
+					failedCount += 1;
+				}
 
-		if (hfResult.status === "fulfilled") {
-			const hfData = hfResult.value;
-			setIdentity(hfData.identity);
-			setTrainingConfig(hfData.trainingConfig);
-			setServingMode(hfData.servingMode);
-			setChecklistState(hfData.checklistState);
-			setInferenceRuns(hfData.inferenceRuns);
-			setHfTokenConfigured(hfData.hfTokenConfigured);
-		} else {
-			failedCount += 1;
-		}
+				if (qaResult.status === "fulfilled") {
+					const qaData = qaResult.value;
+					setFlakeTickets(qaData.flakeTickets);
+					setCombinatorialReports(qaData.combinatorialReports);
+					setMobileRuns(qaData.mobileRuns);
+				} else {
+					failedCount += 1;
+				}
 
-		if (qaResult.status === "fulfilled") {
-			const qaData = qaResult.value;
-			setFlakeTickets(qaData.flakeTickets);
-			setCombinatorialReports(qaData.combinatorialReports);
-			setMobileRuns(qaData.mobileRuns);
-		} else {
-			failedCount += 1;
-		}
+				if (auditResult.status === "fulfilled") {
+					const auditData = auditResult.value;
+					setBugTickets(auditData.bugTickets);
+					setFeaturePrs(auditData.featurePrs);
+					setLegacyRefs(auditData.legacyRefs);
+					setLegacyPrs(auditData.legacyPrs);
+					setSchedulerPrs(auditData.schedulerPrs);
+				} else {
+					failedCount += 1;
+				}
 
-		if (auditResult.status === "fulfilled") {
-			const auditData = auditResult.value;
-			setBugTickets(auditData.bugTickets);
-			setFeaturePrs(auditData.featurePrs);
-			setLegacyRefs(auditData.legacyRefs);
-			setLegacyPrs(auditData.legacyPrs);
-			setSchedulerPrs(auditData.schedulerPrs);
-		} else {
-			failedCount += 1;
-		}
+				if (bizResult.status === "fulfilled") {
+					const bizData = bizResult.value;
+					setDocLintErrors(bizData.docLintErrors);
+					setDocsPrStatus(bizData.docsPrStatus);
+					setMcpBriefs(bizData.mcpBriefs);
+					setDiscrepancyState(bizData.discrepancyState);
+					setPaginationMode(bizData.paginationMode);
+					setTerritoryRuns(bizData.territoryRuns);
+				} else {
+					failedCount += 1;
+				}
 
-		if (bizResult.status === "fulfilled") {
-			const bizData = bizResult.value;
-			setDocLintErrors(bizData.docLintErrors);
-			setDocsPrStatus(bizData.docsPrStatus);
-			setMcpBriefs(bizData.mcpBriefs);
-			setDiscrepancyState(bizData.discrepancyState);
-			setPaginationMode(bizData.paginationMode);
-			setTerritoryRuns(bizData.territoryRuns);
-		} else {
-			failedCount += 1;
-		}
+				if (courseResult.status === "fulfilled") {
+					setCourseState(courseResult.value);
+				} else {
+					failedCount += 1;
+				}
 
-		if (courseResult.status === "fulfilled") {
-			setCourseState(courseResult.value);
-		} else {
-			failedCount += 1;
-		}
+				if (learnResult.status === "fulfilled") {
+					setLearnCatalogState(learnResult.value);
+				} else {
+					failedCount += 1;
+				}
 
-		if (learnResult.status === "fulfilled") {
-			setLearnCatalogState(learnResult.value);
-		} else {
-			failedCount += 1;
-		}
+				if (familyResult.status === "fulfilled") {
+					const familyData = familyResult.value;
+					setFamilyTreeCsvPath(familyData.sourceCsvPath);
+					setFamilyTreeTasks(familyData.tasks);
+					setFamilyTreeConnections(familyData.connections);
+					setFamilyTreeLastRecheckedAt(familyData.lastRecheckedAt);
+				} else {
+					failedCount += 1;
+				}
 
-		if (familyResult.status === "fulfilled") {
-			const familyData = familyResult.value;
-			setFamilyTreeCsvPath(familyData.sourceCsvPath);
-			setFamilyTreeTasks(familyData.tasks);
-			setFamilyTreeConnections(familyData.connections);
-			setFamilyTreeLastRecheckedAt(familyData.lastRecheckedAt);
-		} else {
-			failedCount += 1;
-		}
+				if (spatialResult.status === "fulfilled") {
+					setSpatialState(spatialResult.value);
+				} else {
+					failedCount += 1;
+				}
 
-		if (spatialResult.status === "fulfilled") {
-			setSpatialState(spatialResult.value);
-		} else {
-			failedCount += 1;
-		}
+				if (failedCount === 8) {
+					setErrorBanner(
+						"Could not reach the local server. Showing local defaults.",
+					);
+				} else {
+					setErrorBanner(null);
+				}
+			},
+		);
 
-		if (failedCount === 8) {
-			setErrorBanner(
-				"Could not reach the local server. Showing local defaults.",
-			);
-		} else {
-			setErrorBanner(null);
-		}
-	}, []);
-
-	useEffect(() => {
-		const controller = new AbortController();
-		void loadState(controller.signal);
 		return () => controller.abort();
-	}, [loadState]);
+	}, []);
 
 	const handleUpdateIdentity = async (next: Partial<HfProjectIdentity>) => {
 		const res = await fetch("/api/hf/identity", {
