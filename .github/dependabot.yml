@@ -24,7 +24,8 @@ updates:
       - "bun"
       - "security"
     commit-message:
-      prefix: "chore(deps-bun)"
+      prefix: "chore"
+      include: "scope"
     groups:
       bun-production-minor-and-patch:
         dependency-type: "production"
@@ -57,7 +58,8 @@ updates:
       - "npm_and_yarn"
       - "security"
     commit-message:
-      prefix: "chore(deps)"
+      prefix: "chore"
+      include: "scope"
     groups:
       npm-production-minor-and-patch:
         dependency-type: "production"
@@ -82,7 +84,8 @@ updates:
       - "dependencies"
       - "ci"
     commit-message:
-      prefix: "chore(ci)"
+      prefix: "ci"
+      include: "scope"
     groups:
       github-actions-updates:
         patterns:

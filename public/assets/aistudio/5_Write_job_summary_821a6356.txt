@@ -1,0 +1,13 @@
+﻿2026-12-11T11:43:48.3829252Z ##[group]Run TEST_TOTAL=$(grep -E '^# tests ' /tmp/test-output.log 2>/dev/null | tail -n 1 | awk '{print $3}' || echo "n/a")
+2026-12-11T11:43:48.3830735Z [36;1mTEST_TOTAL=$(grep -E '^# tests ' /tmp/test-output.log 2>/dev/null | tail -n 1 | awk '{print $3}' || echo "n/a")[0m
+2026-12-11T11:43:48.3832041Z [36;1mTEST_PASS=$(grep -E '^# pass ' /tmp/test-output.log 2>/dev/null | tail -n 1 | awk '{print $3}' || echo "n/a")[0m
+2026-12-11T11:43:48.3833214Z [36;1mTEST_FAIL=$(grep -E '^# fail ' /tmp/test-output.log 2>/dev/null | tail -n 1 | awk '{print $3}' || echo "n/a")[0m
+2026-12-11T11:43:48.3833718Z [36;1m{[0m
+2026-12-11T11:43:48.3833949Z [36;1m  echo "### Automated Unit Test Suite"[0m
+2026-12-11T11:43:48.3834245Z [36;1m  echo ""[0m
+2026-12-11T11:43:48.3834515Z [36;1m  echo "- **Runner**: Node 22 + \`tsx --test\`"[0m
+2026-12-11T11:43:48.3834960Z [36;1m  echo "- **Passed**: \`${TEST_PASS}/${TEST_TOTAL}\` (Failed: \`${TEST_FAIL}\`)"[0m
+2026-12-11T11:43:48.3835575Z [36;1m  echo "- **Result**: \`success\`"[0m
+2026-12-11T11:43:48.3836127Z [36;1m} >> "$GITHUB_STEP_SUMMARY"[0m
+2026-12-11T11:43:48.3878785Z shell: /usr/bin/bash -e {0}
+2026-12-11T11:43:48.3879232Z ##[endgroup]

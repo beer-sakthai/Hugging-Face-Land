@@ -1,3 +1,5 @@
+<!-- PR Title Format (required by PR Lint): start with feat:, fix:, docs:, refactor:, test:, ci:, or chore: (e.g. "feat(ui): add theme colors") -->
+
 ## Summary
 Briefly describe what this pull request changes and why.
 

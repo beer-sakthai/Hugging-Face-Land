@@ -1,0 +1,10 @@
+﻿2026-12-11T11:43:39.4786142Z ##[group]Run if grep -rnE "AIza[0-9A-Za-z_-]{20,}|hf_[0-9A-Za-z]{20,}|sk-[0-9A-Za-z_-]{20,}|ghp_[0-9A-Za-z]{20,}|github_pat_[0-9A-Za-z_]{20,}|BEGIN [A-Z ]*PRIVATE KEY" . \
+2026-12-11T11:43:39.4786939Z [36;1mif grep -rnE "AIza[0-9A-Za-z_-]{20,}|hf_[0-9A-Za-z]{20,}|sk-[0-9A-Za-z_-]{20,}|ghp_[0-9A-Za-z]{20,}|github_pat_[0-9A-Za-z_]{20,}|BEGIN [A-Z ]*PRIVATE KEY" . \[0m
+2026-12-11T11:43:39.4787678Z [36;1m  --exclude-dir=node_modules --exclude-dir=dist --exclude-dir=.git --exclude-dir=.playwright-cli --exclude="bun.lock" --exclude="ci.yml"; then[0m
+2026-12-11T11:43:39.4788530Z [36;1m  echo "::error::Potential hardcoded API key or secret detected in repository."[0m
+2026-12-11T11:43:39.4788921Z [36;1m  exit 1[0m
+2026-12-11T11:43:39.4789122Z [36;1mfi[0m
+2026-12-11T11:43:39.4789424Z [36;1mecho "PASS: Zero hardcoded secret patterns found."[0m
+2026-12-11T11:43:39.4802855Z shell: /usr/bin/bash -e {0}
+2026-12-11T11:43:39.4803130Z ##[endgroup]
+2026-12-11T11:43:39.5068544Z PASS: Zero hardcoded secret patterns found.
