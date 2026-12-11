@@ -7,13 +7,7 @@ version: 2
 updates:
   # Bun ecosystem (bun.lock)
   - package-ecosystem: "bun"
-    directories:
-      - "/"
-      - "**/*"
-    exclude-paths:
-      - "node_modules/**"
-      - "dist/**"
-      - ".git/**"
+    directory: "/"
     schedule:
       interval: "daily"
       time: "05:00"
@@ -41,13 +35,7 @@ updates:
   # npm_and_yarn updater (package-lock.json, yarn.lock, pnpm-lock.yaml)
   # Note: GitHub Dependabot v2 requires package-ecosystem: "npm" to invoke the npm_and_yarn updater.
   - package-ecosystem: "npm"
-    directories:
-      - "/"
-      - "**/*"
-    exclude-paths:
-      - "node_modules/**"
-      - "dist/**"
-      - ".git/**"
+    directory: "/"
     schedule:
       interval: "daily"
       time: "05:00"
