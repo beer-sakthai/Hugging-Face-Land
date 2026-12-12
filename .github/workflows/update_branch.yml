@@ -1,0 +1,57 @@
+name: Update Branch
+
+on:
+  push:
+    branches:
+      - "main"
+      - "develop"
+      - "staging"
+      - "base"
+      - "release/**"
+  workflow_dispatch:
+    inputs:
+      source_branch:
+        description: "Branch with changes to sync (leave empty to use the current branch)"
+        required: false
+        default: ""
+      target_branch:
+        description: "Target branch for the pull request"
+        required: false
+        default: "main"
+      include_drafts:
+        description: "Also update draft pull requests when syncing from main"
+        type: boolean
+        required: false
+        default: false
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  update-branch-and-pr:
+    name: Sync Base Branch & Pull Request
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Open or update pull request and sync branches
+        env:
+          # Uses built-in GITHUB_TOKEN automatically (with contents: write & pull-requests: write);
+          # optionally set an AUTO_UPDATE_TOKEN PAT secret to also re-trigger CI on updated branches.
+          GITHUB_TOKEN: ${{ secrets.AUTO_UPDATE_TOKEN || secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          SOURCE_BRANCH: ${{ github.event_name == 'workflow_dispatch' && inputs.source_branch || github.ref_name }}
+          TARGET_BRANCH: ${{ github.event_name == 'workflow_dispatch' && inputs.target_branch || 'main' }}
+          INCLUDE_DRAFTS: ${{ github.event_name == 'workflow_dispatch' && inputs.include_drafts && 'true' || 'false' }}
+        run: node .github/scripts/update-branch-pr.mjs

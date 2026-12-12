@@ -32,7 +32,6 @@ import {
 	CourseAssessmentLab,
 	InferenceSimulatorLab,
 } from "./InferenceBiasQuizLabs";
-import { CourseCloverEmblem } from "./CourseCloverEmblem";
 
 interface LlmCourseViewProps {
 	activeLessonId: CourseLessonId;
@@ -192,231 +191,196 @@ export function LlmCourseView({
 	};
 
 	return (
-		<div className="space-y-6">
+		<div className="space-y-8">
 			{/* Top Chapter Header Strip */}
-			<section className="relative overflow-hidden bg-[var(--surface-charcoal)] border border-[var(--border-hairline)] rounded-2xl p-5 sm:p-6">
+			<section className="relative overflow-hidden bg-[var(--surface-charcoal)] border border-[var(--border-clover)] p-6 sm:p-8">
 				<div
 					className="absolute top-0 left-0 right-0 h-px metallic-hairline"
 					aria-hidden="true"
 				/>
-				<div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-					<div className="flex items-start gap-4">
-						<CourseCloverEmblem courseId="llm-course" />
-						<div className="space-y-1.5">
-							<div className="flex flex-wrap items-center gap-2 text-xs text-[var(--accent-silver-muted)]">
-								<span className="font-semibold text-[var(--accent-gold)]">
-									Hugging Face LLM Course
-								</span>
-								<span aria-hidden="true">·</span>
-								<span className="text-[var(--accent-copper)] font-medium">
-									Chapter 1: Transformer models
-								</span>
-								<span aria-hidden="true">·</span>
-								<span className="text-[var(--accent-clover)] font-medium">
-									Apache 2.0 Open Curriculum
-								</span>
-							</div>
-							<h1
-								className="text-2xl sm:text-3xl font-semibold tracking-tight text-[var(--accent-gold)] flex flex-wrap items-baseline gap-x-2.5"
-								style={{ textWrap: "balance" }}
-							>
-								<span className="font-mono text-[var(--accent-copper)]">
-									{activeLesson.sectionNumber}
-								</span>
-								<span>{activeLesson.title}</span>
-							</h1>
-							<p className="text-sm text-[var(--accent-silver-muted)] max-w-3xl leading-relaxed">
-								{activeLesson.summary}
-							</p>
+				<div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+					<div className="space-y-2.5 max-w-3xl">
+						<div className="flex flex-wrap items-center gap-2 text-[11px] uppercase tracking-[0.16em] text-[var(--accent-silver-muted)]">
+							<span className="font-semibold text-[var(--accent-gold)]">
+								Hugging Face LLM Course
+							</span>
+							<span aria-hidden="true">/</span>
+							<span>Chapter 1: Transformer models</span>
+							<span aria-hidden="true">/</span>
+							<span>Apache 2.0</span>
 						</div>
+						<h1
+							className="font-editorial text-3xl sm:text-4xl font-normal tracking-tight text-[var(--accent-gold)] flex flex-wrap items-baseline gap-x-3"
+							style={{ textWrap: "balance" }}
+						>
+							<span className="font-mono text-sm text-[var(--accent-silver-muted)]">
+								{activeLesson.sectionNumber}
+							</span>
+							<span>{activeLesson.title}</span>
+						</h1>
+						<p className="text-sm text-[var(--accent-silver-muted)] max-w-2xl leading-relaxed">
+							{activeLesson.summary}
+						</p>
 					</div>
 
 					<div className="flex flex-wrap items-center gap-3 shrink-0">
-						<div className="surface-clover-secondary border rounded-xl px-3.5 py-2 text-xs">
-							<p className="text-[var(--accent-silver-muted)]">
-								Chapter 1 Progress
+						<div className="border border-[var(--border-clover)] bg-[var(--surface-clover-dark)] px-4 py-2 text-xs">
+							<p className="text-[10px] uppercase tracking-[0.14em] text-[var(--accent-silver-muted)]">
+								Chapter Progress
 							</p>
 							<p
 								data-testid="course-progress-count"
-								className="font-mono tabular-nums font-semibold text-[var(--accent-clover)]"
+								className="font-mono tabular-nums font-semibold text-[var(--accent-gold)] mt-0.5"
 							>
-								{progress.completedCount} / {progress.totalLessons} lessons (
-								{progress.percent}%)
+								{progress.completedCount} / {progress.totalLessons} ({progress.percent}%)
 							</p>
 						</div>
 						<a
 							href={activeLesson.hfUrl}
 							target="_blank"
 							rel="noreferrer"
-							className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium btn-clover-secondary rounded-xl whitespace-nowrap shrink-0"
+							className="inline-flex items-center gap-1.5 px-4 py-2.5 text-xs uppercase tracking-[0.12em] font-medium btn-clover-secondary whitespace-nowrap shrink-0"
 						>
-							<span>Open on HF Learn</span>
+							<span>HF Learn</span>
 							<ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
 						</a>
 					</div>
 				</div>
 			</section>
 
-			{/* Two-Zone Layout: Left Syllabus Sidebar + Right Interactive Lesson Stage */}
-			<div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-				{/* Left Sidebar: Chapter 1 Syllabus & 12-Chapter Roadmap — Darker Prominent Clover Theme */}
-				<aside className="lg:col-span-3 space-y-4 lg:sticky lg:top-6">
-					{/* Mobile Lesson Quick Select */}
-					<div className="lg:hidden surface-clover-secondary border rounded-2xl p-4">
-						<label
-							htmlFor="mobile-lesson-select"
-							className="block text-xs font-medium text-[var(--accent-silver)] mb-1.5"
-						>
-							Chapter 1 Section
-						</label>
-						<select
-							id="mobile-lesson-select"
-							value={activeLesson.id}
-							onChange={(e) =>
-								navigateToLesson(e.target.value as CourseLessonId)
-							}
-							className="w-full rounded-xl border border-[var(--border-clover-strong)] bg-[#080807] px-3 py-2 text-xs text-[var(--accent-silver)]"
-						>
-							{CHAPTER_1_LESSONS.map((l) => (
-								<option key={l.id} value={l.id} className="bg-[#0A0908]">
-									{l.sectionNumber} {l.title}
-								</option>
-							))}
-						</select>
+			{/* Minimalist Episode List Grid (Chapter 1: 11 Episodes) */}
+			<section aria-label="Chapter 1 episode list" className="space-y-4">
+				<div className="flex flex-wrap items-center justify-between gap-3 pb-2 border-b border-[var(--border-clover)]">
+					<div className="flex items-baseline gap-3">
+						<h2 className="text-xs uppercase tracking-[0.18em] font-semibold text-[var(--accent-gold)]">
+							Episode List · Chapter 1
+						</h2>
+						<span className="text-xs font-mono tabular-nums text-[var(--accent-silver-muted)]">
+							{CHAPTER_1_LESSONS.length} Episodes
+						</span>
 					</div>
 
-					{/* Desktop Chapter 1 Navigation */}
-					<nav
-						aria-label="Chapter 1 syllabus"
-						className="hidden lg:block surface-clover-secondary border rounded-2xl p-4 space-y-3"
-					>
-						<div className="space-y-2 pb-2 border-b border-[var(--border-clover)]">
-							<div className="flex items-center justify-between text-xs">
-								<span className="font-semibold text-[var(--accent-silver)]">
-									1. Transformer models
-								</span>
-								<span className="font-mono tabular-nums text-[var(--accent-clover)] font-semibold">
-									{progress.percent}%
-								</span>
-							</div>
-							<div className="h-1.5 w-full bg-[#060606] border border-[var(--border-clover)]/60 rounded-full overflow-hidden">
-								<div
-									className="h-full bg-[var(--accent-gold-rich)] rounded-full transition-all duration-200"
-									style={{ width: `${progress.percent}%` }}
-								/>
-							</div>
-						</div>
-
-						<div className="space-y-1">
-							{CHAPTER_1_LESSONS.map((lesson) => {
-								const active = lesson.id === activeLesson.id;
-								const done = courseState.completedLessonIds.includes(lesson.id);
-								return (
-									<button
-										key={lesson.id}
-										type="button"
-										onClick={() => navigateToLesson(lesson.id)}
-										aria-current={active ? "page" : undefined}
-										className={`w-full text-left px-3 py-2 rounded-xl text-xs transition-colors flex items-center justify-between gap-2 cursor-pointer ${
-											active
-												? "bg-[#1A1610] text-[var(--accent-gold)] font-semibold border border-[var(--accent-gold-rich)]/55"
-												: "text-[var(--accent-silver-muted)] hover:bg-[var(--surface-clover-hover)] hover:text-[var(--accent-silver)] border border-transparent"
-										}`}
-									>
-										<span className="truncate">
-											<span className="font-mono text-[var(--accent-copper)] mr-1.5">
-												{lesson.sectionNumber}
-											</span>
-											{lesson.shortTitle}
-										</span>
-										{done ? (
-											<Check
-												className="w-3.5 h-3.5 text-[var(--accent-clover)] shrink-0"
-												aria-label="Completed"
-											/>
-										) : (
-											<span className="text-[11px] font-mono tabular-nums text-[var(--accent-silver-muted)] shrink-0">
-												{lesson.durationMin}m
-											</span>
-										)}
-									</button>
-								);
-							})}
-						</div>
-
-						{/* Quiz & Exam Score Summary */}
-						<div className="pt-3 border-t border-[var(--border-clover)] space-y-1.5 text-xs">
-							<div className="flex items-center justify-between text-[var(--accent-silver-muted)]">
-								<span>Quick Quiz (1.7)</span>
-								<span className="font-mono tabular-nums font-medium text-[var(--accent-gold)]">
-									{courseState.quickQuizSubmitted
-										? `${quickQuizGrade.scorePercent}%`
-										: "Not taken"}
-								</span>
-							</div>
-							<div className="flex items-center justify-between text-[var(--accent-silver-muted)]">
-								<span>Cert Exam (1.11)</span>
-								<span className="font-mono tabular-nums font-medium text-[var(--accent-gold)]">
-									{courseState.certExamSubmitted
-										? `${certExamGrade.scorePercent}%`
-										: "Not taken"}
-								</span>
-							</div>
-						</div>
-					</nav>
-
-					{/* Expandable Full 12-Chapter Course Roadmap */}
-					<div className="surface-clover-secondary border rounded-2xl p-4">
+					<div className="flex flex-wrap items-center gap-4 text-[11px] font-mono tabular-nums text-[var(--accent-silver-muted)]">
+						<span>
+							Quiz:{" "}
+							<strong className="text-[var(--accent-gold)]">
+								{courseState.quickQuizSubmitted
+									? `${quickQuizGrade.scorePercent}%`
+									: "—"}
+							</strong>
+						</span>
+						<span>
+							Exam:{" "}
+							<strong className="text-[var(--accent-gold)]">
+								{courseState.certExamSubmitted
+									? `${certExamGrade.scorePercent}%`
+									: "—"}
+							</strong>
+						</span>
 						<button
 							type="button"
 							aria-expanded={roadmapOpen}
 							onClick={() => setRoadmapOpen((v) => !v)}
-							className="w-full flex items-center justify-between text-xs font-semibold text-[var(--accent-silver)] cursor-pointer hover:text-[var(--accent-gold)] transition-colors"
+							className="inline-flex items-center gap-1.5 uppercase tracking-[0.12em] text-[var(--accent-gold)] hover:opacity-75 cursor-pointer transition-opacity"
 						>
-							<span className="inline-flex items-center gap-1.5">
-								<BookOpen className="w-3.5 h-3.5 text-[var(--accent-gold)]" />
-								Full Course Roadmap (Ch. 0–12)
-							</span>
+							<BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
+							<span>Roadmap</span>
 							{roadmapOpen ? (
-								<ChevronUp className="w-4 h-4 text-[var(--accent-clover)]" />
+								<ChevronUp className="w-3.5 h-3.5" />
 							) : (
-								<ChevronDown className="w-4 h-4 text-[var(--accent-clover)]" />
+								<ChevronDown className="w-3.5 h-3.5" />
 							)}
 						</button>
-
-						{roadmapOpen && (
-							<div className="mt-3 pt-3 border-t border-[var(--border-clover)] space-y-2.5 max-h-80 overflow-y-auto pr-1">
-								{COURSE_CHAPTERS_ROADMAP.map((ch) => (
-									<div
-										key={ch.chapter}
-										className={`card-clover-interactive text-xs p-2.5 rounded-xl border ${
-											ch.active
-												? "bg-[#1A1610] border-[var(--accent-gold-rich)]/55"
-												: "bg-[#080807] border-[var(--border-clover)]/60"
-										}`}
-									>
-										<div className="flex items-center justify-between gap-2">
-											<span className="font-semibold text-[var(--accent-silver)]">
-												{ch.chapter}. {ch.title}
-											</span>
-											<span className="text-[10px] text-[var(--accent-copper)] shrink-0">
-												{ch.part}
-											</span>
-										</div>
-										<p className="text-[11px] text-[var(--accent-silver-muted)] mt-0.5 leading-snug">
-											{ch.summary}
-										</p>
-									</div>
-								))}
-							</div>
-						)}
 					</div>
-				</aside>
+				</div>
 
-				{/* Right Main Content Stage */}
-				<div className="lg:col-span-9 space-y-6">
-					{/* Learning Objectives Strip */}
-					<div className="bg-[var(--surface-charcoal)] border border-[var(--border-hairline)] rounded-2xl p-5">
+				<nav
+					data-testid="episode-list-grid"
+					aria-label="Chapter 1 syllabus"
+					className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 border-t border-l border-[var(--border-clover)] bg-[var(--surface-obsidian)]"
+				>
+					{CHAPTER_1_LESSONS.map((lesson) => {
+						const active = lesson.id === activeLesson.id;
+						const done = courseState.completedLessonIds.includes(lesson.id);
+						return (
+							<button
+								key={lesson.id}
+								type="button"
+								onClick={() => navigateToLesson(lesson.id)}
+								aria-current={active ? "page" : undefined}
+								className={`text-left p-5 border-r border-b border-[var(--border-clover)] transition-colors flex flex-col justify-between gap-4 min-h-[112px] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--accent-gold)] ${
+									active
+										? "bg-[var(--cta-bg)] text-[var(--cta-ink)]"
+										: "bg-[var(--surface-charcoal)] text-[var(--accent-silver)] hover:bg-[var(--surface-clover-elevated)]"
+								}`}
+							>
+								<div className="flex items-center justify-between gap-2 text-[11px] font-mono tabular-nums">
+									<span
+										className={
+											active
+												? "opacity-75 font-semibold"
+												: "text-[var(--accent-silver-muted)]"
+										}
+									>
+										EP {lesson.sectionNumber}
+									</span>
+									{done ? (
+										<Check
+											className="w-3.5 h-3.5 shrink-0"
+											aria-label="Completed"
+										/>
+									) : (
+										<span
+											className={
+												active
+													? "opacity-75"
+													: "text-[var(--accent-silver-muted)]"
+											}
+										>
+											{lesson.durationMin}m
+										</span>
+									)}
+								</div>
+								<p className="font-editorial text-base leading-snug font-medium">
+									{lesson.shortTitle}
+								</p>
+							</button>
+						);
+					})}
+				</nav>
+
+				{roadmapOpen && (
+					<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-px bg-[var(--border-clover)] border border-[var(--border-clover)]">
+						{COURSE_CHAPTERS_ROADMAP.map((ch) => (
+							<div
+								key={ch.chapter}
+								className={`p-4 text-xs ${
+									ch.active
+										? "bg-[var(--surface-clover-elevated)]"
+										: "bg-[var(--surface-charcoal)]"
+								}`}
+							>
+								<div className="flex items-center justify-between gap-2">
+									<span className="font-semibold text-[var(--accent-gold)]">
+										{ch.chapter}. {ch.title}
+									</span>
+									<span className="text-[10px] font-mono uppercase tracking-[0.12em] text-[var(--accent-silver-muted)] shrink-0">
+										{ch.part}
+									</span>
+								</div>
+								<p className="text-[11px] text-[var(--accent-silver-muted)] mt-1 leading-snug">
+									{ch.summary}
+								</p>
+							</div>
+						))}
+					</div>
+				)}
+			</section>
+
+			{/* Main Episode Content Stage */}
+			<div className="space-y-6">
+				{/* Learning Objectives Strip */}
+				<div className="bg-[var(--surface-charcoal)] border border-[var(--border-clover)] p-6">
 						<div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
 							<h2 className="text-xs font-semibold text-[var(--accent-gold)]">
 								What you will learn in Section {activeLesson.sectionNumber}
@@ -444,12 +408,12 @@ export function LlmCourseView({
 					{activeLesson.id === "ch1-1" && (
 						<div className="space-y-6">
 							{/* Understanding NLP vs LLMs */}
-							<div className="bg-[#151513] border border-[#2A2925] rounded-2xl p-5 sm:p-6 space-y-4">
+							<div className="bg-[var(--surface-charcoal)] border border-[var(--border-clover)] p-5 sm:p-6 space-y-4">
 								<div>
-									<h2 className="text-base font-semibold text-[#F3E2BA]">
+									<h2 className="text-base font-semibold text-[var(--accent-gold)]">
 										Understanding NLP and Large Language Models
 									</h2>
-									<p className="text-xs text-[#B4BAC4] mt-1 leading-relaxed">
+									<p className="text-xs text-[var(--accent-silver-muted)] mt-1 leading-relaxed">
 										Originally built around Natural Language Processing, the
 										course now bridges classic NLP foundations and modern Large
 										Language Models using Transformers, Datasets, Tokenizers,
@@ -555,28 +519,28 @@ export function LlmCourseView({
 
 							{/* Interactive Community Translations Table & Apache 2.0 Citation */}
 							<div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
-								<div className="xl:col-span-7 bg-[#151513] border border-[#2A2925] rounded-2xl p-5 space-y-4">
+								<div className="xl:col-span-7 bg-[var(--surface-charcoal)] border border-[var(--border-clover)] p-5 space-y-4">
 									<div className="flex flex-wrap items-center justify-between gap-2">
 										<div>
-											<h3 className="text-sm font-semibold text-[#F3E2BA]">
+											<h3 className="text-sm font-semibold text-[var(--accent-gold)]">
 												Languages &amp; Community Translations
 											</h3>
-											<p className="text-xs text-[#9CA2AD]">
+											<p className="text-xs text-[var(--accent-silver-muted)]">
 												{COURSE_TRANSLATIONS.length} languages contributed via
 												huggingface/course
 											</p>
 										</div>
-										<div className="flex items-center gap-1 p-1 bg-[#0F0F0D] border border-[#262522] rounded-xl">
+										<div className="flex items-center gap-1 p-1 bg-[var(--surface-control)] border border-[var(--border-clover)]">
 											{(["all", "Complete", "Community WIP"] as const).map(
 												(st) => (
 													<button
 														key={st}
 														type="button"
 														onClick={() => setTranslationFilter(st)}
-														className={`px-2.5 py-1 text-xs font-medium rounded-lg cursor-pointer whitespace-nowrap shrink-0 transition-colors ${
+														className={`px-2.5 py-1 text-xs font-medium cursor-pointer whitespace-nowrap shrink-0 transition-colors ${
 															translationFilter === st
-																? "bg-[#22211D] text-[#E5C98B] border border-[#D4AF37]/35"
-																: "text-[#A7ADB7] hover:text-[#ECEEF2] border border-transparent"
+																? "bg-[var(--cta-bg)] text-[var(--cta-ink)]"
+																: "text-[var(--accent-silver-muted)] hover:text-[var(--accent-gold)]"
 														}`}
 													>
 														{st === "all" ? "All" : st}
@@ -599,32 +563,32 @@ export function LlmCourseView({
 											value={translationQuery}
 											onChange={(e) => setTranslationQuery(e.target.value)}
 											placeholder="Filter by language, code (e.g. TH, FR, JA), or contributor..."
-											className="w-full rounded-full border border-[#302F2A] bg-[#0F0F0D] px-3.5 py-2 text-xs text-[#ECEEF2] placeholder:text-[#7E848F] focus:border-[#D4AF37] focus:outline-none"
+											className="w-full border border-[var(--border-clover)] bg-[var(--surface-control)] px-3.5 py-2 text-xs text-[var(--accent-silver)] placeholder:text-[var(--accent-silver-muted)]/75 focus:border-[var(--accent-gold)] focus:outline-none"
 										/>
 									</div>
 
-									<div className="max-h-60 overflow-y-auto border border-[#262522] rounded-xl">
+									<div className="max-h-60 overflow-y-auto border border-[var(--border-clover)]">
 										<table className="w-full text-left text-xs border-collapse">
-											<thead className="bg-[#10100E] sticky top-0 border-b border-[#262522] text-[#9CA2AD]">
+											<thead className="bg-[var(--surface-clover-dark)] sticky top-0 border-b border-[var(--border-clover)] text-[var(--accent-silver-muted)]">
 												<tr>
 													<th className="py-2 px-3 font-medium">Language</th>
 													<th className="py-2 px-3 font-medium">Status</th>
 													<th className="py-2 px-3 font-medium">Contributors</th>
 												</tr>
 											</thead>
-											<tbody className="divide-y divide-[#22211D]">
+											<tbody className="divide-y divide-[var(--border-silver)]">
 												{filteredTranslations.map((tr) => (
 													<tr key={tr.code}>
-														<td className="py-2 px-3 font-medium text-[#ECEEF2] whitespace-nowrap">
+														<td className="py-2 px-3 font-medium text-[var(--accent-silver)] whitespace-nowrap">
 															{tr.language}{" "}
-															<span className="font-mono text-[#8E95A1]">
+															<span className="font-mono text-[var(--accent-silver-muted)]">
 																({tr.code})
 															</span>
 														</td>
-														<td className="py-2 px-3 whitespace-nowrap text-[#E5C98B]">
+														<td className="py-2 px-3 whitespace-nowrap text-[var(--accent-gold)]">
 															{tr.status}
 														</td>
-														<td className="py-2 px-3 font-mono text-[11px] text-[#B4BAC4]">
+														<td className="py-2 px-3 font-mono text-[11px] text-[var(--accent-silver-muted)]">
 															{tr.contributors.join(", ")}
 														</td>
 													</tr>
@@ -634,25 +598,25 @@ export function LlmCourseView({
 									</div>
 								</div>
 
-								<div className="xl:col-span-5 bg-[#151513] border border-[#2A2925] rounded-2xl p-5 space-y-4">
+								<div className="xl:col-span-5 bg-[var(--surface-charcoal)] border border-[var(--border-clover)] p-5 space-y-4">
 									<div className="flex items-center justify-between gap-2">
 										<div>
-											<h3 className="text-sm font-semibold text-[#F3E2BA]">
+											<h3 className="text-sm font-semibold text-[var(--accent-gold)]">
 												Reuse &amp; BibTeX Citation
 											</h3>
-											<p className="text-xs text-[#9CA2AD]">
+											<p className="text-xs text-[var(--accent-silver-muted)]">
 												Free, ad-free, Apache 2.0 licensed
 											</p>
 										</div>
 										<button
 											type="button"
 											onClick={handleCopyBibtex}
-											className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#D4D8DF] border border-[#2E2D28] bg-[#0F0F0D] rounded-xl hover:border-[#D4AF37]/40 hover:text-[#E5C98B] cursor-pointer whitespace-nowrap shrink-0"
+											className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium btn-clover-secondary cursor-pointer whitespace-nowrap shrink-0"
 										>
 											{copiedBibtex ? (
 												<>
-													<Check className="w-3.5 h-3.5 text-[#E5C98B]" />
-													<span className="text-[#E5C98B]">Copied</span>
+													<Check className="w-3.5 h-3.5" />
+													<span>Copied</span>
 												</>
 											) : (
 												<>
@@ -663,26 +627,26 @@ export function LlmCourseView({
 										</button>
 									</div>
 
-									<pre className="p-3.5 rounded-xl bg-[#0A0A09] border border-[#24231F] text-[#E8EAEE] text-xs font-mono whitespace-pre-wrap break-words leading-relaxed">
+									<pre className="p-3.5 bg-[var(--surface-control)] border border-[var(--border-clover)] text-[var(--accent-silver)] text-xs font-mono whitespace-pre-wrap break-words leading-relaxed">
 										<code>{COURSE_BIBTEX}</code>
 									</pre>
 
-									<div className="pt-2 border-t border-[#24231F] space-y-2">
-										<p className="text-xs font-semibold text-[#ECEEF2]">
+									<div className="pt-2 border-t border-[var(--border-silver)] space-y-2">
+										<p className="text-xs font-semibold text-[var(--accent-gold)]">
 											Ready to jump into hands-on practice?
 										</p>
 										<div className="flex flex-wrap gap-2">
 											<button
 												type="button"
 												onClick={() => navigateToLesson("ch1-3")}
-												className="px-3.5 py-2 text-xs font-semibold btn-metallic-gold rounded-xl cursor-pointer whitespace-nowrap shrink-0"
+												className="px-3.5 py-2 text-xs font-semibold btn-metallic-gold cursor-pointer whitespace-nowrap shrink-0"
 											>
 												Launch pipeline() Playground
 											</button>
 											<button
 												type="button"
 												onClick={() => navigateToLesson("ch1-6")}
-												className="px-3.5 py-2 text-xs font-medium text-[#D4D8DF] border border-[#2E2D28] bg-[#0F0F0D] hover:border-[#D4AF37]/55 hover:text-[#E5C98B] rounded-xl cursor-pointer whitespace-nowrap shrink-0 transition-colors"
+												className="px-3.5 py-2 text-xs font-medium btn-clover-secondary cursor-pointer whitespace-nowrap shrink-0"
 											>
 												Compare Architectures
 											</button>
@@ -694,12 +658,12 @@ export function LlmCourseView({
 					)}
 
 					{activeLesson.id === "ch1-2" && (
-						<div className="bg-[#151513] border border-[#2A2925] rounded-2xl p-5 sm:p-6 space-y-5">
+						<div className="bg-[var(--surface-charcoal)] border border-[var(--border-clover)] p-5 sm:p-6 space-y-5">
 							<div>
-								<h2 className="text-base font-semibold text-[#F3E2BA]">
+								<h2 className="text-base font-semibold text-[var(--accent-gold)]">
 									Core NLP &amp; LLM Task Explorer
 								</h2>
-								<p className="text-xs text-[#B4BAC4] mt-1">
+								<p className="text-xs text-[var(--accent-silver-muted)] mt-1">
 									Select a real-world language problem to inspect why human
 									context makes it challenging and which Hugging Face pipeline
 									solves it.
@@ -715,10 +679,10 @@ export function LlmCourseView({
 												key={card.id}
 												type="button"
 												onClick={() => setActiveNlpTaskId(card.id)}
-												className={`card-clover-interactive w-full text-left px-3.5 py-2.5 rounded-xl border text-xs cursor-pointer ${
+												className={`w-full text-left px-3.5 py-2.5 border text-xs cursor-pointer transition-colors ${
 													active
-														? "bg-[#1A1610] border-[var(--accent-gold-rich)]/65 text-[var(--accent-gold)] font-semibold"
-														: "surface-clover-secondary text-[var(--accent-silver)]"
+														? "bg-[var(--cta-bg)] border-[var(--cta-bg)] text-[var(--cta-ink)] font-semibold"
+														: "surface-clover-secondary text-[var(--accent-silver)] hover:bg-[var(--surface-clover-hover)]"
 												}`}
 											>
 												{card.name}
@@ -727,31 +691,31 @@ export function LlmCourseView({
 									})}
 								</div>
 
-								<div className="md:col-span-7 surface-clover-secondary border rounded-xl p-5 space-y-4">
+								<div className="md:col-span-7 surface-clover-secondary border p-5 space-y-4">
 									<div className="flex items-center justify-between gap-2">
-										<h3 className="text-sm font-semibold text-[#ECEEF2]">
+										<h3 className="text-sm font-semibold text-[var(--accent-gold)]">
 											{activeNlpTask.name}
 										</h3>
-										<span className="text-xs font-mono text-[#E5C98B]">
+										<span className="text-xs font-mono text-[var(--accent-silver-muted)]">
 											pipeline(&quot;{activeNlpTask.pipelineTask}&quot;)
 										</span>
 									</div>
 									<div className="space-y-2 text-xs">
-										<div className="p-3 rounded-xl bg-[#0A0A09] border border-[#24231F]">
-											<p className="text-[#8E95A1] mb-0.5">Sample Input</p>
-											<p className="font-mono text-[#ECEEF2]">
+										<div className="p-3 bg-[var(--surface-control)] border border-[var(--border-clover)]">
+											<p className="text-[var(--accent-silver-muted)] mb-0.5">Sample Input</p>
+											<p className="font-mono text-[var(--accent-silver)]">
 												{activeNlpTask.exampleInput}
 											</p>
 										</div>
-										<div className="p-3 rounded-xl bg-[#17130D] border border-[#D4AF37]/35">
-											<p className="text-[#8E95A1] mb-0.5">Structured Output</p>
-											<p className="font-mono text-[#E5C98B] font-medium">
+										<div className="p-3 bg-[var(--surface-clover-elevated)] border border-[var(--border-clover-strong)]">
+											<p className="text-[var(--accent-silver-muted)] mb-0.5">Structured Output</p>
+											<p className="font-mono text-[var(--accent-gold)] font-medium">
 												{activeNlpTask.exampleOutput}
 											</p>
 										</div>
 									</div>
-									<p className="text-xs text-[#C8CDD6] leading-relaxed">
-										<span className="font-semibold text-[#E5C98B]">
+									<p className="text-xs text-[var(--accent-silver)] leading-relaxed">
+										<span className="font-semibold text-[var(--accent-gold)]">
 											Why context matters:{" "}
 										</span>
 										{activeNlpTask.challenge}
@@ -759,7 +723,7 @@ export function LlmCourseView({
 									<button
 										type="button"
 										onClick={() => navigateToLesson("ch1-3")}
-										className="px-4 py-2 text-xs font-semibold btn-metallic-gold rounded-xl cursor-pointer whitespace-nowrap shrink-0"
+										className="px-4 py-2 text-xs font-semibold btn-metallic-gold cursor-pointer whitespace-nowrap shrink-0"
 									>
 										Try it live in Section 1.3 pipeline() Lab
 									</button>
@@ -816,7 +780,7 @@ export function LlmCourseView({
 					)}
 
 					{/* Lesson Completion & Prev/Next Footer Navigation */}
-					<div className="surface-clover-secondary border rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+					<div className="border border-[var(--border-clover)] bg-[var(--surface-charcoal)] p-4 sm:p-5 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
 						<div className="flex items-center gap-3">
 							<button
 								type="button"
@@ -826,14 +790,14 @@ export function LlmCourseView({
 										!isLessonComplete,
 									)
 								}
-								className={`inline-flex items-center justify-center gap-2 px-4 py-2 text-xs font-semibold rounded-xl transition-all whitespace-nowrap shrink-0 cursor-pointer ${
+								className={`inline-flex items-center justify-center gap-2 px-5 py-2.5 text-xs uppercase tracking-[0.12em] font-semibold transition-all whitespace-nowrap shrink-0 cursor-pointer ${
 									isLessonComplete
-										? "bg-[#1A1610] text-[var(--accent-gold)] border border-[var(--accent-gold-rich)]/55 hover:bg-[#241E15]"
+										? "btn-clover-secondary border-[var(--border-clover-strong)]"
 										: "btn-metallic-gold"
 								}`}
 							>
 								<Check className="w-3.5 h-3.5" aria-hidden="true" />
-								{isLessonComplete ? "Lesson completed" : "Mark lesson complete"}
+								{isLessonComplete ? "Episode Completed" : "Mark Complete"}
 							</button>
 						</div>
 
@@ -842,7 +806,7 @@ export function LlmCourseView({
 								<button
 									type="button"
 									onClick={() => navigateToLesson(prevLesson.id)}
-									className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium btn-clover-secondary rounded-xl cursor-pointer whitespace-nowrap shrink-0"
+									className="inline-flex items-center gap-1.5 px-4 py-2 text-xs uppercase tracking-[0.1em] font-medium btn-clover-secondary cursor-pointer whitespace-nowrap shrink-0"
 								>
 									<ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
 									<span>
@@ -850,8 +814,8 @@ export function LlmCourseView({
 									</span>
 								</button>
 							) : (
-								<span className="text-xs text-[var(--accent-silver-muted)] px-2">
-									Start of Chapter 1
+								<span className="text-[11px] uppercase tracking-[0.12em] text-[var(--accent-silver-muted)] px-2">
+									First Episode
 								</span>
 							)}
 
@@ -859,10 +823,10 @@ export function LlmCourseView({
 								<button
 									type="button"
 									onClick={() => navigateToLesson(nextLesson.id)}
-									className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-[var(--accent-gold)] bg-[#1A1610] hover:bg-[#241E15] border border-[var(--accent-gold-rich)]/55 rounded-xl cursor-pointer whitespace-nowrap shrink-0 transition-colors"
+									className="inline-flex items-center gap-1.5 px-4 py-2 text-xs uppercase tracking-[0.1em] font-semibold btn-metallic-gold cursor-pointer whitespace-nowrap shrink-0"
 								>
 									<span>
-										Next: {nextLesson.sectionNumber} {nextLesson.shortTitle}
+										Next · {nextLesson.sectionNumber} {nextLesson.shortTitle}
 									</span>
 									<ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
 								</button>
@@ -870,14 +834,13 @@ export function LlmCourseView({
 								<button
 									type="button"
 									onClick={() => navigateToLesson("ch1-1")}
-									className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium btn-clover-secondary rounded-xl cursor-pointer whitespace-nowrap shrink-0"
+									className="inline-flex items-center gap-1.5 px-4 py-2 text-xs uppercase tracking-[0.1em] font-medium btn-clover-secondary cursor-pointer whitespace-nowrap shrink-0"
 								>
 									<span>Back to 1.1 Introduction</span>
 								</button>
 							)}
 						</div>
 					</div>
-				</div>
 			</div>
 		</div>
 	);

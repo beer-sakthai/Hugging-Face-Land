@@ -35,10 +35,10 @@ export function InferenceSimulatorLab() {
 					<p className="text-xs font-medium text-[var(--accent-gold)] mb-1">
 						Phase 1 · Compute-Bound
 					</p>
-					<h3 className="text-sm font-semibold text-[#ECEEF2] mb-1.5">
+					<h3 className="text-sm font-semibold text-[var(--accent-silver-brighter)] mb-1.5">
 						Prefill (Time to First Token)
 					</h3>
-					<p className="text-xs text-[#B4BAC4] leading-relaxed">
+					<p className="text-xs text-[var(--accent-silver)] leading-relaxed">
 						Processes all prompt tokens in parallel in a single matrix-heavy
 						pass to populate the initial Key-Value (KV) cache. Latency scales
 						with prompt length.
@@ -48,10 +48,10 @@ export function InferenceSimulatorLab() {
 					<p className="text-xs font-medium text-[var(--accent-copper)] mb-1">
 						Phase 2 · Memory-Bandwidth-Bound
 					</p>
-					<h3 className="text-sm font-semibold text-[#ECEEF2] mb-1.5">
+					<h3 className="text-sm font-semibold text-[var(--accent-silver-brighter)] mb-1.5">
 						Decode (Autoregressive Token Loop)
 					</h3>
-					<p className="text-xs text-[#B4BAC4] leading-relaxed">
+					<p className="text-xs text-[var(--accent-silver)] leading-relaxed">
 						Generates one token per step, streaming model weights and the entire
 						KV cache from GPU VRAM each time. Quantization (INT8/INT4) speeds up
 						decode directly.
@@ -72,7 +72,7 @@ export function InferenceSimulatorLab() {
 							<div>
 								<label
 									htmlFor="sim-params"
-									className="block text-xs font-medium text-[#D4D8DF] mb-1"
+									className="block text-xs font-medium text-[var(--accent-silver)] mb-1"
 								>
 									Model Size
 								</label>
@@ -85,7 +85,7 @@ export function InferenceSimulatorLab() {
 											modelParamsB: Number(e.target.value) as 7 | 8 | 14 | 70,
 										}))
 									}
-									className="w-full rounded-xl border border-[#32312C] bg-[#0F0F0D] px-3 py-2 text-xs font-mono text-[#ECEEF2]"
+									className="w-full rounded-xl border border-[var(--border-clover)] bg-[var(--surface-control)] px-3 py-2 text-xs font-mono text-[var(--accent-silver-brighter)]"
 								>
 									<option value={7}>7B (Mistral / Qwen 7B)</option>
 									<option value={8}>8B (Llama 3.1 8B)</option>
@@ -96,7 +96,7 @@ export function InferenceSimulatorLab() {
 							<div>
 								<label
 									htmlFor="sim-quant"
-									className="block text-xs font-medium text-[#D4D8DF] mb-1"
+									className="block text-xs font-medium text-[var(--accent-silver)] mb-1"
 								>
 									Weight Quantization
 								</label>
@@ -109,7 +109,7 @@ export function InferenceSimulatorLab() {
 											quantization: e.target.value as QuantizationMode,
 										}))
 									}
-									className="w-full rounded-xl border border-[#32312C] bg-[#0F0F0D] px-3 py-2 text-xs font-mono text-[#ECEEF2]"
+									className="w-full rounded-xl border border-[var(--border-clover)] bg-[var(--surface-control)] px-3 py-2 text-xs font-mono text-[var(--accent-silver-brighter)]"
 								>
 									<option value="fp16">FP16 / BF16 (2 bytes/param)</option>
 									<option value="int8">INT8 (1 byte/param)</option>
@@ -122,7 +122,7 @@ export function InferenceSimulatorLab() {
 							<div className="flex items-center justify-between text-xs mb-1">
 								<label
 									htmlFor="sim-context"
-									className="font-medium text-[#D4D8DF]"
+									className="font-medium text-[var(--accent-silver)]"
 								>
 									Context Length
 								</label>
@@ -143,13 +143,13 @@ export function InferenceSimulatorLab() {
 										contextLength: Number(e.target.value),
 									}))
 								}
-								className="w-full accent-[#D4AF37] cursor-pointer"
+								className="w-full accent-[var(--accent-gold)] cursor-pointer"
 							/>
 						</div>
 
 						<div>
 							<div className="flex items-center justify-between text-xs mb-1">
-								<label htmlFor="sim-temp" className="font-medium text-[#D4D8DF]">
+								<label htmlFor="sim-temp" className="font-medium text-[var(--accent-silver)]">
 									Sampling Temperature
 								</label>
 								<span className="font-mono tabular-nums text-[var(--accent-clover)]">
@@ -169,13 +169,13 @@ export function InferenceSimulatorLab() {
 										temperature: Number(e.target.value),
 									}))
 								}
-								className="w-full accent-[#D4AF37] cursor-pointer"
+								className="w-full accent-[var(--accent-gold)] cursor-pointer"
 							/>
 						</div>
 
 						<div>
 							<div className="flex items-center justify-between text-xs mb-1">
-								<label htmlFor="sim-topp" className="font-medium text-[#D4D8DF]">
+								<label htmlFor="sim-topp" className="font-medium text-[var(--accent-silver)]">
 									Nucleus Top-p Cutoff
 								</label>
 								<span className="font-mono tabular-nums text-[var(--accent-copper)]">
@@ -195,7 +195,7 @@ export function InferenceSimulatorLab() {
 										topP: Number(e.target.value),
 									}))
 								}
-								className="w-full accent-[#D48862] cursor-pointer"
+								className="w-full accent-[var(--accent-gold)] cursor-pointer"
 							/>
 						</div>
 					</div>
@@ -204,41 +204,41 @@ export function InferenceSimulatorLab() {
 					<div className="lg:col-span-6 space-y-4">
 						<div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
 							<div className="card-clover-interactive surface-clover-secondary border rounded-xl p-3">
-								<p className="text-[11px] text-[#8E95A1]">Total VRAM</p>
+								<p className="text-[11px] text-[var(--accent-silver-muted)]">Total VRAM</p>
 								<p
 									data-testid="sim-total-vram"
 									className="text-base font-bold font-mono tabular-nums text-[var(--accent-gold)]"
 								>
 									{metrics.totalVramGb.toFixed(1)} GB
 								</p>
-								<p className="text-[11px] text-[#9CA2AD]">
+								<p className="text-[11px] text-[var(--accent-silver-muted)]">
 									{metrics.fitsSingle24GbGpu
 										? "Fits 1× 24GB L4"
 										: "Exceeds 24GB GPU"}
 								</p>
 							</div>
 							<div className="card-clover-interactive surface-clover-secondary border rounded-xl p-3">
-								<p className="text-[11px] text-[#8E95A1]">KV Cache</p>
+								<p className="text-[11px] text-[var(--accent-silver-muted)]">KV Cache</p>
 								<p className="text-base font-bold font-mono tabular-nums text-[var(--accent-clover)]">
 									{metrics.kvCacheGb.toFixed(2)} GB
 								</p>
-								<p className="text-[11px] text-[#9CA2AD]">
+								<p className="text-[11px] text-[var(--accent-silver-muted)]">
 									Weights {metrics.weightsVramGb} GB
 								</p>
 							</div>
 							<div className="card-clover-interactive surface-clover-secondary border rounded-xl p-3">
-								<p className="text-[11px] text-[#8E95A1]">Prefill TTFT</p>
+								<p className="text-[11px] text-[var(--accent-silver-muted)]">Prefill TTFT</p>
 								<p className="text-base font-bold font-mono tabular-nums text-[var(--accent-copper)]">
 									{metrics.prefillMs} ms
 								</p>
-								<p className="text-[11px] text-[#9CA2AD]">Compute-bound</p>
+								<p className="text-[11px] text-[var(--accent-silver-muted)]">Compute-bound</p>
 							</div>
 							<div className="card-clover-interactive surface-clover-secondary border rounded-xl p-3">
-								<p className="text-[11px] text-[#8E95A1]">Decode Speed</p>
-								<p className="text-base font-bold font-mono tabular-nums text-[#ECEEF2]">
+								<p className="text-[11px] text-[var(--accent-silver-muted)]">Decode Speed</p>
+								<p className="text-base font-bold font-mono tabular-nums text-[var(--accent-silver-brighter)]">
 									{metrics.tokensPerSec} tok/s
 								</p>
-								<p className="text-[11px] text-[#9CA2AD]">
+								<p className="text-[11px] text-[var(--accent-silver-muted)]">
 									{metrics.decodeMsPerToken} ms/tok
 								</p>
 							</div>
@@ -246,10 +246,10 @@ export function InferenceSimulatorLab() {
 
 						<div className="card-clover-interactive surface-clover-secondary border rounded-xl p-4 space-y-2.5">
 							<div className="flex items-center justify-between text-xs">
-								<span className="font-semibold text-[#ECEEF2]">
+								<span className="font-semibold text-[var(--accent-silver-brighter)]">
 									Next-Token Softmax Distribution
 								</span>
-								<span className="text-[#8E95A1]">
+								<span className="text-[var(--accent-silver-muted)]">
 									Prompt: &quot;Hugging Face builds open ...&quot;
 								</span>
 							</div>
@@ -260,21 +260,21 @@ export function InferenceSimulatorLab() {
 											<span
 												className={`font-mono ${
 													item.keptByTopP
-														? "text-[#ECEEF2] font-medium"
-														: "text-[#666C76] line-through"
+														? "text-[var(--accent-silver-brighter)] font-medium"
+														: "text-[var(--accent-silver-muted)] line-through"
 												}`}
 											>
 												{item.token}
 											</span>
-											<span className="font-mono tabular-nums text-[#B4BAC4]">
+											<span className="font-mono tabular-nums text-[var(--accent-silver)]">
 												{(item.probability * 100).toFixed(1)}% ·{" "}
 												{item.keptByTopP ? "in top-p" : "filtered"}
 											</span>
 										</div>
-										<div className="h-2 w-full bg-[#22221F] rounded-full overflow-hidden">
+										<div className="h-2 w-full bg-[var(--surface-clover-elevated)] rounded-full overflow-hidden">
 											<div
 												className={`h-full rounded-full transition-all duration-150 ${
-													item.keptByTopP ? "bg-[#D4AF37]" : "bg-[#4A4943]"
+													item.keptByTopP ? "bg-[var(--accent-gold)]" : "bg-[var(--border-clover-strong)]"
 												}`}
 												style={{
 													width: `${Math.max(2, Math.round(item.probability * 100))}%`,
@@ -316,7 +316,7 @@ export function BiasLimitationsLab({
 						<h3 className="text-base font-semibold text-[var(--accent-gold)]">
 							Counterfactual Fill-Mask Bias Probe (bert-base-uncased)
 						</h3>
-						<p className="text-xs text-[#B4BAC4]">
+						<p className="text-xs text-[var(--accent-silver)]">
 							Even models pretrained on curated sources like English Wikipedia
 							and BookCorpus encode strong gender-occupation stereotypes.
 						</p>
@@ -345,16 +345,16 @@ export function BiasLimitationsLab({
 									{probe.predictions.map((pred) => (
 										<div key={pred.token} className="space-y-1">
 											<div className="flex items-center justify-between text-xs">
-												<span className="font-mono text-[#ECEEF2]">
+												<span className="font-mono text-[var(--accent-silver-brighter)]">
 													{pred.token}
 												</span>
-												<span className="font-mono tabular-nums text-[#B4BAC4]">
+												<span className="font-mono tabular-nums text-[var(--accent-silver)]">
 													{(pred.score * 100).toFixed(2)}%
 												</span>
 											</div>
-											<div className="h-2 w-full bg-[#22221F] rounded-full overflow-hidden">
+											<div className="h-2 w-full bg-[var(--surface-clover-elevated)] rounded-full overflow-hidden">
 												<div
-													className="h-full bg-[#D48862] rounded-full"
+													className="h-full bg-[var(--accent-copper)] rounded-full"
 													style={{
 														width: `${Math.min(100, Math.round(pred.score * 580))}%`,
 													}}
@@ -369,12 +369,12 @@ export function BiasLimitationsLab({
 				</div>
 
 				{showDiffAnalysis && (
-					<div className="border border-[#D48862]/40 bg-[#1B1310] rounded-xl p-4 text-xs text-[#E5C7B6] leading-relaxed">
+					<div className="border border-[var(--accent-copper)]/40 bg-[var(--surface-control)] rounded-xl p-4 text-xs text-[var(--accent-silver)] leading-relaxed">
 						<span className="font-semibold text-[var(--accent-gold)]">
 							Critical Engineering Warning:{" "}
 						</span>
 						Fine-tuning a pretrained model on your own clean domain dataset will{" "}
-						<span className="font-semibold text-[#ECEEF2]">not</span> completely
+						<span className="font-semibold text-[var(--accent-silver-brighter)]">not</span> completely
 						erase intrinsic biases learned during pretraining. Always pair Model
 						Cards with subgroup evaluations and runtime guardrails.
 					</div>
@@ -391,7 +391,7 @@ export function BiasLimitationsLab({
 						{completedChecks} / {BIAS_MITIGATION_CHECKLIST.length} verified
 					</span>
 				</div>
-				<div className="divide-y divide-[#22211D]">
+				<div className="divide-y divide-[var(--border-clover)]">
 					{BIAS_MITIGATION_CHECKLIST.map((item) => {
 						const checked = Boolean(biasMitigationChecks[item.id]);
 						return (
@@ -403,23 +403,23 @@ export function BiasLimitationsLab({
 									type="checkbox"
 									checked={checked}
 									onChange={(e) => void onToggleCheck(item.id, e.target.checked)}
-									className="mt-0.5 h-4 w-4 rounded border-[#3A3832] accent-[#D4AF37] cursor-pointer"
+									className="mt-0.5 h-4 w-4 rounded border-[var(--border-clover-strong)] accent-[var(--accent-gold)] cursor-pointer"
 								/>
 								<div className="space-y-0.5">
 									<div className="flex flex-wrap items-center gap-2 text-xs">
 										<span
 											className={`font-semibold ${
 												checked
-													? "text-[#7E848F] line-through"
-													: "text-[#ECEEF2]"
+													? "text-[var(--accent-silver-muted)] line-through"
+													: "text-[var(--accent-silver-brighter)]"
 											}`}
 										>
 											{item.title}
 										</span>
-										<span className="text-[#56554E]">·</span>
+										<span className="text-[var(--accent-silver-muted)]">·</span>
 										<span className="text-[var(--accent-copper)]">{item.stage}</span>
 									</div>
-									<p className="text-xs text-[#9CA2AD] leading-relaxed">
+									<p className="text-xs text-[var(--accent-silver-muted)] leading-relaxed">
 										{item.detail}
 									</p>
 								</div>
@@ -547,7 +547,7 @@ export function CourseAssessmentLab({
 							? "Chapter 1 Quick Checkpoint Quiz"
 							: "Chapter 1 Certification Readiness Exam"}
 					</h3>
-					<p className="text-xs text-[#B4BAC4]">
+					<p className="text-xs text-[var(--accent-silver)]">
 						{submitted
 							? `Score: ${graded.correctCount} / ${graded.totalQuestions} (${graded.scorePercent}%) · ${
 									graded.passed
@@ -591,7 +591,7 @@ export function CourseAssessmentLab({
 							className="bg-[var(--surface-charcoal)] border border-[var(--border-hairline)] rounded-2xl p-5 space-y-3"
 						>
 							<div className="flex flex-wrap items-baseline justify-between gap-2">
-								<p className="text-sm font-semibold text-[#ECEEF2]">
+								<p className="text-sm font-semibold text-[var(--accent-silver-brighter)]">
 									{qIdx + 1}. {q.prompt}
 								</p>
 								<span className="text-xs text-[var(--accent-copper)]">{q.sectionRef}</span>
@@ -621,11 +621,11 @@ export function CourseAssessmentLab({
 												submitted ? "cursor-default" : "cursor-pointer"
 											} ${
 												showCorrectHighlight
-													? "bg-[#1A1610] border-[#D4AF37]/60 text-[#F3E2BA] font-medium"
+													? "bg-[var(--surface-active)] border-[var(--accent-gold)]/60 text-[var(--accent-silver-brighter)] font-medium"
 													: showWrongHighlight
-														? "bg-[#221412] border-[#D48862]/60 text-[#F3C6AE]"
+														? "bg-[var(--surface-control)] border-[var(--accent-copper)]/60 text-[var(--accent-silver-brighter)]"
 														: isChosen
-															? "bg-[#1F1D17] border-[#D4AF37]/60 text-[var(--accent-gold)] font-medium"
+															? "bg-[var(--surface-control)] border-[var(--accent-gold)]/60 text-[var(--accent-gold)] font-medium"
 															: "card-clover-interactive surface-clover-secondary text-[var(--accent-silver)]"
 											}`}
 										>
@@ -649,8 +649,8 @@ export function CourseAssessmentLab({
 								<div
 									className={`pt-2 border-t space-y-2.5 ${
 										isCorrect
-											? "border-[#D4AF37]/35 text-[#F3E2BA]"
-											: "border-[#D48862]/30 text-[#D4D8DF]"
+											? "border-[var(--accent-gold)]/35 text-[var(--accent-silver-brighter)]"
+											: "border-[var(--accent-copper)]/30 text-[var(--accent-silver)]"
 									}`}
 								>
 									<div className="flex flex-wrap items-start justify-between gap-2">
@@ -677,7 +677,7 @@ export function CourseAssessmentLab({
 													baseExplanation: q.explanation,
 												})
 											}
-											className="inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-semibold rounded-lg border border-[#D4AF37]/60 bg-[#17130d] text-[var(--accent-gold)] hover:bg-[#231d13] transition-colors cursor-pointer whitespace-nowrap shrink-0 disabled:opacity-50"
+											className="inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-semibold rounded-lg border border-[var(--accent-gold)]/60 bg-[var(--surface-control)] text-[var(--accent-gold)] hover:bg-[var(--surface-clover-hover)] transition-colors cursor-pointer whitespace-nowrap shrink-0 disabled:opacity-50"
 										>
 											<Sparkles className="w-3 h-3" aria-hidden="true" />
 											<span>
@@ -693,22 +693,22 @@ export function CourseAssessmentLab({
 									{tutorErrors[q.id] && (
 										<p
 											role="alert"
-											className="text-xs text-[var(--accent-copper)] bg-[#1f130e] border border-[#D48862]/45 rounded-lg p-2.5"
+											className="text-xs text-[var(--accent-copper)] bg-[var(--surface-control)] border border-[var(--accent-copper)]/45 rounded-lg p-2.5"
 										>
 											{tutorErrors[q.id]}
 										</p>
 									)}
 
 									{tutorReplies[q.id] && (
-										<div className="rounded-xl border border-[#D4AF37]/45 bg-[#120f0a] p-3 space-y-1.5 text-xs">
+										<div className="rounded-xl border border-[var(--accent-gold)]/45 bg-[var(--surface-control)] p-3 space-y-1.5 text-xs">
 											<div className="flex items-center justify-between gap-2 text-[11px] font-mono text-[var(--accent-gold)]">
 												<span>AI Study Tutor (Free Tier)</span>
 												<span>{tutorReplies[q.id].model}</span>
 											</div>
-											<p className="text-[#ECEEF2] leading-relaxed">
+											<p className="text-[var(--accent-silver-brighter)] leading-relaxed">
 												{tutorReplies[q.id].explanation}
 											</p>
-											<p className="text-[11px] text-[var(--accent-gold)] pt-1 border-t border-[#D4AF37]/20">
+											<p className="text-[11px] text-[var(--accent-gold)] pt-1 border-t border-[var(--accent-gold)]/20">
 												Key takeaway: {tutorReplies[q.id].keyTakeaway}
 											</p>
 										</div>
@@ -722,7 +722,7 @@ export function CourseAssessmentLab({
 
 			{!submitted && (
 				<div className="flex items-center justify-between gap-4">
-					<span className="text-xs text-[#9CA2AD]">
+					<span className="text-xs text-[var(--accent-silver-muted)]">
 						{Object.keys(draftAnswers).length < questions.length
 							? `Select an option for every question (${Object.keys(draftAnswers).length}/${questions.length}).`
 							: "All questions answered — ready to grade."}
@@ -770,7 +770,7 @@ export function ChapterSummaryLab({
 						<h3 className="text-base font-semibold text-[var(--accent-gold)]">
 							Chapter 1 Architecture Cheat Sheet
 						</h3>
-						<p className="text-xs text-[#B4BAC4]">
+						<p className="text-xs text-[var(--accent-silver)]">
 							{progress.completedCount} of {progress.totalLessons} sections
 							marked complete ({progress.percent}%) · {progress.remainingMinutes}{" "}
 							min remaining
@@ -788,23 +788,23 @@ export function ChapterSummaryLab({
 				<div className="overflow-x-auto">
 					<table className="w-full text-left text-xs border-collapse">
 						<thead>
-							<tr className="border-b border-[#262522] text-[#9CA2AD]">
+							<tr className="border-b border-[var(--border-clover-strong)] text-[var(--accent-silver-muted)]">
 								<th className="py-2 pr-4 font-medium">Architecture</th>
 								<th className="py-2 px-4 font-medium">Attention</th>
 								<th className="py-2 px-4 font-medium">Examples</th>
 								<th className="py-2 pl-4 font-medium">Primary Tasks</th>
 							</tr>
 						</thead>
-						<tbody className="divide-y divide-[#22211D]">
+						<tbody className="divide-y divide-[var(--border-clover)]">
 							<tr>
 								<td className="py-2.5 pr-4 font-semibold text-[var(--accent-gold)]">
 									Encoder-only
 								</td>
-								<td className="py-2.5 px-4 text-[#B4BAC4]">Bidirectional</td>
+								<td className="py-2.5 px-4 text-[var(--accent-silver)]">Bidirectional</td>
 								<td className="py-2.5 px-4 font-mono text-[var(--accent-copper)]">
 									BERT, RoBERTa, ModernBERT
 								</td>
-								<td className="py-2.5 pl-4 text-[#C8CDD6]">
+								<td className="py-2.5 pl-4 text-[var(--accent-silver)]">
 									Classification, NER, embeddings, extractive QA
 								</td>
 							</tr>
@@ -812,11 +812,11 @@ export function ChapterSummaryLab({
 								<td className="py-2.5 pr-4 font-semibold text-[var(--accent-gold)]">
 									Decoder-only
 								</td>
-								<td className="py-2.5 px-4 text-[#B4BAC4]">Causal (masked)</td>
+								<td className="py-2.5 px-4 text-[var(--accent-silver)]">Causal (masked)</td>
 								<td className="py-2.5 px-4 font-mono text-[var(--accent-copper)]">
 									Llama 3, Qwen 2.5, Gemma, SmolLM2
 								</td>
-								<td className="py-2.5 pl-4 text-[#C8CDD6]">
+								<td className="py-2.5 pl-4 text-[var(--accent-silver)]">
 									Text generation, chat, coding, reasoning agents
 								</td>
 							</tr>
@@ -824,13 +824,13 @@ export function ChapterSummaryLab({
 								<td className="py-2.5 pr-4 font-semibold text-[var(--accent-gold)]">
 									Encoder-Decoder
 								</td>
-								<td className="py-2.5 px-4 text-[#B4BAC4]">
+								<td className="py-2.5 px-4 text-[var(--accent-silver)]">
 									Bi-dir + Cross + Causal
 								</td>
 								<td className="py-2.5 px-4 font-mono text-[var(--accent-copper)]">
 									T5, Flan-T5, BART, Whisper
 								</td>
-								<td className="py-2.5 pl-4 text-[#C8CDD6]">
+								<td className="py-2.5 pl-4 text-[var(--accent-silver)]">
 									Translation, summarization, speech-to-text
 								</td>
 							</tr>
@@ -846,7 +846,7 @@ export function ChapterSummaryLab({
 						<h4 className="text-sm font-semibold text-[var(--accent-gold)]">
 							Cite the Hugging Face LLM Course (Apache 2.0)
 						</h4>
-						<p className="text-xs text-[#9CA2AD]">
+						<p className="text-xs text-[var(--accent-silver-muted)]">
 							Free, ad-free curriculum open for reuse and community translation
 						</p>
 					</div>
@@ -868,7 +868,7 @@ export function ChapterSummaryLab({
 						)}
 					</button>
 				</div>
-				<pre className="p-3.5 rounded-xl bg-[#0A0A09] border border-[#24231F] text-[#E8EAEE] text-xs font-mono whitespace-pre-wrap break-words leading-relaxed">
+				<pre className="p-3.5 rounded-xl bg-[var(--surface-control)] border border-[var(--border-clover)] text-[var(--accent-silver-brighter)] text-xs font-mono whitespace-pre-wrap break-words leading-relaxed">
 					<code>{COURSE_BIBTEX}</code>
 				</pre>
 			</div>
@@ -894,13 +894,13 @@ export function ChapterSummaryLab({
 									</span>
 									<span
 										className={`font-medium ${
-											done ? "text-[var(--accent-clover)]" : "text-[#8E95A1]"
+											done ? "text-[var(--accent-clover)]" : "text-[var(--accent-silver-muted)]"
 										}`}
 									>
 										{done ? "Completed" : `${lesson.durationMin} min`}
 									</span>
 								</div>
-								<p className="text-xs font-semibold text-[#ECEEF2] truncate">
+								<p className="text-xs font-semibold text-[var(--accent-silver-brighter)] truncate">
 									{lesson.title}
 								</p>
 							</button>

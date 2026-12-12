@@ -41,6 +41,8 @@ import {
 import type { PipelineDiagnosisResponse } from "../../lib/aiWorkspaceEngine";
 import { apiRequestJson } from "../../lib/apiClient";
 import { copyTextToClipboard } from "../../lib/clipboard";
+import type { UiDimensionMode } from "../../lib/hyperDimensionEngine";
+import { HyperDimensionStage } from "./HyperDimensionStage";
 
 interface DashboardMigrationViewProps {
 	resyncProgress?: ResyncProgressState;
@@ -48,6 +50,8 @@ interface DashboardMigrationViewProps {
 	liveStreamEnabled?: boolean;
 	liveStreamStatus?: TelemetryStreamStatus;
 	onToggleLiveStream?: () => void;
+	dimensionMode?: UiDimensionMode;
+	onChangeDimensionMode?: (mode: UiDimensionMode) => void;
 }
 
 const STAGE_OPTIONS: Array<{
@@ -136,6 +140,8 @@ export function DashboardMigrationView({
 	liveStreamEnabled = false,
 	liveStreamStatus = "paused",
 	onToggleLiveStream,
+	dimensionMode = "6d",
+	onChangeDimensionMode,
 }: DashboardMigrationViewProps = {}) {
 	const queryClient = useQueryClient();
 
@@ -434,7 +440,6 @@ export function DashboardMigrationView({
 		summary.activeP95LatencyMs,
 		state.parityLog[0]?.id ?? "",
 		quickActions.syncStatus,
-		quickActions.lastSyncedAt,
 	].join("|");
 
 	if (isLoading && !data) {
@@ -453,180 +458,191 @@ export function DashboardMigrationView({
 
 	return (
 		<div className="space-y-7">
-			{/* Hero Header & Primary Upgrade Bar */}
-			<section className="bg-gradient-to-br from-[var(--surface-clover-secondary)] via-[var(--surface-clover-secondary)] to-[var(--surface-active)]/35 border border-[var(--border-clover)] rounded-xl overflow-hidden">
+			{/* Hero Header & Interactive 5D/6D Spatial Focal Stage */}
+			<section className="dimension-hero bg-gradient-to-br from-[var(--surface-clover-secondary)] via-[var(--surface-clover-secondary)] to-[var(--surface-active)]/40 border border-[var(--border-clover)] rounded-2xl overflow-hidden">
 				<div className="h-px w-full metallic-hairline" aria-hidden="true" />
 				<div className="p-5 sm:p-6">
-				<div className="flex flex-col xl:flex-row xl:items-end justify-between gap-5">
-					<div className="max-w-3xl">
-						<div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-[var(--accent-silver-muted)]">
-							<span className="text-[var(--accent-gold)] font-medium">
-								Home Dashboard
-							</span>
-							<span aria-hidden="true">·</span>
-							<span className="text-[var(--accent-copper)] font-medium">
-								{state.deprecationDaysRemaining === 0
-									? "Old feed turned off"
-									: `Old feed ends in ${state.deprecationDaysRemaining} days`}
-							</span>
-							<span aria-hidden="true">·</span>
-							<span className="font-mono tabular-nums">
-								{state.elapsedHours.toFixed(1)} hrs spent
-							</span>
-							<span aria-hidden="true">·</span>
-							<span className="text-[var(--accent-silver)]">
-								All features working
-							</span>
+					<div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1.22fr)_minmax(340px,0.78fr)] gap-6 items-stretch">
+						{/* Left Column: Editorial Headline, Primary Actions & 3-Step Guide */}
+						<div className="flex flex-col justify-between gap-5 min-w-0">
+							<div>
+								<div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-[var(--accent-silver-muted)]">
+									<span className="text-[var(--accent-gold)] font-medium">
+										Home Dashboard
+									</span>
+									<span aria-hidden="true">·</span>
+									<span className="text-[var(--accent-copper)] font-medium">
+										{state.deprecationDaysRemaining === 0
+											? "Old feed turned off"
+											: `Old feed ends in ${state.deprecationDaysRemaining} days`}
+									</span>
+									<span aria-hidden="true">·</span>
+									<span className="font-mono tabular-nums">
+										{state.elapsedHours.toFixed(1)} hrs spent
+									</span>
+									<span aria-hidden="true">·</span>
+									<span className="text-[var(--accent-silver)]">
+										All features working
+									</span>
+								</div>
+
+								<h1 className="mt-2.5 font-editorial text-2xl sm:text-3xl lg:text-[2.1rem] leading-[1.12] font-semibold tracking-tight text-[var(--accent-gold)] text-balance">
+									Dashboard Health &amp; Easy Data Upgrade
+								</h1>
+
+								<p className="mt-2.5 text-sm text-[var(--accent-silver-muted)] leading-relaxed max-w-2xl">
+									Switch your dashboard from the old data feed to the faster
+									live feed in three simple steps—with nothing breaking along
+									the way.
+								</p>
+
+								<div className="mt-5 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 sm:gap-3">
+									{isFullyMigrated ? (
+										<button
+											type="button"
+											disabled={isBusy}
+											onClick={() => resetMutation.mutate()}
+											className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-medium rounded-lg border border-[var(--border-clover-strong)] bg-[var(--surface-clover-elevated)] text-[var(--accent-silver)] hover:text-[var(--accent-gold)] transition-colors cursor-pointer whitespace-nowrap shrink-0 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-gold)]"
+										>
+											<RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+											<span>Start Over</span>
+										</button>
+									) : (
+										<button
+											type="button"
+											disabled={isBusy}
+											onClick={() => completeCutoverMutation.mutate()}
+											className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-semibold rounded-lg bg-[var(--cta-bg)] text-[var(--cta-ink)] hover:bg-[var(--cta-hover)] transition-colors cursor-pointer whitespace-nowrap shrink-0 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-gold)] focus-visible:ring-offset-1 focus-visible:ring-offset-[var(--surface-obsidian)]"
+										>
+											<ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
+											<span>Switch to New Fast Feed</span>
+										</button>
+									)}
+
+									<button
+										type="button"
+										disabled={verifyParityMutation.isPending}
+										onClick={() => verifyParityMutation.mutate()}
+										className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-medium rounded-lg border border-[var(--border-clover-strong)] bg-[var(--surface-control)] text-[var(--accent-silver)] hover:border-[var(--accent-gold)] hover:text-[var(--accent-gold)] transition-colors cursor-pointer whitespace-nowrap shrink-0 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-gold)]"
+									>
+										<RefreshCw
+											className={`w-3.5 h-3.5 ${verifyParityMutation.isPending ? "animate-spin" : ""}`}
+											aria-hidden="true"
+										/>
+										<span>Check Data Match</span>
+									</button>
+								</div>
+							</div>
+
+							{/* Simple 3-Step Quick Guide */}
+							<ol
+								aria-label="How to use this dashboard"
+								className="pt-4 border-t border-[var(--border-clover)]/75 grid grid-cols-1 md:grid-cols-3 gap-3 text-xs"
+							>
+								<li className="flex items-start gap-2.5">
+									<span className="font-mono font-semibold text-[var(--accent-gold)] shrink-0">
+										01.
+									</span>
+									<span className="text-[var(--accent-silver-muted)] leading-relaxed">
+										<strong className="text-[var(--accent-silver)] font-medium">
+											Pick a data feed below
+										</strong>{" "}
+										to compare the old feed with the faster live feed.
+									</span>
+								</li>
+								<li className="flex items-start gap-2.5">
+									<span className="font-mono font-semibold text-[var(--accent-gold)] shrink-0">
+										02.
+									</span>
+									<span className="text-[var(--accent-silver-muted)] leading-relaxed">
+										<strong className="text-[var(--accent-silver)] font-medium">
+											Click Check Data Match
+										</strong>{" "}
+										to make sure every dashboard card shows the exact same
+										numbers.
+									</span>
+								</li>
+								<li className="flex items-start gap-2.5">
+									<span className="font-mono font-semibold text-[var(--accent-gold)] shrink-0">
+										03.
+									</span>
+									<span className="text-[var(--accent-silver-muted)] leading-relaxed">
+										<strong className="text-[var(--accent-silver)] font-medium">
+											Switch to New Fast Feed
+										</strong>{" "}
+										whenever everything looks healthy and green.
+									</span>
+								</li>
+							</ol>
 						</div>
 
-						<h1 className="mt-2.5 font-editorial text-2xl sm:text-3xl lg:text-[2rem] leading-[1.15] font-semibold tracking-tight text-[var(--accent-gold)] text-balance">
-							Dashboard Health &amp; Easy Data Upgrade
-						</h1>
+						{/* Right Column: Interactive 4D/5D/6D Spatial Projection Stage */}
+						<HyperDimensionStage
+							dimensionMode={dimensionMode}
+							onChangeDimensionMode={(mode) => onChangeDimensionMode?.(mode)}
+						/>
+					</div>
 
-						<p className="mt-2.5 text-sm text-[var(--accent-silver-muted)] leading-relaxed max-w-2xl">
-							Switch your dashboard from the old data feed to the faster live
-							feed in three simple steps—with nothing breaking along the way.
+					{/* Live Backend Data Source Switcher */}
+					<div className="mt-5 pt-4 border-t border-[var(--border-clover)] flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+						<div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2.5 sm:gap-3 w-full lg:w-auto">
+							<span className="text-xs font-medium text-[var(--accent-silver)]">
+								Choose Data Feed
+							</span>
+							<div
+								role="group"
+								aria-label="Current data feed"
+								data-testid="backend-source-switcher"
+								className="grid grid-cols-1 sm:inline-flex items-stretch sm:items-center gap-1 p-1 rounded-lg bg-[var(--surface-clover-dark)] border border-[var(--border-clover)] w-full sm:w-auto"
+							>
+								{STAGE_OPTIONS.map((opt) => {
+									const active = state.stage === opt.id;
+									return (
+										<button
+											key={opt.id}
+											type="button"
+											disabled={switchStageMutation.isPending}
+											onClick={() => switchStageMutation.mutate(opt.id)}
+											aria-pressed={active}
+											className={`px-3.5 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap shrink-0 text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-gold)] ${
+												active
+													? "bg-[var(--surface-active)] text-[var(--accent-gold)] border border-[var(--accent-gold-rich)]/55"
+													: "text-[var(--accent-silver-muted)] hover:text-[var(--accent-silver)] border border-transparent"
+											}`}
+										>
+											{opt.label}
+										</button>
+									);
+								})}
+							</div>
+						</div>
+
+						<p
+							aria-live="polite"
+							className="text-xs text-[var(--accent-silver-muted)]"
+						>
+							{actionFeedback ??
+								(isError
+									? "Server offline — showing saved local data."
+									: `Showing ${state.records.length} live cards using ${formatStageDisplay(state.stage)}.`)}
 						</p>
 					</div>
 
-					<div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 sm:gap-3 shrink-0">
-						{isFullyMigrated ? (
-							<button
-								type="button"
-								disabled={isBusy}
-								onClick={() => resetMutation.mutate()}
-								className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-medium rounded-lg border border-[var(--border-clover-strong)] bg-[var(--surface-clover-elevated)] text-[var(--accent-silver)] hover:text-[var(--accent-gold)] transition-colors cursor-pointer whitespace-nowrap shrink-0 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-gold)]"
-							>
-								<RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-								<span>Start Over</span>
-							</button>
-						) : (
-							<button
-								type="button"
-								disabled={isBusy}
-								onClick={() => completeCutoverMutation.mutate()}
-								className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-semibold rounded-lg bg-[var(--cta-bg)] text-[var(--cta-ink)] hover:bg-[var(--cta-hover)] transition-colors cursor-pointer whitespace-nowrap shrink-0 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-gold)] focus-visible:ring-offset-1 focus-visible:ring-offset-[var(--surface-obsidian)]"
-							>
-								<ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
-								<span>Switch to New Fast Feed</span>
-							</button>
-						)}
-
-						<button
-							type="button"
-							disabled={verifyParityMutation.isPending}
-							onClick={() => verifyParityMutation.mutate()}
-							className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-medium rounded-lg border border-[var(--border-clover-strong)] bg-[var(--surface-control)] text-[var(--accent-silver)] hover:border-[var(--accent-gold)] hover:text-[var(--accent-gold)] transition-colors cursor-pointer whitespace-nowrap shrink-0 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-gold)]"
-						>
-							<RefreshCw
-								className={`w-3.5 h-3.5 ${verifyParityMutation.isPending ? "animate-spin" : ""}`}
-								aria-hidden="true"
-							/>
-							<span>Check Data Match</span>
-						</button>
-					</div>
-				</div>
-
-				{/* Simple 3-Step Quick Guide */}
-				<ol
-					aria-label="How to use this dashboard"
-					className="mt-5 pt-4 border-t border-[var(--border-clover)]/75 grid grid-cols-1 md:grid-cols-3 gap-3 text-xs"
-				>
-					<li className="flex items-start gap-2.5">
-						<span className="font-mono font-semibold text-[var(--accent-gold)] shrink-0">
-							01.
-						</span>
-						<span className="text-[var(--accent-silver-muted)] leading-relaxed">
-							<strong className="text-[var(--accent-silver)] font-medium">
-								Pick a data feed below
-							</strong>{" "}
-							to compare the old feed with the faster live feed.
-						</span>
-					</li>
-					<li className="flex items-start gap-2.5">
-						<span className="font-mono font-semibold text-[var(--accent-gold)] shrink-0">
-							02.
-						</span>
-						<span className="text-[var(--accent-silver-muted)] leading-relaxed">
-							<strong className="text-[var(--accent-silver)] font-medium">
-								Click Check Data Match
-							</strong>{" "}
-							to make sure every dashboard card shows the exact same numbers.
-						</span>
-					</li>
-					<li className="flex items-start gap-2.5">
-						<span className="font-mono font-semibold text-[var(--accent-gold)] shrink-0">
-							03.
-						</span>
-						<span className="text-[var(--accent-silver-muted)] leading-relaxed">
-							<strong className="text-[var(--accent-silver)] font-medium">
-								Switch to New Fast Feed
-							</strong>{" "}
-							whenever everything looks healthy and green.
-						</span>
-					</li>
-				</ol>
-
-				{/* Live Backend Data Source Switcher */}
-				<div className="mt-4 pt-4 border-t border-[var(--border-clover)] flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-					<div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2.5 sm:gap-3 w-full lg:w-auto">
-						<span className="text-xs font-medium text-[var(--accent-silver)]">
-							Choose Data Feed
-						</span>
+					{isError && (
 						<div
-							role="group"
-							aria-label="Current data feed"
-							data-testid="backend-source-switcher"
-							className="grid grid-cols-1 sm:inline-flex items-stretch sm:items-center gap-1 p-1 rounded-lg bg-[var(--surface-clover-dark)] border border-[var(--border-clover)] w-full sm:w-auto"
+							role="alert"
+							className="mt-3 flex items-center justify-between gap-4 text-xs text-[var(--accent-copper)]"
 						>
-							{STAGE_OPTIONS.map((opt) => {
-								const active = state.stage === opt.id;
-								return (
-									<button
-										key={opt.id}
-										type="button"
-										disabled={switchStageMutation.isPending}
-										onClick={() => switchStageMutation.mutate(opt.id)}
-										aria-pressed={active}
-										className={`px-3.5 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap shrink-0 text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-gold)] ${
-											active
-												? "bg-[var(--surface-active)] text-[var(--accent-gold)] border border-[var(--accent-gold-rich)]/55"
-												: "text-[var(--accent-silver-muted)] hover:text-[var(--accent-silver)] border border-transparent"
-										}`}
-									>
-										{opt.label}
-									</button>
-								);
-							})}
+							<span>Could not reach the server right now.</span>
+							<button
+								type="button"
+								onClick={() => void refetch()}
+								className="text-[var(--accent-gold)] underline cursor-pointer"
+							>
+								Try Again
+							</button>
 						</div>
-					</div>
-
-					<p
-						aria-live="polite"
-						className="text-xs text-[var(--accent-silver-muted)]"
-					>
-						{actionFeedback ??
-							(isError
-								? "Server offline — showing saved local data."
-								: `Showing ${state.records.length} live cards using ${formatStageDisplay(state.stage)}.`)}
-					</p>
-				</div>
-
-				{isError && (
-					<div
-						role="alert"
-						className="mt-3 flex items-center justify-between gap-4 text-xs text-[var(--accent-copper)]"
-					>
-						<span>Could not reach the server right now.</span>
-						<button
-							type="button"
-							onClick={() => void refetch()}
-							className="text-[var(--accent-gold)] underline cursor-pointer"
-						>
-							Try Again
-						</button>
-					</div>
-				)}
+					)}
 				</div>
 			</section>
 
@@ -635,7 +651,7 @@ export function DashboardMigrationView({
 				aria-label="Upgrade progress overview"
 				data-testid="pipeline-status-cards"
 				data-pipeline-stage={state.stage}
-				className="bg-[var(--surface-clover-secondary)] border border-[var(--border-clover)] rounded-xl grid grid-cols-2 lg:grid-cols-4 divide-x divide-y lg:divide-y-0 divide-[var(--border-silver)] overflow-hidden"
+				className="dimension-kpi-strip bg-[var(--surface-clover-secondary)] border border-[var(--border-clover)] rounded-xl grid grid-cols-2 lg:grid-cols-4 divide-x divide-y lg:divide-y-0 divide-[var(--border-silver)] overflow-hidden"
 			>
 				<div
 					key={`parity-${pipelineStateKey}`}

@@ -492,7 +492,7 @@ export function HfDesignStudioView() {
 								data-testid="hf-google-signin-btn"
 								disabled={authBusy}
 								onClick={() => void signInWithGoogle()}
-								className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold bg-[var(--cta-bg)] text-[var(--cta-ink)] hover:bg-[var(--cta-hover)] disabled:opacity-50 transition-colors cursor-pointer shadow-[0_0_24px_-8px_rgba(245,216,135,0.55)] whitespace-nowrap shrink-0"
+								className="inline-flex items-center gap-2 px-4 py-2.5 rounded-none text-xs font-semibold bg-[var(--cta-bg)] text-[var(--cta-ink)] hover:bg-[var(--cta-hover)] disabled:opacity-50 transition-colors cursor-pointer whitespace-nowrap shrink-0"
 							>
 								<LogIn className="w-3.5 h-3.5" />
 								{authBusy
@@ -1028,48 +1028,32 @@ export function HfDesignStudioView() {
 							</div>
 
 							{previewTab === "visual-card" ? (
-								<div
-									className="rounded-xl border p-5 space-y-4"
-									style={{
-										backgroundColor:
-											HF_DESIGN_THEME_PRESETS[activeProject.designSystemTheme]
-												.surfaceHex,
-										borderColor: `${HF_DESIGN_THEME_PRESETS[activeProject.designSystemTheme].primaryHex}44`,
-									}}
-								>
+								<div className="rounded-xl border border-[var(--border-clover-strong)] bg-[var(--surface-obsidian)] p-5 space-y-4">
 									<div className="flex flex-wrap items-start justify-between gap-3">
 										<div className="space-y-1">
 											<div className="flex flex-wrap items-center gap-2 text-xs font-mono">
-												<span
-													className="font-semibold"
-													style={{
-														color:
-															HF_DESIGN_THEME_PRESETS[
-																activeProject.designSystemTheme
-															].primaryHex,
-													}}
-												>
+												<span className="font-semibold text-[var(--accent-gold)]">
 													{activeProject.hfRepoId}
 												</span>
-												<span className="px-2 py-0.5 rounded bg-[#16181f] border border-[#2d303c] text-[10px] text-[#e2e8f0]">
+												<span className="px-2 py-0.5 rounded bg-[var(--surface-control)] border border-[var(--border-clover)] text-[10px] text-[var(--accent-silver)]">
 													safetensors
 												</span>
-												<span className="px-2 py-0.5 rounded bg-[#16181f] border border-[#2d303c] text-[10px] text-[#d68c5d]">
+												<span className="px-2 py-0.5 rounded bg-[var(--surface-control)] border border-[var(--border-clover)] text-[10px] text-[var(--accent-silver-muted)]">
 													{activeProject.license}
 												</span>
 											</div>
-											<h3 className="font-editorial text-xl font-semibold text-[#f8fafc]">
+											<h3 className="font-editorial text-xl font-semibold text-[var(--accent-silver-brighter)]">
 												{activeProject.title}
 											</h3>
 										</div>
 
-										<div className="flex items-center gap-1.5 text-xs font-mono px-3 py-1.5 rounded-lg bg-[#16181f] border border-[#2d303c] text-[#e2e8f0]">
-											<Cpu className="w-3.5 h-3.5 text-[#f0cc6e]" />
+										<div className="flex items-center gap-1.5 text-xs font-mono px-3 py-1.5 rounded-lg bg-[var(--surface-control)] border border-[var(--border-clover)] text-[var(--accent-silver)]">
+											<Cpu className="w-3.5 h-3.5 text-[var(--accent-gold)]" />
 											{HF_HARDWARE_META[activeProject.hardwareTier].label}
 										</div>
 									</div>
 
-									<p className="text-xs sm:text-sm text-[#b2bac6] leading-relaxed">
+									<p className="text-xs sm:text-sm text-[var(--accent-silver)] leading-relaxed">
 										{activeProject.summary}
 									</p>
 
@@ -1077,7 +1061,7 @@ export function HfDesignStudioView() {
 										{activeProject.tags.map((tag) => (
 											<span
 												key={tag}
-												className="px-2.5 py-0.5 rounded-md text-[11px] font-mono bg-[#16181f] border border-[#2d303c] text-[#d8dfe9]"
+												className="px-2.5 py-0.5 rounded-md text-[11px] font-mono bg-[var(--surface-control)] border border-[var(--border-clover)] text-[var(--accent-silver)]"
 											>
 												#{tag}
 											</span>
@@ -1087,19 +1071,18 @@ export function HfDesignStudioView() {
 									{/* Readiness progress bar */}
 									<div className="pt-2 space-y-1.5">
 										<div className="flex items-center justify-between text-[11px] font-mono">
-											<span className="text-[#a1aab6]">
+											<span className="text-[var(--accent-silver-muted)]">
 												DESIGN SPEC COMPLETION
 											</span>
-											<span className="text-[#f0cc6e] font-semibold tabular-nums">
+											<span className="text-[var(--accent-gold)] font-semibold tabular-nums">
 												{activeProject.readinessPct}%
 											</span>
 										</div>
-										<div className="h-2 w-full rounded-full bg-[#1a1c24] overflow-hidden border border-[#2d303c]">
+										<div className="h-1.5 w-full rounded-full bg-[var(--surface-control)] overflow-hidden border border-[var(--border-clover)]">
 											<div
-												className="h-full rounded-full transition-all duration-300"
+												className="h-full rounded-full bg-[var(--accent-gold)] transition-all duration-300"
 												style={{
 													width: `${activeProject.readinessPct}%`,
-													background: `linear-gradient(90deg, ${HF_DESIGN_THEME_PRESETS[activeProject.designSystemTheme].secondaryHex}, ${HF_DESIGN_THEME_PRESETS[activeProject.designSystemTheme].primaryHex})`,
 												}}
 											/>
 										</div>
