@@ -25,6 +25,7 @@ import {
 	formatRelativeSyncAge,
 	formatResyncDuration,
 	getPipelineHealthPulseSpec,
+	getPipelineLiveTelemetryMicroSpec,
 	getPipelineStatusMeta,
 	MAX_RESYNC_ERROR_LOG,
 	normalizeCiTestRun,
@@ -37,10 +38,12 @@ import {
 	summarizeCiTestRun,
 	type CiTestRunMetrics,
 	type PipelineHealthPulseSpec,
+	type PipelineLiveTelemetryMicroSpec,
 	type PipelineStatusIconName,
 	type PipelineSyncStatus,
 	type ResyncErrorLogEntry,
 	type ResyncLatencySample,
+	type TelemetryStreamStatus,
 } from "../../lib/quickActionsEngine";
 import { copyTextToClipboard } from "../../lib/clipboard";
 
@@ -84,9 +87,11 @@ function SyncStatusIcon({
 
 function PipelineHealthBeacon({
 	pulse,
+	liveMicro,
 	testId,
 }: {
 	pulse: PipelineHealthPulseSpec;
+	liveMicro?: PipelineLiveTelemetryMicroSpec;
 	testId?: string;
 }) {
 	const dotColorClass =
@@ -96,21 +101,98 @@ function PipelineHealthBeacon({
 				? "bg-[var(--accent-copper)]"
 				: "bg-[var(--accent-silver-muted)]";
 
+	const isLiveActive = liveMicro?.isLiveActive ?? false;
+	const isElevatedGlow = isLiveActive || pulse.isActiveSync;
+
 	return (
 		<span
 			data-testid={testId}
 			data-pulse-mode={pulse.mode}
+			data-active-sync={pulse.isActiveSync ? "true" : "false"}
+			data-live-beacon={isLiveActive ? liveMicro?.glowIntensity : "idle"}
 			aria-hidden="true"
-			className="relative inline-flex h-2.5 w-2.5 items-center justify-center shrink-0"
+			className="relative inline-flex h-3 w-3 items-center justify-center shrink-0"
 		>
-			{pulse.shouldPulseRing && (
+			{pulse.haloClass && (
 				<span
-					className={`absolute inset-0 rounded-full transition-colors duration-300 ${dotColorClass} ${pulse.ringAnimationClass} motion-reduce:animate-none`}
+					className={`absolute -inset-1 rounded-full pointer-events-none transition-opacity duration-300 ${pulse.haloClass} ${
+						isElevatedGlow ? "opacity-95" : "opacity-65"
+					} motion-reduce:animate-none`}
 				/>
 			)}
+			{pulse.shouldPulseRing && (
+				<>
+					<span
+						className={`absolute inset-0 rounded-full transition-colors duration-300 ${dotColorClass} ${pulse.ringAnimationClass} motion-reduce:animate-none`}
+					/>
+					{pulse.echoRingAnimationClass && (
+						<span
+							className={`absolute inset-0 rounded-full transition-colors duration-300 ${dotColorClass} ${pulse.echoRingAnimationClass} motion-reduce:animate-none`}
+						/>
+					)}
+					{pulse.outerWaveAnimationClass && (
+						<span
+							data-testid="pipeline-sync-outer-wave"
+							className={`absolute inset-0 rounded-full transition-colors duration-300 ${dotColorClass} ${pulse.outerWaveAnimationClass} motion-reduce:animate-none`}
+						/>
+					)}
+				</>
+			)}
 			<span
-				className={`relative h-1.5 w-1.5 rounded-full transition-colors duration-300 ${dotColorClass} ${pulse.coreAnimationClass} motion-reduce:animate-none`}
+				className={`relative h-1.5 w-1.5 rounded-full transition-all duration-300 ${dotColorClass} ${pulse.coreAnimationClass} ${
+					isLiveActive ? liveMicro?.beaconAuraClass ?? "" : ""
+				} motion-reduce:animate-none`}
 			/>
+		</span>
+	);
+}
+
+function PipelineLiveMicroIndicator({
+	liveMicro,
+	compact = false,
+}: {
+	liveMicro: PipelineLiveTelemetryMicroSpec;
+	compact?: boolean;
+}) {
+	if (!liveMicro.isLiveActive || !liveMicro.microLabel) return null;
+
+	const isUrgent = liveMicro.glowIntensity === "urgent";
+	const dotColor = isUrgent
+		? "bg-[var(--accent-copper)]"
+		: "bg-[var(--accent-gold)]";
+	const labelColor = isUrgent
+		? "text-[var(--accent-copper)]"
+		: "text-[var(--accent-gold)]";
+
+	return (
+		<span
+			data-testid="pipeline-live-micro-indicator"
+			data-stream-state={liveMicro.streamState}
+			data-glow-intensity={liveMicro.glowIntensity}
+			aria-hidden="true"
+			className="relative z-[1] inline-flex items-center gap-1 shrink-0"
+		>
+			<span
+				className={`h-1.5 w-1.5 rounded-full shrink-0 ${dotColor} ${liveMicro.microDotClass} motion-reduce:animate-none`}
+			/>
+			<span className="inline-flex items-end gap-[1.5px] h-2.5 shrink-0">
+				<span
+					className={`w-[2px] h-1.5 rounded-[1px] ${dotColor} ${liveMicro.barAnimationClass} pipeline-live-bar-delay-1 motion-reduce:animate-none`}
+				/>
+				<span
+					className={`w-[2px] h-2.5 rounded-[1px] ${dotColor} ${liveMicro.barAnimationClass} pipeline-live-bar-delay-2 motion-reduce:animate-none`}
+				/>
+				<span
+					className={`w-[2px] h-2 rounded-[1px] ${dotColor} ${liveMicro.barAnimationClass} pipeline-live-bar-delay-3 motion-reduce:animate-none`}
+				/>
+			</span>
+			<span
+				className={`font-mono text-[10px] font-semibold uppercase tracking-[0.09em] tabular-nums leading-none ${labelColor} ${
+					compact ? "hidden md:inline" : "inline"
+				}`}
+			>
+				{liveMicro.microLabel}
+			</span>
 		</span>
 	);
 }
@@ -130,6 +212,9 @@ interface PipelineStatusIndicatorProps {
 	criticalThreshold?: number;
 	resyncing?: boolean;
 	clearingErrorLog?: boolean;
+	liveStreamEnabled?: boolean;
+	liveStreamStatus?: TelemetryStreamStatus;
+	onToggleLiveStream?: () => void;
 	onTriggerResync?: () => void;
 	onClearErrorLog?: () => void;
 	onOpenQuickActions?: () => void;
@@ -149,6 +234,9 @@ export function PipelineStatusIndicator({
 	criticalThreshold = STABILITY_CRITICAL_FAILURE_THRESHOLD,
 	resyncing = false,
 	clearingErrorLog = false,
+	liveStreamEnabled = false,
+	liveStreamStatus = "paused",
+	onToggleLiveStream,
 	onTriggerResync,
 	onClearErrorLog,
 	onOpenQuickActions,
@@ -380,10 +468,24 @@ export function PipelineStatusIndicator({
 		setModalOpen(true);
 	};
 
+	const prefersReducedMotion =
+		typeof window !== "undefined" &&
+		window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+
 	const pulse = getPipelineHealthPulseSpec({
 		status,
 		stabilityTier: stability.tier,
 		resyncing,
+		prefersReducedMotion,
+	});
+
+	const liveMicro = getPipelineLiveTelemetryMicroSpec({
+		liveStreamEnabled,
+		liveStreamStatus,
+		status,
+		stabilityTier: stability.tier,
+		resyncing,
+		prefersReducedMotion,
 	});
 
 	const effectiveLabel = resyncing ? "Syncing" : meta.label;
@@ -408,9 +510,11 @@ export function PipelineStatusIndicator({
 	const containerToneClass =
 		resyncing || stability.tier === "critical"
 			? "border-[var(--accent-copper)]/80 bg-[var(--surface-critical)] hover:border-[var(--accent-copper)]"
-			: stability.tier === "warning"
-				? "border-[var(--accent-gold-rich)]/70 bg-[var(--surface-warning)] hover:border-[var(--accent-gold)]"
-				: "border-[var(--border-clover)] bg-[var(--surface-control)] hover:border-[var(--border-clover-strong)]";
+			: liveMicro.isLiveActive
+				? "border-[var(--accent-gold)]/75 bg-[var(--surface-control)] hover:border-[var(--accent-gold)]"
+				: stability.tier === "warning"
+					? "border-[var(--accent-gold-rich)]/70 bg-[var(--surface-warning)] hover:border-[var(--accent-gold)]"
+					: "border-[var(--border-clover)] bg-[var(--surface-control)] hover:border-[var(--border-clover-strong)]";
 
 	const stabilityLabelClass =
 		stability.tier === "critical"
@@ -422,7 +526,7 @@ export function PipelineStatusIndicator({
 	const stabilityDividerClass =
 		resyncing || stability.tier === "critical"
 			? "bg-[var(--accent-copper)]/45"
-			: stability.tier === "warning"
+			: liveMicro.isLiveActive || stability.tier === "warning"
 				? "bg-[var(--accent-gold-rich)]/45"
 				: "bg-[var(--border-clover)]";
 
@@ -442,8 +546,11 @@ export function PipelineStatusIndicator({
 	const errorLogUnit = visibleErrors.length === 1 ? "error" : "errors";
 	const stabilitySummary = `${stability.label} (${stability.failureCount} ${failureUnit} in last ${stability.sampleCount} runs; warning at ${stability.warningThreshold}, critical at ${stability.criticalThreshold})`;
 	const ciSummaryText = `CI #${ciRun.runNumber}: ${ciSummary.statusLabel} (${ciSummary.compactReadout}, ${ciSummary.passRateLabel})`;
-	const titleText = `Data pipelines: ${effectiveLabel} (${meta.description}) · Stability: ${stabilitySummary} · ${ciSummaryText} · ${visibleErrors.length} persisted ${errorLogUnit} · Last synced ${relativeAge}`;
-	const ariaLabel = `Pipeline status: ${meta.a11ySummary} · Stability: ${stability.label} (${stability.failureCount} ${failureUnit} in last ${stability.sampleCount} runs) · ${ciSummaryText} · ${visibleErrors.length} logged re-sync ${errorLogUnit}${maintenanceMode ? ", Maintenance mode active" : ""}. Open pipeline diagnostics and CI test metrics modal.`;
+	const liveStreamTitleFragment = liveMicro.isLiveActive
+		? ` · ${liveMicro.statusDetail}`
+		: "";
+	const titleText = `Data pipelines: ${effectiveLabel} (${meta.description})${liveStreamTitleFragment} · Stability: ${stabilitySummary} · ${ciSummaryText} · ${visibleErrors.length} persisted ${errorLogUnit} · Last synced ${relativeAge}`;
+	const ariaLabel = `Pipeline status: ${meta.a11ySummary}${liveMicro.a11yLiveSummary ? ` · ${liveMicro.a11yLiveSummary}` : ""} · Stability: ${stability.label} (${stability.failureCount} ${failureUnit} in last ${stability.sampleCount} runs) · ${ciSummaryText} · ${visibleErrors.length} logged re-sync ${errorLogUnit}${maintenanceMode ? ", Maintenance mode active" : ""}. Open pipeline diagnostics and CI test metrics modal.`;
 
 	return (
 		<>
@@ -454,7 +561,9 @@ export function PipelineStatusIndicator({
 					aria-live="polite"
 					aria-atomic="true"
 				>
-					Pipeline status: {meta.a11ySummary}. {ciSummaryText}.
+					Pipeline status: {meta.a11ySummary}.
+					{liveMicro.a11yLiveSummary ? ` ${liveMicro.a11yLiveSummary}.` : ""}{" "}
+					{ciSummaryText}.
 				</span>
 			)}
 			<button
@@ -467,6 +576,7 @@ export function PipelineStatusIndicator({
 				data-testid={resolvedTestId}
 				data-variant={variant}
 				data-pulse-mode={pulse.mode}
+				data-active-sync={pulse.isActiveSync ? "true" : "false"}
 				data-sync-status={status}
 				data-status-icon={meta.icon}
 				data-stability-tier={stability.tier}
@@ -474,16 +584,43 @@ export function PipelineStatusIndicator({
 				data-error-log-count={visibleErrors.length}
 				data-ci-status={ciRun.status}
 				data-ci-run-number={ciRun.runNumber}
+				data-live-stream={liveStreamEnabled ? liveStreamStatus : "paused"}
+				data-live-glow={liveMicro.glowIntensity}
 				title={titleText}
 				onClick={handleTriggerClick}
-				className={`pipeline-transition-shell inline-flex items-center justify-center rounded-lg border text-xs cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-gold)] focus-visible:ring-offset-1 focus-visible:ring-offset-[var(--surface-obsidian)] ${
+				className={`pipeline-transition-shell relative inline-flex items-center justify-center rounded-lg border text-xs cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-gold)] focus-visible:ring-offset-1 focus-visible:ring-offset-[var(--surface-obsidian)] ${
 					variant === "compact"
 						? "min-h-[30px] min-w-[30px] gap-1.5 px-2.5 py-1.5"
 						: "gap-2 px-2.5 py-1.5"
-				} ${containerToneClass}`}
+				} ${containerToneClass} ${
+					pulse.isActiveSync ? pulse.syncShellClass : liveMicro.shellGlowClass
+				}`}
 			>
+				{pulse.isActiveSync && pulse.syncSheenClass ? (
+					<span
+						aria-hidden="true"
+						data-testid="pipeline-sync-sheen"
+						className={`${pulse.syncSheenClass} motion-reduce:hidden`}
+					/>
+				) : (
+					liveMicro.isLiveActive &&
+					liveMicro.sheenClass && (
+						<span
+							aria-hidden="true"
+							className={`pipeline-live-sheen-layer ${liveMicro.sheenClass} motion-reduce:hidden`}
+						/>
+					)
+				)}
+				{pulse.isActiveSync && pulse.syncTrackClass && (
+					<span
+						aria-hidden="true"
+						data-testid="pipeline-sync-track"
+						className={`${pulse.syncTrackClass} motion-reduce:hidden`}
+					/>
+				)}
 				<PipelineHealthBeacon
 					pulse={pulse}
+					liveMicro={liveMicro}
 					testId={
 						variant === "compact"
 							? "header-pipeline-health-beacon"
@@ -491,12 +628,23 @@ export function PipelineStatusIndicator({
 					}
 				/>
 				{variant === "compact" ? (
-					<span
-						key={stateTransitionKey}
-						className={`hidden sm:inline font-medium transition-colors duration-250 pipeline-state-swap ${labelClass}`}
-					>
-						{pulse.compactLabel}
-					</span>
+					<>
+						<span
+							key={stateTransitionKey}
+							className={`relative z-[1] hidden sm:inline font-medium transition-colors duration-250 pipeline-state-swap ${labelClass}`}
+						>
+							{pulse.compactLabel}
+						</span>
+						{liveMicro.isLiveActive && (
+							<>
+								<span
+									className={`relative z-[1] hidden sm:inline-block h-3 w-px shrink-0 transition-colors duration-250 ${stabilityDividerClass}`}
+									aria-hidden="true"
+								/>
+								<PipelineLiveMicroIndicator liveMicro={liveMicro} compact />
+							</>
+						)}
+					</>
 				) : (
 					<>
 						<SyncStatusIcon
@@ -504,21 +652,30 @@ export function PipelineStatusIndicator({
 							tone={resyncing ? "copper" : meta.tone}
 							animate={resyncing || meta.animate}
 							testId="pipeline-status-icon"
-							className="w-3.5 h-3.5"
+							className="relative z-[1] w-3.5 h-3.5"
 						/>
 						<span
 							key={`label-${stateTransitionKey}`}
-							className={`font-medium transition-colors duration-250 pipeline-state-swap ${labelClass}`}
+							className={`relative z-[1] font-medium transition-colors duration-250 pipeline-state-swap ${labelClass}`}
 						>
 							{effectiveLabel}
 						</span>
+						{liveMicro.isLiveActive && (
+							<>
+								<span
+									className={`relative z-[1] h-3 w-px shrink-0 transition-colors duration-250 ${stabilityDividerClass}`}
+									aria-hidden="true"
+								/>
+								<PipelineLiveMicroIndicator liveMicro={liveMicro} />
+							</>
+						)}
 						<span
-							className={`h-3 w-px shrink-0 transition-colors duration-250 ${stabilityDividerClass}`}
+							className={`relative z-[1] h-3 w-px shrink-0 transition-colors duration-250 ${stabilityDividerClass}`}
 							aria-hidden="true"
 						/>
 						<span
 							data-testid="stability-threshold-indicator"
-							className="inline-flex items-center gap-1.5 shrink-0"
+							className="relative z-[1] inline-flex items-center gap-1.5 shrink-0"
 						>
 							<span
 								data-testid="stability-threshold-meter"
@@ -543,12 +700,12 @@ export function PipelineStatusIndicator({
 							</span>
 						</span>
 						<span
-							className={`h-3 w-px shrink-0 transition-colors duration-250 ${stabilityDividerClass}`}
+							className={`relative z-[1] h-3 w-px shrink-0 transition-colors duration-250 ${stabilityDividerClass}`}
 							aria-hidden="true"
 						/>
 						<span
 							data-testid="pipeline-ci-trigger-metric"
-							className={`inline-flex items-center gap-1 font-mono text-[11px] tabular-nums shrink-0 transition-colors duration-250 ${
+							className={`relative z-[1] inline-flex items-center gap-1 font-mono text-[11px] tabular-nums shrink-0 transition-colors duration-250 ${
 								ciRun.failed > 0
 									? "text-[var(--accent-copper)] font-semibold"
 									: "text-[var(--accent-gold)] font-medium"
@@ -564,12 +721,12 @@ export function PipelineStatusIndicator({
 						{visibleErrors.length > 0 && (
 							<>
 								<span
-									className={`h-3 w-px shrink-0 transition-colors duration-250 ${stabilityDividerClass}`}
+									className={`relative z-[1] h-3 w-px shrink-0 transition-colors duration-250 ${stabilityDividerClass}`}
 									aria-hidden="true"
 								/>
 								<span
 									data-testid="pipeline-error-log-count"
-									className="inline-flex items-center gap-1 font-mono text-[11px] tabular-nums text-[var(--accent-copper)] font-medium pipeline-state-swap"
+									className="relative z-[1] inline-flex items-center gap-1 font-mono text-[11px] tabular-nums text-[var(--accent-copper)] font-medium pipeline-state-swap"
 								>
 									<AlertTriangle className="w-3 h-3 shrink-0" aria-hidden="true" />
 									{visibleErrors.length}
@@ -579,12 +736,12 @@ export function PipelineStatusIndicator({
 						{maintenanceMode && (
 							<>
 								<span
-									className="text-[var(--accent-silver-muted)]"
+									className="relative z-[1] text-[var(--accent-silver-muted)]"
 									aria-hidden="true"
 								>
 									·
 								</span>
-								<span className="text-[var(--accent-copper)] font-medium pipeline-state-swap">
+								<span className="relative z-[1] text-[var(--accent-copper)] font-medium pipeline-state-swap">
 									Maintenance
 								</span>
 							</>
@@ -745,26 +902,76 @@ export function PipelineStatusIndicator({
 								<div
 									data-testid="modal-sync-state-card"
 									data-sync-status={status}
-									data-status-icon={meta.icon}
-									className="rounded-lg border border-[var(--border-clover)] bg-[var(--surface-clover-secondary)] px-3 py-2"
+									data-active-sync={pulse.isActiveSync ? "true" : "false"}
+									data-status-icon={resyncing ? "refresh-cw" : meta.icon}
+									data-live-stream={liveStreamEnabled ? liveStreamStatus : "paused"}
+									className={`relative overflow-hidden rounded-lg border px-3 py-2 transition-colors ${
+										pulse.isActiveSync
+											? "border-[var(--accent-copper)]/80 bg-[var(--surface-critical)]"
+											: liveMicro.isLiveActive
+												? "border-[var(--accent-gold)]/70 bg-[var(--surface-clover-secondary)]"
+												: "border-[var(--border-clover)] bg-[var(--surface-clover-secondary)]"
+									} ${pulse.isActiveSync ? pulse.syncShellClass : ""}`}
 								>
-									<div className="text-[11px] text-[var(--accent-silver-muted)]">
-										Connection
+									{pulse.isActiveSync && pulse.syncSheenClass && (
+										<span
+											aria-hidden="true"
+											data-testid="modal-sync-sheen"
+											className={`${pulse.syncSheenClass} motion-reduce:hidden`}
+										/>
+									)}
+									{pulse.isActiveSync && pulse.syncTrackClass && (
+										<span
+											aria-hidden="true"
+											data-testid="modal-sync-track"
+											className={`${pulse.syncTrackClass} motion-reduce:hidden`}
+										/>
+									)}
+									<div className="relative z-[1] flex items-center justify-between gap-2 text-[11px] text-[var(--accent-silver-muted)]">
+										<span>Connection</span>
+										{pulse.isActiveSync ? (
+											<span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.09em] text-[var(--accent-copper)]">
+												<PipelineHealthBeacon
+													pulse={pulse}
+													liveMicro={liveMicro}
+													testId="modal-pipeline-health-beacon"
+												/>
+												<span>Active</span>
+											</span>
+										) : (
+											liveMicro.isLiveActive && (
+												<PipelineLiveMicroIndicator liveMicro={liveMicro} />
+											)
+										)}
 									</div>
-									<div className="mt-1 flex items-center gap-2">
+									<div className="relative z-[1] mt-1 flex items-center gap-2">
 										<SyncStatusIcon
-											icon={meta.icon}
-											tone={meta.tone}
-											animate={meta.animate}
+											icon={resyncing ? "refresh-cw" : meta.icon}
+											tone={resyncing ? "copper" : meta.tone}
+											animate={resyncing || meta.animate}
 											testId="modal-pipeline-status-icon"
 											className="w-4 h-4"
 										/>
 										<span className={`text-sm font-semibold ${labelClass}`}>
-											{meta.label}
+											{effectiveLabel}
 										</span>
 									</div>
-									<div className="mt-0.5 font-mono text-[11px] tabular-nums text-[var(--accent-silver-muted)]">
-										Updated {relativeAge}
+									<div className="relative z-[1] mt-1 flex items-center justify-between gap-2 font-mono text-[11px] tabular-nums text-[var(--accent-silver-muted)]">
+										<span>
+											{pulse.isActiveSync
+												? "Streaming sync pulse..."
+												: `Updated ${relativeAge}`}
+										</span>
+										{onToggleLiveStream && (
+											<button
+												type="button"
+												onClick={onToggleLiveStream}
+												data-testid="modal-live-stream-toggle"
+												className="font-mono text-[10px] uppercase tracking-[0.08em] text-[var(--accent-gold)] hover:underline cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--accent-gold)]"
+											>
+												{liveStreamEnabled ? "Pause" : "Go Live"}
+											</button>
+										)}
 									</div>
 								</div>
 

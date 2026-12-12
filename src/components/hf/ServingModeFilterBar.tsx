@@ -40,19 +40,24 @@ export function ServingModeFilterBar({
 		<section
 			aria-label="Telemetry serving mode filter"
 			data-testid="serving-mode-filter-bar"
-			className="rounded-xl border border-neutral-200 bg-white text-neutral-950 overflow-hidden"
+			className="surface-clover-secondary border rounded-2xl overflow-hidden"
 		>
-			{/* Stitch-style Minimalist Header Row */}
-			<div className="px-5 py-4 border-b border-neutral-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+			{/* Header Row */}
+			<div className="px-5 py-4 border-b border-[var(--border-silver)]/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
 				<div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-					<h2 className="text-base font-bold tracking-tight text-neutral-950">
+					<h2 className="text-base font-bold tracking-tight text-[var(--accent-silver-brighter)]">
 						Where Models Run
 					</h2>
-					<span aria-hidden="true" className="text-neutral-400 text-xs">
+					<span
+						aria-hidden="true"
+						className="text-[var(--accent-silver-muted)] text-xs"
+					>
 						·
 					</span>
-					<span className="text-xs font-medium text-neutral-700">Synced</span>
-					<span className="text-xs text-neutral-500 hidden md:inline">
+					<span className="text-xs font-medium text-[var(--accent-gold)]">
+						Synced
+					</span>
+					<span className="text-xs text-[var(--accent-silver-muted)] hidden md:inline">
 						Filter speed charts by local or cloud runs
 					</span>
 				</div>
@@ -61,7 +66,7 @@ export function ServingModeFilterBar({
 				<div className="flex items-center gap-2 self-start sm:self-auto">
 					<label
 						htmlFor="inference-serving-mode-select"
-						className="text-[11px] font-mono uppercase tracking-wider text-neutral-500"
+						className="text-xs font-medium text-[var(--accent-silver-muted)]"
 					>
 						Filter
 					</label>
@@ -73,7 +78,7 @@ export function ServingModeFilterBar({
 							onChange={(e) =>
 								onChangeModeFilter(e.target.value as ServingModeFilter)
 							}
-							className="appearance-none bg-neutral-50 hover:bg-neutral-100 border border-neutral-300 rounded-lg pl-3 pr-8 py-1.5 text-xs font-medium text-neutral-900 focus:outline-none focus:ring-2 focus:ring-neutral-900/15 focus:border-neutral-900 transition-colors cursor-pointer"
+							className="appearance-none bg-[var(--surface-control)] hover:border-[var(--accent-gold)] border border-[var(--border-silver)] rounded-lg pl-3 pr-8 py-1.5 text-xs font-medium text-[var(--accent-silver-brighter)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-gold)]/30 focus:border-[var(--accent-gold)] transition-colors cursor-pointer"
 						>
 							<optgroup label="Run Location (Local vs. Cloud)">
 								{SERVING_MODE_FILTER_OPTIONS.filter(
@@ -95,20 +100,20 @@ export function ServingModeFilterBar({
 							</optgroup>
 						</select>
 						<ChevronDown
-							className="w-3.5 h-3.5 text-neutral-500 pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2"
+							className="w-3.5 h-3.5 text-[var(--accent-silver-muted)] pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2"
 							aria-hidden="true"
 						/>
 					</div>
 				</div>
 			</div>
 
-			{/* Stitch-style Segmented Rail + Structured Spec Card Body */}
+			{/* Segmented Rail + Structured Summary Block */}
 			<div className="p-5 space-y-4">
 				<div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
 					<div
 						role="tablist"
 						aria-label="Filter latency trend chart and histogram by serving mode"
-						className="inline-flex flex-wrap items-center gap-1 p-1 rounded-xl bg-[#EFEFEF] border border-neutral-200/90"
+						className="inline-flex flex-wrap items-center gap-1 p-1 rounded-xl bg-[var(--surface-control)] border border-[var(--border-silver)]"
 					>
 						{SERVING_MODE_FILTER_OPTIONS.map((option) => {
 							const active = modeFilter === option.id;
@@ -120,18 +125,18 @@ export function ServingModeFilterBar({
 									role="tab"
 									aria-selected={active}
 									onClick={() => onChangeModeFilter(option.id)}
-									className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all whitespace-nowrap cursor-pointer ${
+									className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-gold)] ${
 										active
-											? "bg-[#0A0908] text-[#F5D887] shadow-xs border border-[#D9A73E]/55"
-											: "text-neutral-700 hover:text-neutral-950 hover:bg-white/70 border border-transparent"
+											? "bg-[var(--surface-active)] text-[var(--accent-gold)] font-semibold border border-[var(--accent-gold-rich)]/55"
+											: "text-[var(--accent-silver-muted)] hover:text-[var(--accent-silver-brighter)] border border-transparent"
 									}`}
 								>
 									<span>{option.label}</span>
 									<span
-										className={`font-mono text-[10px] px-1.5 py-0.25 rounded-md tabular-nums ${
+										className={`font-mono text-[11px] tabular-nums ${
 											active
-												? "bg-[#1C170D] text-[#E59363]"
-												: "bg-neutral-200/90 text-neutral-600"
+												? "text-[var(--accent-copper)]"
+												: "text-[var(--accent-silver-muted)]"
 										}`}
 									>
 										{runCount}
@@ -145,7 +150,7 @@ export function ServingModeFilterBar({
 						<button
 							type="button"
 							onClick={() => onChangeModeFilter("all")}
-							className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-neutral-300 bg-white hover:bg-neutral-50 text-xs font-medium text-neutral-700 hover:text-neutral-950 transition-colors self-start lg:self-auto cursor-pointer"
+							className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--border-silver)] bg-[var(--surface-control)] hover:border-[var(--accent-gold)] text-xs font-medium text-[var(--accent-silver-brighter)] hover:text-[var(--accent-gold)] transition-colors self-start lg:self-auto cursor-pointer whitespace-nowrap"
 						>
 							<RotateCcw className="w-3 h-3" aria-hidden="true" />
 							<span>Reset Filter</span>
@@ -153,14 +158,17 @@ export function ServingModeFilterBar({
 					)}
 				</div>
 
-				{/* Stitch Docs Key-Value Spec Block (mirrors Stitch's PROMPT / IDEA / THEME / CONTENT card) */}
-				<div className="rounded-xl border border-neutral-200 bg-neutral-50/50 px-4 py-3.5 space-y-2.5 text-xs">
-					<div className="flex items-center justify-between gap-2 pb-2 border-b border-neutral-200/80">
-						<span className="font-mono text-[11px] font-semibold uppercase tracking-widest text-neutral-500">
+				{/* Structured Key-Value Summary Block */}
+				<div className="rounded-xl border border-[var(--border-silver)]/70 bg-[var(--surface-clover-dark)] px-4 py-3.5 space-y-2.5 text-xs">
+					<div className="flex items-center justify-between gap-2 pb-2 border-b border-[var(--border-silver)]/60">
+						<span className="font-semibold text-[var(--accent-silver-brighter)]">
 							Speed Comparison Summary
 						</span>
-						<span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-neutral-600">
-							<Layers className="w-3 h-3 text-neutral-500" aria-hidden="true" />
+						<span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-[var(--accent-silver-muted)]">
+							<Layers
+								className="w-3 h-3 text-[var(--accent-gold)]"
+								aria-hidden="true"
+							/>
 							<span data-testid="synced-filter-summary">
 								{counts[modeFilter]} of {counts.all} runs shown
 							</span>
@@ -169,51 +177,60 @@ export function ServingModeFilterBar({
 
 					<dl className="grid grid-cols-1 gap-2">
 						<div className="grid grid-cols-1 sm:grid-cols-12 gap-1 sm:gap-4 items-baseline">
-							<dt className="sm:col-span-3 font-mono text-[11px] uppercase tracking-wider text-neutral-500">
+							<dt className="sm:col-span-3 font-medium text-[var(--accent-silver-muted)]">
 								Selected View
 							</dt>
-							<dd className="sm:col-span-9 text-neutral-900">
-								<span className="font-semibold">{activeOption.label}</span>
-								<span className="text-neutral-400 mx-1.5" aria-hidden="true">
+							<dd className="sm:col-span-9 text-[var(--accent-silver)]">
+								<span className="font-semibold text-[var(--accent-silver-brighter)]">
+									{activeOption.label}
+								</span>
+								<span
+									className="text-[var(--accent-silver-muted)] mx-1.5"
+									aria-hidden="true"
+								>
 									&mdash;
 								</span>
-								<span className="text-neutral-600">
-									{activeOption.description}
-								</span>
+								<span>{activeOption.description}</span>
 							</dd>
 						</div>
 
 						<div className="grid grid-cols-1 sm:grid-cols-12 gap-1 sm:gap-4 items-baseline">
-							<dt className="sm:col-span-3 font-mono text-[11px] uppercase tracking-wider text-neutral-500">
+							<dt className="sm:col-span-3 font-medium text-[var(--accent-silver-muted)]">
 								Local vs. Cloud
 							</dt>
 							<dd
 								data-testid="local-vs-hosted-variance"
-								className="sm:col-span-9 font-mono text-[12px] text-neutral-800 flex flex-wrap items-center gap-x-3 gap-y-1 tabular-nums"
+								className="sm:col-span-9 font-mono text-[12px] text-[var(--accent-silver)] flex flex-wrap items-center gap-x-3 gap-y-1 tabular-nums"
 							>
 								<span>
 									Local ({variance.localCount}):{" "}
-									<strong className="text-neutral-950">
+									<strong className="text-[var(--accent-silver-brighter)]">
 										{variance.localAvgTotalMs} ms
 									</strong>{" "}
 									avg · slowest 5% {variance.localP95TotalMs} ms
 								</span>
-								<span className="text-neutral-300" aria-hidden="true">
+								<span
+									className="text-[var(--border-silver)]"
+									aria-hidden="true"
+								>
 									|
 								</span>
 								<span>
 									Cloud ({variance.hostedCount}):{" "}
-									<strong className="text-neutral-950">
+									<strong className="text-[var(--accent-silver-brighter)]">
 										{variance.hostedAvgTotalMs} ms
 									</strong>{" "}
 									avg · slowest 5% {variance.hostedP95TotalMs} ms
 								</span>
 								{variance.fasterOrigin !== "insufficient" && (
 									<>
-										<span className="text-neutral-300" aria-hidden="true">
+										<span
+											className="text-[var(--border-silver)]"
+											aria-hidden="true"
+										>
 											|
 										</span>
-										<span className="px-2 py-0.5 rounded bg-[#0A0908] text-[#F5D887] text-[11px] font-semibold">
+										<span className="text-[var(--accent-gold)] font-semibold">
 											{variance.varianceGapMs} ms{" "}
 											{variance.fasterOrigin === "equal"
 												? "same speed"
@@ -225,10 +242,10 @@ export function ServingModeFilterBar({
 						</div>
 
 						<div className="grid grid-cols-1 sm:grid-cols-12 gap-1 sm:gap-4 items-baseline">
-							<dt className="sm:col-span-3 font-mono text-[11px] uppercase tracking-wider text-neutral-500">
+							<dt className="sm:col-span-3 font-medium text-[var(--accent-silver-muted)]">
 								Charts Updated Together
 							</dt>
-							<dd className="sm:col-span-9 text-neutral-600">
+							<dd className="sm:col-span-9 text-[var(--accent-silver-muted)]">
 								Speed Trend and Distribution charts update together when you
 								pick an option.
 							</dd>

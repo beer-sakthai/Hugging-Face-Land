@@ -29,13 +29,13 @@ function CopyCodeBlock({
 	};
 
 	return (
-		<div className="border border-[var(--border-clover)] rounded-xl overflow-hidden bg-[#060606] text-[var(--accent-silver)]">
+		<div className="border border-[var(--border-clover)] rounded-xl overflow-hidden bg-[var(--surface-control)] text-[var(--accent-silver)]">
 			<div className="flex items-center justify-between px-3.5 py-2 border-b border-[var(--border-clover)] bg-[var(--surface-clover-dark)] text-xs text-[var(--accent-silver-muted)]">
 				<span className="font-mono text-[var(--accent-copper)]">{label}</span>
 				<button
 					type="button"
 					onClick={handleCopy}
-					className="inline-flex items-center gap-1 text-[#C8CDD6] hover:text-[var(--accent-gold)] cursor-pointer"
+					className="inline-flex items-center gap-1 text-[var(--accent-silver)] hover:text-[var(--accent-gold)] cursor-pointer"
 				>
 					{copied ? (
 						<>
@@ -50,7 +50,7 @@ function CopyCodeBlock({
 					)}
 				</button>
 			</div>
-			<pre className="p-3.5 text-xs font-mono leading-relaxed whitespace-pre-wrap break-words text-[#E8EAEE]">
+			<pre className="p-3.5 text-xs font-mono leading-relaxed whitespace-pre-wrap break-words text-[var(--accent-silver-brighter)]">
 				<code>{code}</code>
 			</pre>
 		</div>
@@ -101,7 +101,7 @@ function DiffusionCourseLab() {
 					<h3 className="text-base font-semibold text-[var(--accent-gold)]">
 						Interactive Denoising Schedule &amp; CFG Guidance Lab
 					</h3>
-					<p className="text-xs text-[#B4BAC4]">
+					<p className="text-xs text-[var(--accent-silver)]">
 						Adjust scheduler, inference steps, and Classifier-Free Guidance
 						scale to balance prompt fidelity, diversity, and runtime.
 					</p>
@@ -114,8 +114,8 @@ function DiffusionCourseLab() {
 							onClick={() => setScheduler(sch)}
 							className={`px-3 py-1.5 text-xs font-medium rounded-lg whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
 								scheduler === sch
-									? "bg-[#1A1610] text-[var(--accent-gold)] border border-[var(--accent-gold-rich)]/50"
-									: "text-[#A7ADB7] hover:text-[#ECEEF2] border border-transparent"
+									? "bg-[var(--surface-active)] text-[var(--accent-gold)] border border-[var(--accent-gold-rich)]/50"
+									: "text-[var(--accent-silver-muted)] hover:text-[var(--accent-silver-brighter)] border border-transparent"
 							}`}
 						>
 							{sch}
@@ -128,7 +128,7 @@ function DiffusionCourseLab() {
 				<div className="lg:col-span-5 space-y-4">
 					<div>
 						<div className="flex items-center justify-between text-xs mb-1">
-							<label htmlFor="diff-steps" className="font-medium text-[#D4D8DF]">
+							<label htmlFor="diff-steps" className="font-medium text-[var(--accent-silver)]">
 								Denoising Steps
 							</label>
 							<span className="font-mono tabular-nums text-[var(--accent-gold)]">
@@ -143,13 +143,13 @@ function DiffusionCourseLab() {
 							step={1}
 							value={steps}
 							onChange={(e) => setSteps(Number(e.target.value))}
-							className="w-full accent-[#D4AF37] cursor-pointer"
+							className="w-full accent-[var(--accent-gold)] cursor-pointer"
 						/>
 					</div>
 
 					<div>
 						<div className="flex items-center justify-between text-xs mb-1">
-							<label htmlFor="diff-cfg" className="font-medium text-[#D4D8DF]">
+							<label htmlFor="diff-cfg" className="font-medium text-[var(--accent-silver)]">
 								Classifier-Free Guidance (CFG)
 							</label>
 							<span className="font-mono tabular-nums text-[var(--accent-gold)]">
@@ -164,13 +164,13 @@ function DiffusionCourseLab() {
 							step={0.5}
 							value={cfgScale}
 							onChange={(e) => setCfgScale(Number(e.target.value))}
-							className="w-full accent-[#D4AF37] cursor-pointer"
+							className="w-full accent-[var(--accent-gold)] cursor-pointer"
 						/>
 					</div>
 
 					<div className="grid grid-cols-3 gap-2.5">
 						<div className="card-clover-interactive surface-clover-secondary border rounded-xl p-3">
-							<p className="text-[11px] text-[#8E95A1]">Est. Time</p>
+							<p className="text-[11px] text-[var(--accent-silver-muted)]">Est. Time</p>
 							<p
 								data-testid="diff-est-sec"
 								className="text-sm font-bold font-mono tabular-nums text-[var(--accent-gold)]"
@@ -179,13 +179,13 @@ function DiffusionCourseLab() {
 							</p>
 						</div>
 						<div className="card-clover-interactive surface-clover-secondary border rounded-xl p-3">
-							<p className="text-[11px] text-[#8E95A1]">Prompt Fit</p>
+							<p className="text-[11px] text-[var(--accent-silver-muted)]">Prompt Fit</p>
 							<p className="text-sm font-bold font-mono tabular-nums text-[var(--accent-clover)]">
 								{sim.promptAdherenceScore}%
 							</p>
 						</div>
 						<div className="card-clover-interactive surface-clover-secondary border rounded-xl p-3">
-							<p className="text-[11px] text-[#8E95A1]">Diversity</p>
+							<p className="text-[11px] text-[var(--accent-silver-muted)]">Diversity</p>
 							<p className="text-sm font-bold font-mono tabular-nums text-[var(--accent-copper)]">
 								{sim.diversityScore}%
 							</p>
@@ -194,12 +194,12 @@ function DiffusionCourseLab() {
 				</div>
 
 				<div className="lg:col-span-7 space-y-3">
-					<div className="border border-[#282723] rounded-xl p-4 bg-[#0D0D0B]">
+					<div className="border border-[var(--border-clover-strong)] rounded-xl p-4 bg-[var(--surface-control)]">
 						<div className="flex flex-wrap items-center justify-between gap-2 text-xs mb-2">
-							<span className="font-semibold text-[#ECEEF2]">
+							<span className="font-semibold text-[var(--accent-silver-brighter)]">
 								Latent Noise vs. Signal Recovery Trajectory
 							</span>
-							<span className="text-[#9CA2AD] font-mono">
+							<span className="text-[var(--accent-silver-muted)] font-mono">
 								Gold: Signal · Copper: Residual Noise
 							</span>
 						</div>
@@ -217,8 +217,8 @@ function DiffusionCourseLab() {
 									x2="0"
 									y2="1"
 								>
-									<stop offset="0%" stopColor="#E5C98B" stopOpacity="0.28" />
-									<stop offset="100%" stopColor="#E5C98B" stopOpacity="0.01" />
+									<stop offset="0%" stopColor="var(--accent-gold)" stopOpacity="0.28" />
+									<stop offset="100%" stopColor="var(--accent-gold)" stopOpacity="0.01" />
 								</linearGradient>
 							</defs>
 							<line
@@ -226,7 +226,7 @@ function DiffusionCourseLab() {
 								y1={padY + innerH}
 								x2={padX + innerW}
 								y2={padY + innerH}
-								stroke="#2E2D28"
+								stroke="var(--border-clover)"
 								strokeWidth={1}
 							/>
 							<line
@@ -234,27 +234,27 @@ function DiffusionCourseLab() {
 								y1={padY}
 								x2={padX}
 								y2={padY + innerH}
-								stroke="#2E2D28"
+								stroke="var(--border-clover)"
 								strokeWidth={1}
 							/>
 							<path d={signalAreaPath} fill="url(#obsidianGoldArea)" />
 							<path
 								d={noisePath}
 								fill="none"
-								stroke="#D48862"
+								stroke="var(--accent-gold)"
 								strokeWidth={2}
 								strokeDasharray="5 4"
 							/>
 							<path
 								d={signalPath}
 								fill="none"
-								stroke="#E5C98B"
+								stroke="var(--accent-gold)"
 								strokeWidth={2.5}
 							/>
 							<text
 								x={padX}
 								y={svgH - 4}
-								className="fill-[#8E95A1] font-mono"
+								className="fill-[var(--accent-silver-muted)] font-mono"
 								style={{ fontSize: "10px" }}
 							>
 								Step 0 (Pure Gaussian Noise)
@@ -263,7 +263,7 @@ function DiffusionCourseLab() {
 								x={padX + innerW}
 								y={svgH - 4}
 								textAnchor="end"
-								className="fill-[#D4AF37] font-mono"
+								className="fill-[var(--accent-gold)] font-mono"
 								style={{ fontSize: "10px" }}
 							>
 								Step {steps} (Decoded Image)
@@ -328,7 +328,7 @@ function AgentsCourseLab() {
 					<h3 className="text-base font-semibold text-[var(--accent-gold)]">
 						Thought → Action → Observation Agent Loop Lab
 					</h3>
-					<p className="text-xs text-[#B4BAC4]">
+					<p className="text-xs text-[var(--accent-silver)]">
 						Compare how smolagents, LlamaIndex, and LangGraph execute the same
 						agentic RAG reasoning cycle.
 					</p>
@@ -341,8 +341,8 @@ function AgentsCourseLab() {
 							onClick={() => setFramework(fw)}
 							className={`px-3 py-1.5 text-xs font-medium rounded-lg whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
 								framework === fw
-									? "bg-[#1A1610] text-[var(--accent-gold)] border border-[var(--accent-gold-rich)]/50"
-									: "text-[#A7ADB7] hover:text-[#ECEEF2] border border-transparent"
+									? "bg-[var(--surface-active)] text-[var(--accent-gold)] border border-[var(--accent-gold-rich)]/50"
+									: "text-[var(--accent-silver-muted)] hover:text-[var(--accent-silver-brighter)] border border-transparent"
 							}`}
 						>
 							{fw}
@@ -359,7 +359,7 @@ function AgentsCourseLab() {
 						onClick={() => setActiveStep(idx)}
 						className={`card-clover-interactive text-left p-3.5 rounded-xl border text-xs cursor-pointer ${
 							activeStep === idx
-								? "bg-[#1A1610] border-[var(--accent-clover)]/65 text-[var(--accent-silver)]"
+								? "bg-[var(--surface-active)] border-[var(--accent-clover)]/65 text-[var(--accent-silver)]"
 								: "surface-clover-secondary text-[var(--accent-silver-muted)]"
 						}`}
 					>
@@ -376,11 +376,11 @@ function AgentsCourseLab() {
 					<span className="font-semibold text-[var(--accent-clover)]">
 						{traceSteps[activeStep].phase} · {framework}
 					</span>
-					<span className="font-mono text-[#8E95A1]">
+					<span className="font-mono text-[var(--accent-silver-muted)]">
 						Step {activeStep + 1} / {traceSteps.length}
 					</span>
 				</div>
-				<pre className="p-3 rounded-lg bg-[#0A0A09] border border-[#22211D] text-xs font-mono text-[#E8EAEE] whitespace-pre-wrap break-words leading-relaxed">
+				<pre className="p-3 rounded-lg bg-[var(--surface-control)] border border-[var(--border-clover)] text-xs font-mono text-[var(--accent-silver-brighter)] whitespace-pre-wrap break-words leading-relaxed">
 					{traceSteps[activeStep].detail}
 				</pre>
 			</div>
@@ -405,7 +405,7 @@ function ContextCourseLab() {
 		[skillsLoaded, mcpServers, subagentIsolation, hooksEnabled],
 	);
 
-	const sliceColors = ["#E5C98B", "#D4AF37", "#D48862", "#A7ADB7", "#7A828E"];
+	const sliceColors = ["var(--accent-gold)", "var(--accent-gold-rich)", "var(--accent-silver)", "var(--accent-copper)", "var(--accent-silver-muted)"];
 
 	return (
 		<div className="bg-[var(--surface-charcoal)] border border-[var(--border-hairline)] rounded-2xl p-5 sm:p-6 space-y-5">
@@ -414,7 +414,7 @@ function ContextCourseLab() {
 					<h3 className="text-base font-semibold text-[var(--accent-gold)]">
 						Context Engineering Token Budget &amp; Isolation Lab
 					</h3>
-					<p className="text-xs text-[#B4BAC4]">
+					<p className="text-xs text-[var(--accent-silver)]">
 						See how progressive-disclosure Agent Skills, MCP tool schemas,
 						sub-agent isolation, and hooks affect your 128K context headroom.
 					</p>
@@ -429,7 +429,7 @@ function ContextCourseLab() {
 
 			{/* Visual Context Bar */}
 			<div className="space-y-2">
-				<div className="h-5 w-full rounded-lg bg-[#0D0D0B] border border-[#2A2925] overflow-hidden flex">
+				<div className="h-5 w-full rounded-lg bg-[var(--surface-control)] border border-[var(--border-clover)] overflow-hidden flex">
 					{budget.slices.map((s, idx) => (
 						<div
 							key={s.label}
@@ -441,7 +441,7 @@ function ContextCourseLab() {
 						/>
 					))}
 				</div>
-				<div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#B4BAC4]">
+				<div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[var(--accent-silver)]">
 					{budget.slices.map((s) => (
 						<span key={s.label} className="font-mono tabular-nums">
 							{s.label}: {(s.tokens / 1000).toFixed(1)}k
@@ -457,7 +457,7 @@ function ContextCourseLab() {
 				<div className="card-clover-interactive surface-clover-secondary border rounded-xl p-4 space-y-3">
 					<div>
 						<div className="flex justify-between text-xs mb-1">
-							<label htmlFor="ctx-skills" className="font-medium text-[#D4D8DF]">
+							<label htmlFor="ctx-skills" className="font-medium text-[var(--accent-silver)]">
 								Loaded SKILL.md Modules
 							</label>
 							<span className="font-mono tabular-nums text-[var(--accent-gold)]">
@@ -471,12 +471,12 @@ function ContextCourseLab() {
 							max={10}
 							value={skillsLoaded}
 							onChange={(e) => setSkillsLoaded(Number(e.target.value))}
-							className="w-full accent-[#D4AF37] cursor-pointer"
+							className="w-full accent-[var(--accent-gold)] cursor-pointer"
 						/>
 					</div>
 					<div>
 						<div className="flex justify-between text-xs mb-1">
-							<label htmlFor="ctx-mcp" className="font-medium text-[#D4D8DF]">
+							<label htmlFor="ctx-mcp" className="font-medium text-[var(--accent-silver)]">
 								Connected MCP Servers
 							</label>
 							<span className="font-mono tabular-nums text-[var(--accent-copper)]">
@@ -490,7 +490,7 @@ function ContextCourseLab() {
 							max={8}
 							value={mcpServers}
 							onChange={(e) => setMcpServers(Number(e.target.value))}
-							className="w-full accent-[#D48862] cursor-pointer"
+							className="w-full accent-[var(--accent-gold)] cursor-pointer"
 						/>
 					</div>
 				</div>
@@ -501,13 +501,13 @@ function ContextCourseLab() {
 							type="checkbox"
 							checked={subagentIsolation}
 							onChange={(e) => setSubagentIsolation(e.target.checked)}
-							className="mt-0.5 h-4 w-4 accent-[#D4AF37] cursor-pointer"
+							className="mt-0.5 h-4 w-4 accent-[var(--accent-gold)] cursor-pointer"
 						/>
 						<span>
-							<span className="font-semibold text-[#ECEEF2] block">
+							<span className="font-semibold text-[var(--accent-silver-brighter)] block">
 								Isolate Exploration in Sub-Agents
 							</span>
-							<span className="text-[#9CA2AD]">
+							<span className="text-[var(--accent-silver-muted)]">
 								Prevents 44k+ tokens of grep/test logs from polluting the
 								orchestrator context window.
 							</span>
@@ -518,13 +518,13 @@ function ContextCourseLab() {
 							type="checkbox"
 							checked={hooksEnabled}
 							onChange={(e) => setHooksEnabled(e.target.checked)}
-							className="mt-0.5 h-4 w-4 accent-[#D4AF37] cursor-pointer"
+							className="mt-0.5 h-4 w-4 accent-[var(--accent-gold)] cursor-pointer"
 						/>
 						<span>
-							<span className="font-semibold text-[#ECEEF2] block">
+							<span className="font-semibold text-[var(--accent-silver-brighter)] block">
 								Enable PreToolUse / PostToolUse Hooks
 							</span>
-							<span className="text-[#9CA2AD]">
+							<span className="text-[var(--accent-silver-muted)]">
 								Deterministically blocks unsafe shell commands and runs fast
 								auto-formatters outside the prompt loop.
 							</span>
@@ -578,7 +578,7 @@ function DeepRlCourseLab() {
 					<h3 className="text-base font-semibold text-[var(--accent-gold)]">
 						LunarLander-v3 Policy &amp; Bellman Convergence Lab
 					</h3>
-					<p className="text-xs text-[#B4BAC4]">
+					<p className="text-xs text-[var(--accent-silver)]">
 						Compare value-based vs. policy-gradient algorithms and tune discount
 						factor γ and exploration rate ε.
 					</p>
@@ -591,8 +591,8 @@ function DeepRlCourseLab() {
 							onClick={() => setAlgorithm(alg)}
 							className={`px-3 py-1.5 text-xs font-medium rounded-lg whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
 								algorithm === alg
-									? "bg-[#1A1610] text-[var(--accent-gold)] border border-[var(--accent-gold-rich)]/50"
-									: "text-[#A7ADB7] hover:text-[#ECEEF2] border border-transparent"
+									? "bg-[var(--surface-active)] text-[var(--accent-gold)] border border-[var(--accent-gold-rich)]/50"
+									: "text-[var(--accent-silver-muted)] hover:text-[var(--accent-silver-brighter)] border border-transparent"
 							}`}
 						>
 							{alg}
@@ -605,7 +605,7 @@ function DeepRlCourseLab() {
 				<div className="lg:col-span-5 space-y-4">
 					<div>
 						<div className="flex justify-between text-xs mb-1">
-							<label htmlFor="rl-gamma" className="font-medium text-[#D4D8DF]">
+							<label htmlFor="rl-gamma" className="font-medium text-[var(--accent-silver)]">
 								Discount Factor (γ)
 							</label>
 							<span className="font-mono tabular-nums text-[var(--accent-gold)]">
@@ -620,12 +620,12 @@ function DeepRlCourseLab() {
 							step={0.01}
 							value={gamma}
 							onChange={(e) => setGamma(Number(e.target.value))}
-							className="w-full accent-[#D4AF37] cursor-pointer"
+							className="w-full accent-[var(--accent-gold)] cursor-pointer"
 						/>
 					</div>
 					<div>
 						<div className="flex justify-between text-xs mb-1">
-							<label htmlFor="rl-eps" className="font-medium text-[#D4D8DF]">
+							<label htmlFor="rl-eps" className="font-medium text-[var(--accent-silver)]">
 								Exploration Rate (ε)
 							</label>
 							<span className="font-mono tabular-nums text-[var(--accent-copper)]">
@@ -640,19 +640,19 @@ function DeepRlCourseLab() {
 							step={0.02}
 							value={epsilon}
 							onChange={(e) => setEpsilon(Number(e.target.value))}
-							className="w-full accent-[#D4AF37] cursor-pointer"
+							className="w-full accent-[var(--accent-gold)] cursor-pointer"
 						/>
 					</div>
 
 					<div className="grid grid-cols-2 gap-3">
 						<div className="card-clover-interactive surface-clover-secondary border rounded-xl p-3">
-							<p className="text-[11px] text-[#8E95A1]">Mean Reward (1k ep)</p>
+							<p className="text-[11px] text-[var(--accent-silver-muted)]">Mean Reward (1k ep)</p>
 							<p className="text-base font-bold font-mono tabular-nums text-[var(--accent-gold)]">
 								{curve.finalReward}
 							</p>
 						</div>
 						<div className="card-clover-interactive surface-clover-secondary border rounded-xl p-3">
-							<p className="text-[11px] text-[#8E95A1]">Solved (≥ 200)</p>
+							<p className="text-[11px] text-[var(--accent-silver-muted)]">Solved (≥ 200)</p>
 							<p
 								className={`text-sm font-bold ${
 									curve.solvedThresholdMet
@@ -666,7 +666,7 @@ function DeepRlCourseLab() {
 					</div>
 				</div>
 
-				<div className="lg:col-span-7 border border-[#282723] rounded-xl p-4 bg-[#0D0D0B]">
+				<div className="lg:col-span-7 border border-[var(--border-clover-strong)] rounded-xl p-4 bg-[var(--surface-control)]">
 					<svg
 						viewBox={`0 0 ${svgW} ${svgH}`}
 						className="w-full h-auto"
@@ -675,8 +675,8 @@ function DeepRlCourseLab() {
 					>
 						<defs>
 							<linearGradient id="rlGoldFill" x1="0" y1="0" x2="0" y2="1">
-								<stop offset="0%" stopColor="#E5C98B" stopOpacity="0.25" />
-								<stop offset="100%" stopColor="#E5C98B" stopOpacity="0.01" />
+								<stop offset="0%" stopColor="var(--accent-gold)" stopOpacity="0.25" />
+								<stop offset="100%" stopColor="var(--accent-gold)" stopOpacity="0.01" />
 							</linearGradient>
 						</defs>
 						<line
@@ -684,7 +684,7 @@ function DeepRlCourseLab() {
 							y1={thresholdY}
 							x2={padX + innerW}
 							y2={thresholdY}
-							stroke="#D4AF37"
+							stroke="var(--accent-gold)"
 							strokeWidth={1.3}
 							strokeDasharray="4 4"
 						/>
@@ -692,17 +692,17 @@ function DeepRlCourseLab() {
 							x={padX + innerW}
 							y={thresholdY - 4}
 							textAnchor="end"
-							className="fill-[#D4AF37] font-mono"
+							className="fill-[var(--accent-gold)] font-mono"
 							style={{ fontSize: "10px" }}
 						>
 							Solved threshold (+200)
 						</text>
 						<path d={areaD} fill="url(#rlGoldFill)" />
-						<path d={pathD} fill="none" stroke="#E5C98B" strokeWidth={2.5} />
+						<path d={pathD} fill="none" stroke="var(--accent-gold)" strokeWidth={2.5} />
 						<text
 							x={padX}
 							y={svgH - 2}
-							className="fill-[#8E95A1] font-mono"
+							className="fill-[var(--accent-silver-muted)] font-mono"
 							style={{ fontSize: "10px" }}
 						>
 							Ep 0
@@ -711,7 +711,7 @@ function DeepRlCourseLab() {
 							x={padX + innerW}
 							y={svgH - 2}
 							textAnchor="end"
-							className="fill-[#8E95A1] font-mono"
+							className="fill-[var(--accent-silver-muted)] font-mono"
 							style={{ fontSize: "10px" }}
 						>
 							Ep 1,000
@@ -741,7 +741,7 @@ function ComputerVisionLab() {
 					<h3 className="text-base font-semibold text-[var(--accent-gold)]">
 						Vision Transformer (ViT) Patchify &amp; Attention Scaling Lab
 					</h3>
-					<p className="text-xs text-[#B4BAC4]">
+					<p className="text-xs text-[var(--accent-silver)]">
 						Smaller patches preserve fine spatial detail but grow self-attention
 						token pairs quadratically (O(N²)).
 					</p>
@@ -753,7 +753,7 @@ function ComputerVisionLab() {
 						onChange={(e) =>
 							setImageSize(Number(e.target.value) as 224 | 384 | 512)
 						}
-						className="rounded-xl border border-[#32312C] bg-[#0F0F0D] px-2.5 py-1.5 font-mono text-[#ECEEF2]"
+						className="rounded-xl border border-[var(--border-clover)] bg-[var(--surface-control)] px-2.5 py-1.5 font-mono text-[var(--accent-silver-brighter)]"
 					>
 						<option value={224}>224 × 224 px</option>
 						<option value={384}>384 × 384 px</option>
@@ -765,7 +765,7 @@ function ComputerVisionLab() {
 						onChange={(e) =>
 							setPatchSize(Number(e.target.value) as 14 | 16 | 32)
 						}
-						className="rounded-xl border border-[#32312C] bg-[#0F0F0D] px-2.5 py-1.5 font-mono text-[#ECEEF2]"
+						className="rounded-xl border border-[var(--border-clover)] bg-[var(--surface-control)] px-2.5 py-1.5 font-mono text-[var(--accent-silver-brighter)]"
 					>
 						<option value={32}>Patch 32×32</option>
 						<option value={16}>Patch 16×16</option>
@@ -777,7 +777,7 @@ function ComputerVisionLab() {
 			<div className="grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
 				<div className="md:col-span-5 flex justify-center">
 					<div
-						className="w-48 h-48 border border-[#D4AF37]/35 rounded-xl bg-[#14110C] p-1.5 grid gap-0.5"
+						className="w-48 h-48 border border-[var(--accent-gold)]/35 rounded-xl bg-[var(--surface-control)] p-1.5 grid gap-0.5"
 						style={{
 							gridTemplateColumns: `repeat(${previewCells}, minmax(0, 1fr))`,
 						}}
@@ -788,10 +788,10 @@ function ComputerVisionLab() {
 								key={idx}
 								className={`rounded-[2px] ${
 									idx === 0
-										? "bg-[#E5C98B]"
+										? "bg-[var(--accent-gold)]"
 										: idx % (previewCells + 1) === 0
-											? "bg-[#D4AF37]/85"
-											: "bg-[#232522]"
+											? "bg-[var(--accent-gold)]/85"
+											: "bg-[var(--surface-clover-elevated)]"
 								}`}
 							/>
 						))}
@@ -799,26 +799,26 @@ function ComputerVisionLab() {
 				</div>
 				<div className="md:col-span-7 grid grid-cols-2 gap-3">
 					<div className="card-clover-interactive surface-clover-secondary border rounded-xl p-3.5">
-						<p className="text-[11px] text-[#8E95A1]">Patch Grid</p>
+						<p className="text-[11px] text-[var(--accent-silver-muted)]">Patch Grid</p>
 						<p className="text-base font-bold font-mono tabular-nums text-[var(--accent-gold)]">
 							{vit.gridDim} × {vit.gridDim}
 						</p>
 					</div>
 					<div className="card-clover-interactive surface-clover-secondary border rounded-xl p-3.5">
-						<p className="text-[11px] text-[#8E95A1]">Sequence Tokens (+CLS)</p>
+						<p className="text-[11px] text-[var(--accent-silver-muted)]">Sequence Tokens (+CLS)</p>
 						<p className="text-base font-bold font-mono tabular-nums text-[var(--accent-clover)]">
 							{vit.patchTokens.toLocaleString()}
 						</p>
 					</div>
 					<div className="card-clover-interactive surface-clover-secondary border rounded-xl p-3.5">
-						<p className="text-[11px] text-[#8E95A1]">Attention Pairs (N²)</p>
+						<p className="text-[11px] text-[var(--accent-silver-muted)]">Attention Pairs (N²)</p>
 						<p className="text-base font-bold font-mono tabular-nums text-[var(--accent-copper)]">
 							{vit.attentionPairs.toLocaleString()}
 						</p>
 					</div>
 					<div className="card-clover-interactive surface-clover-secondary border rounded-xl p-3.5">
-						<p className="text-[11px] text-[#8E95A1]">Relative Compute</p>
-						<p className="text-base font-bold font-mono tabular-nums text-[#ECEEF2]">
+						<p className="text-[11px] text-[var(--accent-silver-muted)]">Relative Compute</p>
+						<p className="text-base font-bold font-mono tabular-nums text-[var(--accent-silver-brighter)]">
 							{vit.relativeFlops}
 						</p>
 					</div>
@@ -858,7 +858,7 @@ function GenericSpecializedLab({
 						<h3 className="text-base font-semibold text-[var(--accent-gold)]">
 							Open-Source AI Cookbook Recipes
 						</h3>
-						<p className="text-xs text-[#B4BAC4]">
+						<p className="text-xs text-[var(--accent-silver)]">
 							Production blueprints tested with open models from the Hugging
 							Face Hub.
 						</p>
@@ -872,8 +872,8 @@ function GenericSpecializedLab({
 									onClick={() => setRecipeCategory(cat)}
 									className={`px-3 py-1.5 text-xs font-medium rounded-lg whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
 										recipeCategory === cat
-											? "bg-[#1A1610] text-[var(--accent-gold)] border border-[var(--accent-gold-rich)]/50"
-											: "text-[#A7ADB7] hover:text-[#ECEEF2] border border-transparent"
+											? "bg-[var(--surface-active)] text-[var(--accent-gold)] border border-[var(--accent-gold-rich)]/50"
+											: "text-[var(--accent-silver-muted)] hover:text-[var(--accent-silver-brighter)] border border-transparent"
 									}`}
 								>
 									{cat}
@@ -894,14 +894,14 @@ function GenericSpecializedLab({
 									{recipe.category} ·{" "}
 									<span className="text-[var(--accent-clover)]">{recipe.models}</span>
 								</p>
-								<h4 className="text-sm font-semibold text-[#ECEEF2]">
+								<h4 className="text-sm font-semibold text-[var(--accent-silver-brighter)]">
 									{recipe.title}
 								</h4>
-								<p className="text-xs text-[#B4BAC4] leading-relaxed">
+								<p className="text-xs text-[var(--accent-silver)] leading-relaxed">
 									{recipe.summary}
 								</p>
 							</div>
-							<ol className="list-decimal pl-4 space-y-1 text-xs text-[#C8CDD6]">
+							<ol className="list-decimal pl-4 space-y-1 text-xs text-[var(--accent-silver)]">
 								{recipe.steps.map((s) => (
 									<li key={s}>{s}</li>
 								))}
@@ -923,7 +923,7 @@ function GenericSpecializedLab({
 						<h3 className="text-base font-semibold text-[var(--accent-gold)]">
 							60 FPS Frame Budget vs. NPC AI Latency Lab
 						</h3>
-						<p className="text-xs text-[#B4BAC4]">
+						<p className="text-xs text-[var(--accent-silver)]">
 							Compare deterministic FSMs, local Unity Sentis ONNX models, and
 							cloud LLM dialogue against a 16.6 ms frame budget.
 						</p>
@@ -942,8 +942,8 @@ function GenericSpecializedLab({
 								onClick={() => setGameBrain(item.id)}
 								className={`px-3 py-1.5 text-xs font-medium rounded-lg whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
 									gameBrain === item.id
-										? "bg-[#1A1610] text-[var(--accent-gold)] border border-[var(--accent-gold-rich)]/50"
-										: "text-[#A7ADB7] hover:text-[#ECEEF2] border border-transparent"
+										? "bg-[var(--surface-active)] text-[var(--accent-gold)] border border-[var(--accent-gold-rich)]/50"
+										: "text-[var(--accent-silver-muted)] hover:text-[var(--accent-silver-brighter)] border border-transparent"
 								}`}
 							>
 								{item.label}
@@ -954,13 +954,13 @@ function GenericSpecializedLab({
 
 				<div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
 					<div className="card-clover-interactive surface-clover-secondary border rounded-xl p-4">
-						<p className="text-xs text-[#8E95A1]">AI Inference Latency</p>
+						<p className="text-xs text-[var(--accent-silver-muted)]">AI Inference Latency</p>
 						<p className="text-lg font-bold font-mono tabular-nums text-[var(--accent-gold)]">
 							{budget.aiLatencyMs} ms
 						</p>
 					</div>
 					<div className="card-clover-interactive surface-clover-secondary border rounded-xl p-4">
-						<p className="text-xs text-[#8E95A1]">60 FPS Inline Fit (16.6 ms)</p>
+						<p className="text-xs text-[var(--accent-silver-muted)]">60 FPS Inline Fit (16.6 ms)</p>
 						<p
 							className={`text-sm font-bold ${
 								budget.fits60FpsInline ? "text-[var(--accent-clover)]" : "text-[var(--accent-copper)]"
@@ -972,8 +972,8 @@ function GenericSpecializedLab({
 						</p>
 					</div>
 					<div className="card-clover-interactive surface-clover-secondary border rounded-xl p-4">
-						<p className="text-xs text-[#8E95A1]">Recommended Pattern</p>
-						<p className="text-xs font-semibold text-[#ECEEF2] mt-1">
+						<p className="text-xs text-[var(--accent-silver-muted)]">Recommended Pattern</p>
+						<p className="text-xs font-semibold text-[var(--accent-silver-brighter)] mt-1">
 							{budget.recommendedExecution}
 						</p>
 					</div>
@@ -1145,7 +1145,7 @@ function GenericSpecializedLab({
 					<h3 className="text-base font-semibold text-[var(--accent-gold)]">
 						{spec.title}
 					</h3>
-					<p className="text-xs text-[#B4BAC4]">{spec.subtitle}</p>
+					<p className="text-xs text-[var(--accent-silver)]">{spec.subtitle}</p>
 				</div>
 				<div className="flex flex-wrap items-center gap-1 p-1 surface-clover-secondary border rounded-xl">
 					{spec.tabs.map((tab, i) => (
@@ -1155,8 +1155,8 @@ function GenericSpecializedLab({
 							onClick={() => setSelectedIdx(i)}
 							className={`px-3 py-1.5 text-xs font-medium rounded-lg whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
 								selectedIdx === i
-									? "bg-[#1A1610] text-[var(--accent-gold)] border border-[var(--accent-gold-rich)]/50"
-									: "text-[#A7ADB7] hover:text-[#ECEEF2] border border-transparent"
+									? "bg-[var(--surface-active)] text-[var(--accent-gold)] border border-[var(--accent-gold-rich)]/50"
+									: "text-[var(--accent-silver-muted)] hover:text-[var(--accent-silver-brighter)] border border-transparent"
 							}`}
 						>
 							{tab.label}
@@ -1167,26 +1167,26 @@ function GenericSpecializedLab({
 
 			<div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
 				<div className="card-clover-interactive surface-clover-secondary border rounded-xl p-3.5">
-					<p className="text-[11px] text-[#8E95A1]">{active.metricA.label}</p>
+					<p className="text-[11px] text-[var(--accent-silver-muted)]">{active.metricA.label}</p>
 					<p className="text-base font-bold font-mono tabular-nums text-[var(--accent-gold)]">
 						{active.metricA.value}
 					</p>
 				</div>
 				<div className="card-clover-interactive surface-clover-secondary border rounded-xl p-3.5">
-					<p className="text-[11px] text-[#8E95A1]">{active.metricB.label}</p>
+					<p className="text-[11px] text-[var(--accent-silver-muted)]">{active.metricB.label}</p>
 					<p className="text-base font-bold font-mono tabular-nums text-[var(--accent-clover)]">
 						{active.metricB.value}
 					</p>
 				</div>
 				<div className="card-clover-interactive surface-clover-secondary border rounded-xl p-3.5">
-					<p className="text-[11px] text-[#8E95A1]">{active.metricC.label}</p>
+					<p className="text-[11px] text-[var(--accent-silver-muted)]">{active.metricC.label}</p>
 					<p className="text-base font-bold font-mono tabular-nums text-[var(--accent-copper)]">
 						{active.metricC.value}
 					</p>
 				</div>
 			</div>
 
-			<p className="text-xs text-[#C8CDD6] leading-relaxed">
+			<p className="text-xs text-[var(--accent-silver)] leading-relaxed">
 				{active.explanation}
 			</p>
 
