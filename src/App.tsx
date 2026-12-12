@@ -6,8 +6,8 @@ import { PipelineStatusIndicator } from "./components/hf/PipelineStatusIndicator
 import { PipelineResyncProgress } from "./components/hf/PipelineResyncProgress";
 import { FooterResyncSparkline } from "./components/hf/FooterResyncSparkline";
 import { FooterQuickActionsMenu } from "./components/hf/FooterQuickActionsMenu";
-import { ThemeSwitcher } from "./components/hf/ThemeSwitcher";
 import { UxToastRack, type UxToastItem } from "./components/hf/UxToastRack";
+import { WorkspaceSubBar } from "./components/hf/WorkspaceSubBar";
 import {
 	WorkspaceErrorBoundary,
 	WorkspaceLoadingFallback,
@@ -175,12 +175,13 @@ import {
 	type TelemetryStreamStatus,
 } from "./lib/quickActionsEngine";
 import type { CommandPaletteItem } from "./lib/uxNavigationEngine";
-import {
-	persistTheme,
-	readPersistedTheme,
-	type ThemeVariant,
-} from "./lib/themeEngine";
 import { applySectionThemeToRoot } from "./lib/sectionThemeEngine";
+import {
+	applyDimensionModeToRoot,
+	persistDimensionMode,
+	readPersistedDimensionMode,
+	type UiDimensionMode,
+} from "./lib/hyperDimensionEngine";
 
 const DEFAULT_SPATIAL_STATE: SpatialLayoutStatePayload = {
 	presetId: "initial-overlaps",
@@ -195,7 +196,9 @@ function App() {
 	const footerRef = useRef<HTMLElement | null>(null);
 	const [activeSection, setActiveSection] =
 		useState<HfLandSection>("dashboard-migration");
-	const [theme, setTheme] = useState<ThemeVariant>(() => readPersistedTheme());
+	const [dimensionMode, setDimensionMode] = useState<UiDimensionMode>(() =>
+		readPersistedDimensionMode(),
+	);
 	const [quickActionsOpen, setQuickActionsOpen] = useState(false);
 	const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
 	const [ecosystemProductId, setEcosystemProductId] = useState<string>("hub");
@@ -324,25 +327,29 @@ function App() {
 	useEffect(() => {
 		const shouldAnimate = didHydrateSectionThemeRef.current;
 		didHydrateSectionThemeRef.current = true;
-		applySectionThemeToRoot(activeSection, theme, undefined, {
+		applySectionThemeToRoot(activeSection, "obsidian", undefined, {
 			animate: shouldAnimate,
 		});
-	}, [activeSection, theme]);
+	}, [activeSection]);
 
-	const handleChangeTheme = useCallback(
-		(next: ThemeVariant) => {
-			if (next === theme) return;
-			setTheme(next);
-			persistTheme(next);
+	useEffect(() => {
+		applyDimensionModeToRoot(dimensionMode);
+	}, [dimensionMode]);
+
+	const handleChangeDimensionMode = useCallback(
+		(next: UiDimensionMode) => {
+			if (next === dimensionMode) return;
+			setDimensionMode(next);
+			persistDimensionMode(next);
 			pushToast({
 				message:
-					next === "light-neutral"
-						? "Switched to Light theme"
-						: "Switched to Dark theme",
+					next === "standard"
+						? "Switched workspace to Standard flat depth"
+						: `Switched workspace to ${next.toUpperCase()} spatial depth`,
 				tone: "gold",
 			});
 		},
-		[theme, pushToast],
+		[dimensionMode, pushToast],
 	);
 
 	useEffect(() => {
@@ -1783,14 +1790,15 @@ function App() {
 	];
 
 	return (
-		<div className="min-h-screen bg-[var(--surface-obsidian)] text-[var(--accent-silver)] flex flex-col">
+		<div className="relative min-h-screen bg-[var(--surface-obsidian)] text-[var(--accent-silver)] flex flex-col">
+			<div className="spatial-depth-backdrop" aria-hidden="true" />
 			<a
 				href="#main-content"
 				className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[60] focus:px-3 focus:py-1.5 focus:rounded-lg focus:bg-[var(--cta-bg)] focus:text-[var(--cta-ink)] focus:text-xs focus:font-semibold focus:shadow-lg"
 			>
 				Skip to main content
 			</a>
-			<header className="sticky top-0 z-40 border-b border-[var(--border-silver)] bg-[var(--surface-clover-dark)]/95 backdrop-blur-md">
+			<header className="dimension-header sticky top-0 z-40 border-b border-[var(--border-silver)] bg-[var(--surface-clover-dark)]/92 backdrop-blur-md">
 				<div className="max-w-[1440px] mx-auto px-3 sm:px-6 h-14 flex items-center justify-between gap-2 sm:gap-4 md:gap-8">
 					<button
 						type="button"
@@ -1860,11 +1868,13 @@ function App() {
 								quickActionsMutation.isPending &&
 								quickActionsMutation.variables?.clearErrorLog === true
 							}
+							liveStreamEnabled={liveStreamEnabled}
+							liveStreamStatus={effectiveLiveStreamStatus}
+							onToggleLiveStream={handleToggleLiveStream}
 							onTriggerResync={() => void runPipelineResync(0)}
 							onClearErrorLog={handleClearErrorLog}
 							onOpenQuickActions={() => setQuickActionsOpen(true)}
 						/>
-						<ThemeSwitcher theme={theme} onChangeTheme={handleChangeTheme} />
 						<button
 							type="button"
 							onClick={() => setCommandPaletteOpen(true)}
@@ -1932,7 +1942,7 @@ function App() {
 			<main
 				id="main-content"
 				tabIndex={-1}
-				className="flex-1 w-full max-w-[1440px] mx-auto px-4 sm:px-6 py-6 sm:py-10 focus:outline-none"
+				className="relative z-10 flex-1 w-full max-w-[1440px] mx-auto px-4 sm:px-6 py-6 sm:py-10 focus:outline-none"
 			>
 				{quickActionsState.maintenanceMode && (
 					<div
@@ -1974,6 +1984,16 @@ function App() {
 					</div>
 				)}
 
+				<WorkspaceSubBar
+					activeSection={activeSection}
+					onSelectSection={(sec) => {
+						setActiveSection(sec);
+						window.scrollTo({ top: 0, behavior: "smooth" });
+					}}
+					dimensionMode={dimensionMode}
+					onChangeDimensionMode={handleChangeDimensionMode}
+				/>
+
 				<WorkspaceErrorBoundary
 					scopeLabel="Workspace"
 					resetKey={activeSection}
@@ -1983,6 +2003,7 @@ function App() {
 					}}
 				>
 					<Suspense fallback={<WorkspaceLoadingFallback />}>
+						<div key={activeSection} className="workspace-world-stage">
 						{activeSection === "design-docs" ? (
 							<DesignDocsStudioView onToast={pushToast} />
 						) : activeSection === "ecosystem-hub" ? (
@@ -2006,6 +2027,8 @@ function App() {
 								liveStreamEnabled={liveStreamEnabled}
 								liveStreamStatus={effectiveLiveStreamStatus}
 								onToggleLiveStream={handleToggleLiveStream}
+								dimensionMode={dimensionMode}
+								onChangeDimensionMode={handleChangeDimensionMode}
 							/>
 						) : activeSection === "hf-design" ? (
 							<HfDesignStudioView />
@@ -2054,39 +2077,38 @@ function App() {
 								onToggleChecklist={handleToggleChecklist}
 								onToast={pushToast}
 							/>
+						) : activeSection === "data-train" ? (
+							<HfDataTrainView
+								identity={identity}
+								trainingConfig={trainingConfig}
+								onUpdateTraining={handleUpdateTraining}
+							/>
+						) : activeSection === "overview" ? (
+							<HfOverviewView
+								identity={identity}
+								trainingConfig={trainingConfig}
+								servingMode={servingMode}
+								checklistState={checklistState}
+								onUpdateIdentity={handleUpdateIdentity}
+								onOpenTask={handleOpenTask}
+								onNavigate={(sec) => {
+									setActiveSection(sec);
+									window.scrollTo({ top: 0, behavior: "smooth" });
+								}}
+							/>
+						) : activeSection === "inference-lab" ? (
+							<HfInferenceLabView
+								identity={identity}
+								servingMode={servingMode}
+								inferenceRuns={inferenceRuns}
+								hfTokenConfigured={hfTokenConfigured}
+								onChangeServingMode={handleChangeServingMode}
+								onUpdateRuns={setInferenceRuns}
+							/>
 						) : (
 							<div className="surface-clover-secondary border rounded-2xl p-2 sm:p-3">
 								<div className="bg-[#FAF9F6] text-slate-950 rounded-xl border border-[var(--border-clover)] p-5 sm:p-7">
-									{activeSection === "overview" ? (
-										<HfOverviewView
-											identity={identity}
-											trainingConfig={trainingConfig}
-											servingMode={servingMode}
-											checklistState={checklistState}
-											onUpdateIdentity={handleUpdateIdentity}
-											onOpenTask={handleOpenTask}
-											onNavigate={(sec) => {
-												setActiveSection(sec);
-												window.scrollTo({ top: 0, behavior: "smooth" });
-											}}
-										/>
-									) : activeSection === "data-train" ? (
-										<HfDataTrainView
-											identity={identity}
-											trainingConfig={trainingConfig}
-											onUpdateTraining={handleUpdateTraining}
-										/>
-									) : activeSection === "inference-lab" ? (
-										<HfInferenceLabView
-											identity={identity}
-											servingMode={servingMode}
-											inferenceRuns={inferenceRuns}
-											hfTokenConfigured={hfTokenConfigured}
-											onChangeServingMode={handleChangeServingMode}
-											onUpdateRuns={setInferenceRuns}
-										/>
-									) : (
-										<QaAndShipView
+									<QaAndShipView
 											docLintErrors={docLintErrors}
 											docsPrStatus={docsPrStatus}
 											mcpBriefs={mcpBriefs}
@@ -2124,19 +2146,19 @@ function App() {
 											checklistState={checklistState}
 											inferenceRuns={inferenceRuns}
 											onUpdateCloudTarget={handleUpdateCloudTarget}
-											onToggleChecklist={handleToggleChecklist}
-										/>
-									)}
+										onToggleChecklist={handleToggleChecklist}
+									/>
 								</div>
 							</div>
 						)}
+						</div>
 					</Suspense>
 				</WorkspaceErrorBoundary>
 			</main>
 
 			<footer
 				ref={footerRef}
-				className="border-t border-[var(--border-clover)] bg-[var(--surface-clover-dark)] mt-12"
+				className="relative z-10 border-t border-[var(--border-clover)] bg-[var(--surface-clover-dark)]/95 backdrop-blur-sm mt-12"
 			>
 				<div className="h-px w-full metallic-hairline" aria-hidden="true" />
 				<div className="max-w-[1440px] mx-auto px-4 sm:px-6 py-5 space-y-4 text-xs">
@@ -2160,6 +2182,9 @@ function App() {
 									quickActionsMutation.isPending &&
 									quickActionsMutation.variables?.clearErrorLog === true
 								}
+								liveStreamEnabled={liveStreamEnabled}
+								liveStreamStatus={effectiveLiveStreamStatus}
+								onToggleLiveStream={handleToggleLiveStream}
 								onTriggerResync={() => void runPipelineResync(0)}
 								onClearErrorLog={handleClearErrorLog}
 								onOpenQuickActions={() => setQuickActionsOpen(true)}

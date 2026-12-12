@@ -533,7 +533,7 @@ export function FooterResyncSparkline({
 									: "border-[var(--accent-gold)]/75 hover:border-[var(--accent-gold)]"
 							}`
 						: isCopperAlert
-							? "border-[var(--accent-copper)]/85 hover:border-[var(--accent-copper)] shadow-[0_0_16px_-6px_rgba(229,147,99,0.55)]"
+							? "border-[var(--accent-copper)]/85 hover:border-[var(--accent-copper)] shadow-[0_0_16px_-6px_var(--border-clover-strong)]"
 							: isDegrading
 								? "border-[var(--accent-copper)]/65 hover:border-[var(--accent-copper)]"
 								: "border-[var(--border-clover)] hover:border-[var(--border-clover-strong)]"
