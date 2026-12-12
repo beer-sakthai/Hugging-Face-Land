@@ -20,13 +20,13 @@ export function HfTopBar({
 	onLaunchTaskOne,
 }: HfTopBarProps) {
 	return (
-		<header className="sticky top-0 z-30 bg-white/95 backdrop-blur-sm border-b border-slate-200">
+		<header className="sticky top-0 z-30 bg-[var(--surface-clover-dark)]/95 backdrop-blur-sm border-b border-[var(--border-clover)]">
 			<div className="max-w-[1440px] mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-8">
 				{/* Zone 1: Single-element brand wordmark */}
 				<button
 					type="button"
 					onClick={() => onSelectSection("overview")}
-					className="text-base font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700 rounded-sm"
+					className="text-base font-bold tracking-tight text-[var(--accent-gold)] whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-gold)] rounded-sm"
 				>
 					Hugging Face Land
 				</button>
@@ -43,17 +43,17 @@ export function HfTopBar({
 								key={item.id}
 								type="button"
 								onClick={() => onSelectSection(item.id)}
-								className={`relative h-14 inline-flex items-center text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700 ${
+								className={`relative h-14 inline-flex items-center text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-gold)] ${
 									active
-										? "text-slate-950"
-										: "text-slate-600 hover:text-slate-950"
+										? "text-[var(--accent-gold)]"
+										: "text-[var(--accent-silver-muted)] hover:text-[var(--accent-gold)]"
 								}`}
 							>
 								{item.label}
 								{active && (
 									<span
 										aria-hidden="true"
-										className="absolute bottom-0 left-0 right-0 h-0.5 bg-amber-600"
+										className="absolute bottom-0 left-0 right-0 h-0.5 bg-[var(--accent-gold)]"
 									/>
 								)}
 							</button>
@@ -66,7 +66,7 @@ export function HfTopBar({
 					<button
 						type="button"
 						onClick={onLaunchTaskOne}
-						className="px-4 py-2 text-xs font-medium text-white bg-slate-950 hover:bg-slate-800 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700"
+						className="px-4 py-2 text-xs font-medium text-[var(--cta-ink)] bg-[var(--cta-bg)] hover:bg-[var(--cta-hover)] rounded-none transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-gold)]"
 					>
 						Chapter 1 Quiz
 					</button>
@@ -76,7 +76,7 @@ export function HfTopBar({
 			{/* Compact mobile navigation row */}
 			<nav
 				aria-label="Mobile navigation"
-				className="md:hidden border-t border-slate-100 px-4 h-10 flex items-center gap-5 overflow-x-auto"
+				className="md:hidden border-t border-[var(--border-silver)] px-4 h-10 flex items-center gap-5 overflow-x-auto"
 			>
 				{NAV_ITEMS.map((item) => {
 					const active = activeSection === item.id;
@@ -87,8 +87,8 @@ export function HfTopBar({
 							onClick={() => onSelectSection(item.id)}
 							className={`h-10 inline-flex items-center text-xs font-medium whitespace-nowrap shrink-0 border-b-2 transition-colors cursor-pointer ${
 								active
-									? "border-amber-600 text-slate-950"
-									: "border-transparent text-slate-600"
+									? "border-[var(--accent-gold)] text-[var(--accent-gold)]"
+									: "border-transparent text-[var(--accent-silver-muted)]"
 							}`}
 						>
 							{item.label}
