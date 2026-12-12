@@ -69,7 +69,7 @@ function HistogramTooltip({ active, payload, metric }: HistogramTooltipProps) {
 				</div>
 				<div className="flex items-center justify-between gap-4">
 					<dt className="text-[var(--accent-silver-muted)]">Metric</dt>
-					<dd className="text-[#FFD21E]">
+					<dd className="text-[var(--accent-gold)]">
 						{metric === "ttft" ? "TTFT" : "Total Latency"}
 					</dd>
 				</div>
@@ -203,7 +203,7 @@ export function InferenceLatencyHistogram({
 							onClick={() => setMetric("total")}
 							className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
 								metric === "total"
-									? "bg-[#1A1610] text-[var(--accent-gold)] border border-[var(--accent-gold-rich)]/55"
+									? "bg-[var(--surface-active)] text-[var(--accent-gold)] border border-[var(--accent-gold-rich)]/55"
 									: "text-[var(--accent-silver-muted)] hover:text-[var(--accent-silver)] border border-transparent"
 							}`}
 						>
@@ -216,7 +216,7 @@ export function InferenceLatencyHistogram({
 							onClick={() => setMetric("ttft")}
 							className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
 								metric === "ttft"
-									? "bg-[#1A1610] text-[var(--accent-silver)] border border-[var(--accent-silver)]/55"
+									? "bg-[var(--surface-active)] text-[var(--accent-silver-brighter)] border border-[var(--accent-silver)]/55"
 									: "text-[var(--accent-silver-muted)] hover:text-[var(--accent-silver)] border border-transparent"
 							}`}
 						>
@@ -270,7 +270,7 @@ export function InferenceLatencyHistogram({
 					<p className="text-[11px] text-[var(--accent-silver-muted)]">
 						p99 / Peak Outlier
 					</p>
-					<p className="mt-1 text-lg font-bold font-mono tabular-nums text-[#FFD21E]">
+					<p className="mt-1 text-lg font-bold font-mono tabular-nums text-[var(--accent-gold)]">
 						{stats.p99Ms} ms
 					</p>
 				</div>
@@ -478,7 +478,7 @@ export function InferenceLatencyHistogram({
 				<div className="lg:col-span-5 surface-clover-secondary border rounded-xl p-4 flex flex-col justify-between gap-3">
 					<div className="space-y-1.5">
 						<div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--accent-gold)]">
-							<BookOpen className="w-3.5 h-3.5 text-[#FFD21E]" aria-hidden="true" />
+							<BookOpen className="w-3.5 h-3.5 text-[var(--accent-gold)]" aria-hidden="true" />
 							<span>Hugging Face Docs · Tail-Latency Playbook</span>
 						</div>
 						<p className="text-xs text-[var(--accent-silver-muted)] leading-relaxed">
@@ -493,7 +493,7 @@ export function InferenceLatencyHistogram({
 							href={HF_BRAND_REFERENCE.docsUrl}
 							target="_blank"
 							rel="noreferrer"
-							className="inline-flex items-center gap-1 font-medium text-[#FFD21E] hover:text-[var(--accent-gold)] transition-colors"
+							className="inline-flex items-center gap-1 font-medium text-[var(--accent-gold)] hover:text-[var(--accent-silver-brighter)] transition-colors"
 						>
 							<span>Hugging Face Docs</span>
 							<ExternalLink className="w-3 h-3" aria-hidden="true" />

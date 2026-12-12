@@ -1503,8 +1503,15 @@ export type PipelineHealthPulseMode =
 export interface PipelineHealthPulseSpec {
 	mode: PipelineHealthPulseMode;
 	tone: "gold" | "copper" | "silver";
+	isActiveSync: boolean;
 	ringAnimationClass: string;
+	echoRingAnimationClass: string;
+	outerWaveAnimationClass: string;
 	coreAnimationClass: string;
+	haloClass: string;
+	syncShellClass: string;
+	syncSheenClass: string;
+	syncTrackClass: string;
 	compactLabel: string;
 	shouldPulseRing: boolean;
 }
@@ -1513,13 +1520,25 @@ export function getPipelineHealthPulseSpec(input: {
 	status: PipelineSyncStatus;
 	stabilityTier: PipelineStabilityTier;
 	resyncing?: boolean;
+	prefersReducedMotion?: boolean;
 }): PipelineHealthPulseSpec {
+	const reduced = input.prefersReducedMotion === true;
+
 	if (input.resyncing || input.status === "reconnecting") {
 		return {
 			mode: "syncing",
 			tone: "copper",
+			isActiveSync: true,
 			ringAnimationClass: "pipeline-pulse-ring-syncing",
+			echoRingAnimationClass: "pipeline-pulse-echo-syncing",
+			outerWaveAnimationClass: reduced ? "" : "pipeline-pulse-wave-syncing",
 			coreAnimationClass: "pipeline-pulse-core-syncing",
+			haloClass: "pipeline-pulse-halo-syncing",
+			syncShellClass: reduced
+				? "pipeline-sync-shell pipeline-sync-shell-static"
+				: "pipeline-sync-shell",
+			syncSheenClass: reduced ? "" : "pipeline-sync-sheen",
+			syncTrackClass: reduced ? "" : "pipeline-sync-track",
 			compactLabel: input.resyncing ? "Syncing" : "Reconnecting",
 			shouldPulseRing: true,
 		};
@@ -1529,8 +1548,15 @@ export function getPipelineHealthPulseSpec(input: {
 		return {
 			mode: "offline",
 			tone: "silver",
+			isActiveSync: false,
 			ringAnimationClass: "",
+			echoRingAnimationClass: "",
+			outerWaveAnimationClass: "",
 			coreAnimationClass: "pipeline-pulse-core-offline",
+			haloClass: "",
+			syncShellClass: "",
+			syncSheenClass: "",
+			syncTrackClass: "",
 			compactLabel: "Offline",
 			shouldPulseRing: false,
 		};
@@ -1540,8 +1566,15 @@ export function getPipelineHealthPulseSpec(input: {
 		return {
 			mode: "critical",
 			tone: "copper",
+			isActiveSync: false,
 			ringAnimationClass: "pipeline-pulse-ring-critical",
+			echoRingAnimationClass: "pipeline-pulse-echo-critical",
+			outerWaveAnimationClass: "",
 			coreAnimationClass: "pipeline-pulse-core-critical",
+			haloClass: "pipeline-pulse-halo-critical",
+			syncShellClass: "",
+			syncSheenClass: "",
+			syncTrackClass: "",
 			compactLabel: "Critical",
 			shouldPulseRing: true,
 		};
@@ -1551,8 +1584,15 @@ export function getPipelineHealthPulseSpec(input: {
 		return {
 			mode: "warning",
 			tone: "gold",
+			isActiveSync: false,
 			ringAnimationClass: "pipeline-pulse-ring-warning",
+			echoRingAnimationClass: "pipeline-pulse-echo-warning",
+			outerWaveAnimationClass: "",
 			coreAnimationClass: "pipeline-pulse-core-warning",
+			haloClass: "pipeline-pulse-halo-warning",
+			syncShellClass: "",
+			syncSheenClass: "",
+			syncTrackClass: "",
 			compactLabel: "Elevated",
 			shouldPulseRing: true,
 		};
@@ -1561,10 +1601,144 @@ export function getPipelineHealthPulseSpec(input: {
 	return {
 		mode: "healthy",
 		tone: "gold",
+		isActiveSync: false,
 		ringAnimationClass: "pipeline-pulse-ring-healthy",
+		echoRingAnimationClass: "pipeline-pulse-echo-healthy",
+		outerWaveAnimationClass: "",
 		coreAnimationClass: "pipeline-pulse-core-healthy",
+		haloClass: "pipeline-pulse-halo-healthy",
+		syncShellClass: "",
+		syncSheenClass: "",
+		syncTrackClass: "",
 		compactLabel: "Synced",
 		shouldPulseRing: true,
+	};
+}
+
+export type PipelineLiveGlowIntensity = "none" | "subtle" | "active" | "urgent";
+
+export interface PipelineLiveTelemetryMicroSpec {
+	isLiveActive: boolean;
+	streamState: TelemetryStreamStatus;
+	microLabel: "LIVE" | "SYNC" | "RETRY" | null;
+	statusDetail: string;
+	glowIntensity: PipelineLiveGlowIntensity;
+	shellGlowClass: string;
+	sheenClass: string;
+	beaconAuraClass: string;
+	microDotClass: string;
+	barAnimationClass: string;
+	a11yLiveSummary: string;
+}
+
+export function getPipelineLiveTelemetryMicroSpec(input: {
+	liveStreamEnabled?: boolean;
+	liveStreamStatus?: TelemetryStreamStatus;
+	status: PipelineSyncStatus;
+	stabilityTier: PipelineStabilityTier;
+	resyncing?: boolean;
+	prefersReducedMotion?: boolean;
+}): PipelineLiveTelemetryMicroSpec {
+	const {
+		liveStreamEnabled = false,
+		liveStreamStatus = "paused",
+		status,
+		stabilityTier,
+		resyncing = false,
+		prefersReducedMotion = false,
+	} = input;
+
+	if (!liveStreamEnabled || liveStreamStatus === "paused" || status === "offline") {
+		return {
+			isLiveActive: false,
+			streamState: "paused",
+			microLabel: null,
+			statusDetail: status === "offline" ? "Offline · stream paused" : "Stream paused",
+			glowIntensity: "none",
+			shellGlowClass: "",
+			sheenClass: "",
+			beaconAuraClass: "",
+			microDotClass: "",
+			barAnimationClass: "",
+			a11yLiveSummary: "",
+		};
+	}
+
+	const isUrgent =
+		liveStreamStatus === "reconnecting" ||
+		status === "reconnecting" ||
+		resyncing ||
+		stabilityTier === "critical";
+	const isConnecting = !isUrgent && liveStreamStatus === "connecting";
+
+	const glowIntensity: PipelineLiveGlowIntensity = isUrgent
+		? "urgent"
+		: isConnecting
+			? "subtle"
+			: "active";
+
+	const microLabel: "LIVE" | "SYNC" | "RETRY" =
+		liveStreamStatus === "reconnecting" || status === "reconnecting"
+			? "RETRY"
+			: resyncing || isConnecting
+				? "SYNC"
+				: "LIVE";
+
+	const statusDetail =
+		microLabel === "RETRY"
+			? "Reconnecting telemetry stream"
+			: microLabel === "SYNC"
+				? "Connecting live telemetry"
+				: "Live telemetry streaming";
+
+	const shellParts = [
+		"pipeline-live-shell",
+		isUrgent
+			? "pipeline-live-shell-urgent"
+			: isConnecting
+				? "pipeline-live-shell-connecting"
+				: "pipeline-live-shell-active",
+	];
+	if (prefersReducedMotion) {
+		shellParts.push("pipeline-live-shell-static");
+	}
+
+	const sheenClass = prefersReducedMotion
+		? ""
+		: isUrgent
+			? "pipeline-live-sheen-urgent"
+			: "pipeline-live-sheen-active";
+
+	const beaconAuraClass = isUrgent
+		? "pipeline-beacon-live-aura-urgent"
+		: "pipeline-beacon-live-aura-active";
+
+	const microDotClass = isUrgent
+		? "pipeline-micro-dot-urgent"
+		: isConnecting
+			? "pipeline-micro-dot-connecting"
+			: "pipeline-micro-dot-live";
+
+	const barAnimationClass = prefersReducedMotion
+		? ""
+		: isUrgent
+			? "pipeline-live-bar-urgent"
+			: isConnecting
+				? "pipeline-live-bar-connecting"
+				: "pipeline-live-bar-active";
+
+	return {
+		isLiveActive: true,
+		streamState: liveStreamStatus,
+		microLabel,
+		statusDetail,
+		glowIntensity,
+		shellGlowClass: shellParts.join(" "),
+		sheenClass,
+		beaconAuraClass,
+		microDotClass,
+		barAnimationClass,
+		a11yLiveSummary: statusDetail,
 	};
 }
 

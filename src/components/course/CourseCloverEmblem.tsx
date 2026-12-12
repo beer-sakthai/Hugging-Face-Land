@@ -101,7 +101,7 @@ export function CourseCloverEmblem({ courseId }: CourseCloverEmblemProps) {
 							points="20,13 26,20 20,27 14,20"
 							fill="var(--accent-clover)"
 						/>
-						<circle cx="20" cy="20" r="1.8" fill="#0B0B0A" />
+						<circle cx="20" cy="20" r="1.8" fill="var(--surface-obsidian)" />
 					</>
 				);
 			case "diffusion-course":
@@ -277,7 +277,7 @@ export function CourseCloverEmblem({ courseId }: CourseCloverEmblemProps) {
 
 	return (
 		<div
-			className="clover-emblem-well w-10 h-10 rounded-xl bg-[#080807] border border-[var(--border-clover-strong)] flex items-center justify-center shrink-0"
+			className="clover-emblem-well w-10 h-10 rounded-none bg-[var(--surface-control)] border border-[var(--border-clover-strong)] flex items-center justify-center shrink-0"
 			aria-hidden="true"
 		>
 			<svg viewBox="0 0 40 40" className="w-8 h-8" fill="none">
