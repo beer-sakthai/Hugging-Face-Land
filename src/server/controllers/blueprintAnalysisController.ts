@@ -1,5 +1,3 @@
-import assert from "node:assert/strict";
-import vm from "node:vm";
 import express from "express";
 import { z } from "zod";
 import {
@@ -22,7 +20,6 @@ import {
 	type BlueprintArtifactLanguage,
 	type BlueprintAutoFixResponse,
 	type BlueprintSuiteExecutionResult,
-	type BlueprintTestCaseResult,
 	type RawBlueprintAiAnalysis,
 	type RawSuggestedScenario,
 	type SuggestScenariosResponse,
@@ -102,118 +99,6 @@ interface RawAutoFixPayload {
 interface RawSuggestScenariosPayload {
 	scenarios?: RawSuggestedScenario[];
 	summary?: string;
-}
-
-/**
- * Safely executes self-contained `node:test` suites (suites without relative module imports)
- * inside a locked-down `node:vm` context with real `node:assert/strict` assertions.
- */
-function tryRunSandboxedNodeTestSuite(suite: {
-	taskId: string;
-	taskTitle: string;
-	sourcePath: string;
-	testPath: string;
-	framework: "pytest" | "node:test";
-	content: string;
-}): BlueprintSuiteExecutionResult | null {
-	if (suite.framework !== "node:test") return null;
-	// Skip sandbox execution if suite imports local relative source modules that aren't on disk
-	if (/import\s+[\s\S]*?\s+from\s+["']\.\/[^"']+["']/.test(suite.content)) {
-		return null;
-	}
-	// Strip standard node:test / node:assert ESM imports for sandbox harness execution
-	const runnableCode = suite.content
-		.replace(/^\s*import\s+test\s+from\s+["']node:test["'];?\s*$/gm, "")
-		.replace(/^\s*import\s+assert\s+from\s+["']node:assert\/strict["'];?\s*$/gm, "")
-		.trim();
-
-	// Disallow any remaining import/require statements for strict isolation
-	if (/\b(import\s+|require\s*\(|process\.|fs\.|child_process)\b/.test(runnableCode)) {
-		return null;
-	}
-
-	const registered: Array<{ name: string; fn: () => void }> = [];
-	const sandbox = vm.createContext({
-		assert,
-		test: (name: string, fn: () => void) => {
-			if (typeof name === "string" && typeof fn === "function") {
-				registered.push({ name, fn });
-			}
-		},
-		it: (name: string, fn: () => void) => {
-			if (typeof name === "string" && typeof fn === "function") {
-				registered.push({ name, fn });
-			}
-		},
-	});
-
-	try {
-		vm.runInContext(runnableCode, sandbox, { timeout: 250 });
-	} catch (err) {
-		const msg = err instanceof Error ? err.message : "Failed to load suite in sandbox.";
-		return {
-			taskId: suite.taskId,
-			taskTitle: suite.taskTitle,
-			sourcePath: suite.sourcePath,
-			testPath: suite.testPath,
-			framework: suite.framework,
-			verified: true,
-			passed: 0,
-			failed: 1,
-			total: 1,
-			durationMs: 1,
-			cases: [
-				{
-					name: `${suite.testPath}::load`,
-					status: "failed",
-					durationMs: 1,
-					error: msg,
-				},
-			],
-		};
-	}
-
-	if (registered.length === 0) return null;
-
-	const cases: BlueprintTestCaseResult[] = registered.map((item) => {
-		const t0 = Date.now();
-		try {
-			item.fn();
-			return {
-				name: item.name,
-				status: "passed",
-				durationMs: Math.max(1, Date.now() - t0),
-			};
-		} catch (err) {
-			return {
-				name: item.name,
-				status: "failed",
-				durationMs: Math.max(1, Date.now() - t0),
-				error: err instanceof Error ? err.message : String(err),
-			};
-		}
-	});
-
-	const passed = cases.filter((c) => c.status === "passed").length;
-	const failed = cases.length - passed;
-	const durationMs = Math.max(
-		1,
-		cases.reduce((acc, c) => acc + c.durationMs, 0),
-	);
-
-	return {
-		taskId: suite.taskId,
-		taskTitle: suite.taskTitle,
-		sourcePath: suite.sourcePath,
-		testPath: suite.testPath,
-		framework: suite.framework,
-		verified: true,
-		passed,
-		failed,
-		total: cases.length,
-		durationMs,
-		cases,
-	};
 }
 
 export interface BlueprintAnalysisRouterOptions {
@@ -453,10 +338,6 @@ export function createBlueprintAnalysisRouter(
 
 		const results: BlueprintSuiteExecutionResult[] = parsed.data.suites.map(
 			(suite) => {
-				const sandboxed = tryRunSandboxedNodeTestSuite(suite);
-				if (sandboxed) {
-					return sandboxed;
-				}
 				return verifyBlueprintTestSuite({
 					taskId: suite.taskId,
 					taskTitle: suite.taskTitle,
