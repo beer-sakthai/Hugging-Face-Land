@@ -20,9 +20,9 @@ interface PipelineSandboxLabProps {
 }
 
 const ENTITY_STYLES: Record<string, string> = {
-	PER: "bg-[#1C1A10] text-[var(--accent-gold)] border-[var(--accent-gold-rich)]/50",
-	ORG: "bg-[#0F2418] text-[var(--accent-clover)] border-[var(--accent-clover)]/50",
-	LOC: "bg-[#221510] text-[var(--accent-copper)] border-[var(--accent-copper)]/50",
+	PER: "bg-[var(--surface-control)] text-[var(--accent-gold)] border-[var(--accent-gold-rich)]/50",
+	ORG: "bg-[var(--surface-control)] text-[var(--accent-clover)] border-[var(--accent-clover)]/50",
+	LOC: "bg-[var(--surface-control)] text-[var(--accent-copper)] border-[var(--accent-copper)]/50",
 	MISC: "bg-[var(--surface-clover-dark)] text-[var(--accent-silver)] border-[var(--border-clover)]",
 };
 
@@ -179,7 +179,7 @@ export function PipelineSandboxLab({
 									onClick={() => handleSwitchTask(preset.task)}
 									className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-gold)] ${
 										active
-											? "bg-[#1A1610] text-[var(--accent-gold)] border border-[var(--accent-gold-rich)]/50"
+											? "bg-[var(--surface-active)] text-[var(--accent-gold)] border border-[var(--accent-gold-rich)]/50"
 											: "text-[var(--accent-silver-muted)] hover:bg-[var(--surface-clover-hover)] hover:text-[var(--accent-silver)] border border-transparent"
 									}`}
 								>
@@ -193,14 +193,14 @@ export function PipelineSandboxLab({
 				<div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 					{/* Left: Input Controls */}
 					<div className="lg:col-span-6 space-y-4">
-						<p className="text-xs text-[#B4BAC4] leading-relaxed">
+						<p className="text-xs text-[var(--accent-silver)] leading-relaxed">
 							{activePreset.description}
 						</p>
 
 						<div>
 							<label
 								htmlFor="pipeline-input"
-								className="block text-xs font-medium text-[#D4D8DF] mb-1.5"
+								className="block text-xs font-medium text-[var(--accent-silver)] mb-1.5"
 							>
 								Input text
 							</label>
@@ -209,7 +209,7 @@ export function PipelineSandboxLab({
 								rows={4}
 								value={inputText}
 								onChange={(e) => setInputText(e.target.value)}
-								className="w-full rounded-xl border border-[#32312C] bg-[#0F0F0D] px-3 py-2 text-sm text-[#ECEEF2] focus:border-[#D4AF37] focus:outline-none"
+								className="w-full rounded-xl border border-[var(--border-clover)] bg-[var(--surface-control)] px-3 py-2 text-sm text-[var(--accent-silver-brighter)] focus:border-[var(--accent-gold)] focus:outline-none"
 							/>
 						</div>
 
@@ -217,7 +217,7 @@ export function PipelineSandboxLab({
 							<div>
 								<label
 									htmlFor="pipeline-labels"
-									className="block text-xs font-medium text-[#D4D8DF] mb-1.5"
+									className="block text-xs font-medium text-[var(--accent-silver)] mb-1.5"
 								>
 									Candidate labels (comma-separated)
 								</label>
@@ -226,7 +226,7 @@ export function PipelineSandboxLab({
 									type="text"
 									value={candidateLabels}
 									onChange={(e) => setCandidateLabels(e.target.value)}
-									className="w-full rounded-xl border border-[#32312C] bg-[#0F0F0D] px-3 py-2 text-sm text-[#ECEEF2] focus:border-[#D4AF37] focus:outline-none"
+									className="w-full rounded-xl border border-[var(--border-clover)] bg-[var(--surface-control)] px-3 py-2 text-sm text-[var(--accent-silver-brighter)] focus:border-[var(--accent-gold)] focus:outline-none"
 								/>
 							</div>
 						)}
@@ -241,27 +241,27 @@ export function PipelineSandboxLab({
 								<Play className="w-3.5 h-3.5" aria-hidden="true" />
 								{running ? "Running..." : "Run pipeline()"}
 							</button>
-							<span className="text-xs text-[#9CA2AD] font-mono tabular-nums">
+							<span className="text-xs text-[var(--accent-silver-muted)] font-mono tabular-nums">
 								Architecture: {activePreset.architecture} · {result.latencyMs}{" "}
 								ms
 							</span>
 						</div>
 
 						{/* Runnable Python snippet */}
-						<div className="border border-[#262522] rounded-xl overflow-hidden bg-[#0A0A09] text-[#E8EAEE]">
-							<div className="flex items-center justify-between px-3.5 py-2 border-b border-[#22211D] text-xs text-[#9CA2AD]">
-								<span className="font-mono text-[#D48862]">
+						<div className="border border-[var(--border-clover-strong)] rounded-xl overflow-hidden bg-[var(--surface-control)] text-[var(--accent-silver-brighter)]">
+							<div className="flex items-center justify-between px-3.5 py-2 border-b border-[var(--border-clover)] text-xs text-[var(--accent-silver-muted)]">
+								<span className="font-mono text-[var(--accent-copper)]">
 									python · transformers
 								</span>
 								<button
 									type="button"
 									onClick={handleCopyCode}
-									className="inline-flex items-center gap-1 text-[#C8CDD6] hover:text-[#E5C98B] cursor-pointer"
+									className="inline-flex items-center gap-1 text-[var(--accent-silver)] hover:text-[var(--accent-gold)] cursor-pointer"
 								>
 									{copied ? (
 										<>
-											<Check className="w-3.5 h-3.5 text-[#D4AF37]" />
-											<span className="text-[#D4AF37]">Copied</span>
+											<Check className="w-3.5 h-3.5 text-[var(--accent-gold)]" />
+											<span className="text-[var(--accent-gold)]">Copied</span>
 										</>
 									) : (
 										<>
@@ -271,7 +271,7 @@ export function PipelineSandboxLab({
 									)}
 								</button>
 							</div>
-							<pre className="p-3.5 text-xs font-mono leading-relaxed whitespace-pre-wrap break-words text-[#E8EAEE]">
+							<pre className="p-3.5 text-xs font-mono leading-relaxed whitespace-pre-wrap break-words text-[var(--accent-silver-brighter)]">
 								<code>{result.pythonSnippet}</code>
 							</pre>
 						</div>
@@ -284,7 +284,7 @@ export function PipelineSandboxLab({
 								<span className="text-xs font-semibold text-[var(--accent-gold)]">
 									Model Output
 								</span>
-								<span className="text-xs font-mono tabular-nums text-[#8E95A1]">
+								<span className="text-xs font-mono tabular-nums text-[var(--accent-silver-muted)]">
 									{result.latencyMs} ms · deterministic sim
 								</span>
 							</div>
@@ -294,16 +294,16 @@ export function PipelineSandboxLab({
 									{result.bars.map((bar) => (
 										<div key={bar.label} className="space-y-1">
 											<div className="flex items-center justify-between text-xs">
-												<span className="font-medium text-[#ECEEF2] font-mono">
+												<span className="font-medium text-[var(--accent-silver-brighter)] font-mono">
 													{bar.label}
 												</span>
-												<span className="font-mono tabular-nums text-[#D4AF37]">
+												<span className="font-mono tabular-nums text-[var(--accent-gold)]">
 													{(bar.score * 100).toFixed(2)}%
 												</span>
 											</div>
-											<div className="h-2.5 w-full bg-[#22221F] rounded-full overflow-hidden">
+											<div className="h-2.5 w-full bg-[var(--surface-clover-elevated)] rounded-full overflow-hidden">
 												<div
-													className="h-full bg-[#D4AF37] rounded-full transition-all duration-200"
+													className="h-full bg-[var(--accent-gold)] rounded-full transition-all duration-200"
 													style={{
 														width: `${Math.max(2, Math.round(bar.score * 100))}%`,
 													}}
@@ -317,12 +317,12 @@ export function PipelineSandboxLab({
 							{result.generatedText && (
 								<div
 									data-testid="pipeline-generated"
-									className="p-4 rounded-xl bg-[#0A0A09] border border-[#24231F] text-sm text-[#D4D8DF] leading-relaxed"
+									className="p-4 rounded-xl bg-[var(--surface-control)] border border-[var(--border-clover)] text-sm text-[var(--accent-silver)] leading-relaxed"
 								>
-									<span className="font-semibold text-[#ECEEF2]">
+									<span className="font-semibold text-[var(--accent-silver-brighter)]">
 										{inputText.trim()}
 									</span>
-									<span className="text-[#E5C98B]">
+									<span className="text-[var(--accent-gold)]">
 										{result.generatedText.slice(inputText.trim().length)}
 									</span>
 								</div>
@@ -331,7 +331,7 @@ export function PipelineSandboxLab({
 							{result.summaryText && (
 								<div
 									data-testid="pipeline-summary"
-									className="p-4 rounded-xl bg-[#0A0A09] border border-[#24231F] text-sm text-[#D4D8DF] leading-relaxed"
+									className="p-4 rounded-xl bg-[var(--surface-control)] border border-[var(--border-clover)] text-sm text-[var(--accent-silver)] leading-relaxed"
 								>
 									{result.summaryText}
 								</div>
@@ -340,7 +340,7 @@ export function PipelineSandboxLab({
 							{result.entities && (
 								<div className="space-y-3" data-testid="pipeline-entities">
 									{result.entities.length === 0 ? (
-										<p className="text-xs text-[#9CA2AD]">
+										<p className="text-xs text-[var(--accent-silver-muted)]">
 											No named entities detected. Try including a person,
 											organization, or city name (e.g., Sylvain, Hugging Face,
 											Brooklyn).
@@ -370,7 +370,7 @@ export function PipelineSandboxLab({
 								</div>
 							)}
 
-							<p className="text-xs text-[#9CA2AD] pt-2 border-t border-[#24231F]">
+							<p className="text-xs text-[var(--accent-silver-muted)] pt-2 border-t border-[var(--border-clover)]">
 								{result.note}
 							</p>
 						</div>
@@ -378,29 +378,29 @@ export function PipelineSandboxLab({
 						{/* Persisted Recent Runs */}
 						<div className="surface-clover-secondary border rounded-xl p-4">
 							<div className="flex items-center justify-between mb-3">
-								<h4 className="text-xs font-semibold text-[#ECEEF2]">
+								<h4 className="text-xs font-semibold text-[var(--accent-silver-brighter)]">
 									Recent Pipeline Runs
 								</h4>
-								<span className="text-xs font-mono tabular-nums text-[#8E95A1]">
+								<span className="text-xs font-mono tabular-nums text-[var(--accent-silver-muted)]">
 									{pipelineRuns.length} recorded
 								</span>
 							</div>
-							<div className="divide-y divide-[#22211D]">
+							<div className="divide-y divide-[var(--border-clover)]">
 								{pipelineRuns.slice(0, 4).map((run) => (
 									<div
 										key={run.id}
 										className="py-2 flex items-center justify-between gap-3 text-xs"
 									>
 										<div className="min-w-0">
-											<p className="font-medium text-[#ECEEF2] truncate">
+											<p className="font-medium text-[var(--accent-silver-brighter)] truncate">
 												{run.task} ·{" "}
-												<span className="text-[#D4AF37]">{run.topResult}</span>
+												<span className="text-[var(--accent-gold)]">{run.topResult}</span>
 											</p>
-											<p className="text-[#9CA2AD] truncate">
+											<p className="text-[var(--accent-silver-muted)] truncate">
 												{run.inputPreview}
 											</p>
 										</div>
-										<span className="font-mono tabular-nums text-[#D48862] shrink-0">
+										<span className="font-mono tabular-nums text-[var(--accent-copper)] shrink-0">
 											{run.latencyMs} ms
 										</span>
 									</div>

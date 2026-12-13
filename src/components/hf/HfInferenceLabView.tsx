@@ -1,5 +1,13 @@
 import { useMemo, useRef, useState } from "react";
-import { Play, RefreshCw, SlidersHorizontal, Sparkles, Square } from "lucide-react";
+import {
+	Check,
+	Copy,
+	Play,
+	RefreshCw,
+	SlidersHorizontal,
+	Sparkles,
+	Square,
+} from "lucide-react";
 import {
 	getRecommendedAssetsForModality,
 	runClientSidePromptAnalysis,
@@ -69,6 +77,7 @@ export function HfInferenceLabView({
 		useState<ServingModeFilter>("all");
 
 	const [output, setOutput] = useState("");
+	const [copiedOutput, setCopiedOutput] = useState(false);
 	const [streaming, setStreaming] = useState(false);
 	const [errorMsg, setErrorMsg] = useState<string | null>(null);
 	const [healthResult, setHealthResult] = useState<{
@@ -129,6 +138,17 @@ export function HfInferenceLabView({
 		() => runClientSidePromptAnalysis(prompt),
 		[prompt],
 	);
+
+	const handleCopyOutput = async () => {
+		if (!output) return;
+		try {
+			await navigator.clipboard.writeText(output);
+			setCopiedOutput(true);
+			setTimeout(() => setCopiedOutput(false), 1800);
+		} catch {
+			// Ignore clipboard permission errors in restricted contexts
+		}
+	};
 
 	const handleCheckHealth = async () => {
 		setCheckingHealth(true);
@@ -357,85 +377,88 @@ export function HfInferenceLabView({
 	const latestRun = inferenceRuns[0];
 
 	return (
-		<div className="space-y-6">
-			{/* Header + Serving Mode Switcher */}
-			<div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
-				<div>
-					<h1 className="text-2xl font-bold tracking-tight text-slate-950">
-						Test Models &amp; Speed Lab
-					</h1>
-					<p className="mt-1 text-sm text-slate-600">
-						Try out live streaming replies, switch hosting options, and see how
-						fast your model answers—with zero API key required in free sandbox
-						mode.
-					</p>
-				</div>
+		<div className="space-y-6" data-testid="hf-inference-lab-view">
+			{/* Dimensional Hero Header + Serving Mode Switcher */}
+			<section className="dimension-hero rounded-2xl border border-[var(--border-clover)] bg-[var(--surface-clover-secondary)] p-6 space-y-5">
+				<div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+					<div>
+						<h1 className="font-editorial text-2xl sm:text-3xl font-bold tracking-tight text-[var(--accent-silver-brighter)]">
+							Test Models &amp; Speed Lab
+						</h1>
+						<p className="mt-1.5 text-sm text-[var(--accent-silver)] max-w-2xl">
+							Try out live streaming replies, switch hosting options, and see how
+							fast your model answers—with zero API key required in free sandbox
+							mode.
+						</p>
+					</div>
 
-				<div
-					role="group"
-					aria-label="Serving mode switcher"
-					className="inline-flex flex-wrap items-center gap-1 p-1 bg-slate-200/70 rounded-lg self-start lg:self-auto"
-				>
-					{SERVING_MODES.map((mode) => {
-						const active = servingMode === mode.id;
-						return (
-							<button
-								key={mode.id}
-								type="button"
-								onClick={() => void onChangeServingMode(mode.id)}
-								className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-									active
-										? "bg-white text-slate-950 shadow-xs"
-										: "text-slate-600 hover:text-slate-950"
-								}`}
-							>
-								{mode.label}
-							</button>
-						);
-					})}
-				</div>
-			</div>
-
-			{/* Connection & Mode Strip */}
-			<section className="bg-white border border-slate-200 rounded-xl px-5 py-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
-				<div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-600">
-					<span className="font-semibold text-slate-950">
-						Safe Server Connection
-					</span>
-					<span aria-hidden="true">·</span>
-					<span className="font-mono text-slate-700">
-						Model: {identity.baseModelId}
-					</span>
-					<span aria-hidden="true">·</span>
-					<span>
-						{hfTokenConfigured
-							? "Connected to live Hugging Face account"
-							: "Free built-in test mode is active (no API key needed)"}
-					</span>
-				</div>
-
-				<div className="flex items-center gap-3 shrink-0">
-					{healthResult && (
-						<span className="text-xs font-mono text-amber-800 whitespace-nowrap">
-							200 OK · {healthResult.servingMode}
-						</span>
-					)}
-					<button
-						type="button"
-						disabled={checkingHealth}
-						onClick={() => void handleCheckHealth()}
-						className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 hover:text-slate-950 border border-slate-300 bg-white hover:bg-slate-50 rounded-lg transition-colors whitespace-nowrap cursor-pointer"
+					<div
+						role="group"
+						aria-label="Serving mode switcher"
+						className="inline-flex flex-wrap items-center gap-1 p-1 bg-[var(--surface-control)] border border-[var(--border-silver)] rounded-xl self-start lg:self-auto"
 					>
-						<RefreshCw
-							className={`w-3.5 h-3.5 ${checkingHealth ? "animate-spin" : ""}`}
-							aria-hidden="true"
-						/>
-						<span>Check /api/hf/health</span>
-					</button>
+						{SERVING_MODES.map((mode) => {
+							const active = servingMode === mode.id;
+							return (
+								<button
+									key={mode.id}
+									type="button"
+									aria-pressed={active}
+									onClick={() => void onChangeServingMode(mode.id)}
+									className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-gold)] ${
+										active
+											? "bg-[var(--surface-active)] text-[var(--accent-gold)] font-semibold border border-[var(--accent-gold-rich)]/55"
+											: "border border-transparent text-[var(--accent-silver-muted)] hover:text-[var(--accent-silver-brighter)]"
+									}`}
+								>
+									{mode.label}
+								</button>
+							);
+						})}
+					</div>
+				</div>
+
+				{/* Connection & Mode Strip */}
+				<div className="pt-4 border-t border-[var(--border-silver)]/70 flex flex-col md:flex-row md:items-center justify-between gap-4">
+					<div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[var(--accent-silver-muted)]">
+						<span className="font-semibold text-[var(--accent-silver-brighter)]">
+							Safe Server Connection
+						</span>
+						<span aria-hidden="true">·</span>
+						<span className="font-mono text-[var(--accent-gold)]">
+							Model: {identity.baseModelId}
+						</span>
+						<span aria-hidden="true">·</span>
+						<span className="text-[var(--accent-silver)]">
+							{hfTokenConfigured
+								? "Connected to live Hugging Face account"
+								: "Free built-in test mode is active (no API key needed)"}
+						</span>
+					</div>
+
+					<div className="flex items-center gap-3 shrink-0">
+						{healthResult && (
+							<span className="text-xs font-mono font-medium text-[var(--accent-gold)] whitespace-nowrap">
+								200 OK · {healthResult.servingMode}
+							</span>
+						)}
+						<button
+							type="button"
+							disabled={checkingHealth}
+							onClick={() => void handleCheckHealth()}
+							className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[var(--accent-silver-brighter)] hover:text-[var(--accent-gold)] border border-[var(--border-silver)] bg-[var(--surface-control)] hover:border-[var(--accent-gold)] rounded-lg transition-colors whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-gold)]"
+						>
+							<RefreshCw
+								className={`w-3.5 h-3.5 ${checkingHealth ? "animate-spin" : ""}`}
+								aria-hidden="true"
+							/>
+							<span>Check /api/hf/health</span>
+						</button>
+					</div>
 				</div>
 			</section>
 
-			{/* Stitch Docs-Inspired Unified Serving Mode Filter (Syncs Trend Chart + Histogram) */}
+			{/* Unified Serving Mode Filter (Syncs Trend Chart + Histogram) */}
 			<ServingModeFilterBar
 				inferenceRuns={inferenceRuns}
 				modeFilter={telemetryModeFilter}
@@ -460,24 +483,23 @@ export function HfInferenceLabView({
 			<div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
 				<section
 					aria-label="Streaming inference workspace"
-					className="xl:col-span-7 bg-white border border-slate-200 rounded-xl overflow-hidden"
+					className="xl:col-span-7 surface-clover-secondary border rounded-2xl overflow-hidden"
 				>
-					<div className="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between gap-3">
+					<div className="px-5 py-3.5 border-b border-[var(--border-silver)]/70 flex items-center justify-between gap-3">
 						<div>
-							<h2 className="text-sm font-semibold text-slate-950">
+							<h2 className="text-sm font-semibold text-[var(--accent-silver-brighter)]">
 								Streaming SSE Playground
 							</h2>
-							<p className="text-xs text-slate-500 mt-0.5">
-								{
-									SERVING_MODES.find((m) => m.id === servingMode)?.detail
-								}
+							<p className="text-xs text-[var(--accent-silver-muted)] mt-0.5">
+								{SERVING_MODES.find((m) => m.id === servingMode)?.detail}
 							</p>
 						</div>
 
 						<button
 							type="button"
+							aria-expanded={showSettings}
 							onClick={() => setShowSettings((prev) => !prev)}
-							className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 hover:text-slate-950 border border-slate-300 bg-white rounded-lg transition-colors whitespace-nowrap cursor-pointer"
+							className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[var(--accent-silver-brighter)] hover:text-[var(--accent-gold)] border border-[var(--border-silver)] bg-[var(--surface-control)] hover:border-[var(--accent-gold)] rounded-lg transition-colors whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-gold)]"
 						>
 							<SlidersHorizontal className="w-3.5 h-3.5" aria-hidden="true" />
 							<span>{showSettings ? "Hide Parameters" : "Parameters"}</span>
@@ -486,16 +508,16 @@ export function HfInferenceLabView({
 
 					{/* Collapsible Parameters Drawer */}
 					{showSettings && (
-						<div className="px-5 py-4 border-b border-slate-200 bg-slate-50/70 grid grid-cols-1 sm:grid-cols-2 gap-4">
+						<div className="px-5 py-4 border-b border-[var(--border-silver)]/70 bg-[var(--surface-clover-dark)]/60 grid grid-cols-1 sm:grid-cols-2 gap-4">
 							<div>
 								<div className="flex items-center justify-between text-xs mb-1">
 									<label
 										htmlFor="inf-temp-range"
-										className="font-medium text-slate-600"
+										className="font-medium text-[var(--accent-silver-muted)]"
 									>
 										Temperature
 									</label>
-									<span className="font-mono tabular-nums text-slate-900">
+									<span className="font-mono tabular-nums text-[var(--accent-gold)]">
 										{temperature.toFixed(1)}
 									</span>
 								</div>
@@ -507,7 +529,7 @@ export function HfInferenceLabView({
 									step={0.1}
 									value={temperature}
 									onChange={(e) => setTemperature(Number(e.target.value))}
-									className="w-full accent-slate-950 cursor-pointer"
+									className="w-full accent-[var(--accent-gold)] cursor-pointer"
 								/>
 							</div>
 
@@ -515,11 +537,11 @@ export function HfInferenceLabView({
 								<div className="flex items-center justify-between text-xs mb-1">
 									<label
 										htmlFor="inf-tokens-range"
-										className="font-medium text-slate-600"
+										className="font-medium text-[var(--accent-silver-muted)]"
 									>
 										Max Tokens
 									</label>
-									<span className="font-mono tabular-nums text-slate-900">
+									<span className="font-mono tabular-nums text-[var(--accent-gold)]">
 										{maxTokens}
 									</span>
 								</div>
@@ -531,25 +553,28 @@ export function HfInferenceLabView({
 									step={32}
 									value={maxTokens}
 									onChange={(e) => setMaxTokens(Number(e.target.value))}
-									className="w-full accent-slate-950 cursor-pointer"
+									className="w-full accent-[var(--accent-gold)] cursor-pointer"
 								/>
 							</div>
 						</div>
 					)}
 
-					<form onSubmit={(e) => void handleRunInference(e)} className="p-5 space-y-4">
+					<form
+						onSubmit={(e) => void handleRunInference(e)}
+						className="p-5 space-y-4"
+					>
 						<div>
 							<div className="flex items-center justify-between mb-1.5">
 								<label
 									htmlFor="hf-inference-prompt"
-									className="text-xs font-medium text-slate-600"
+									className="text-xs font-medium text-[var(--accent-silver-muted)]"
 								>
 									Prompt Input
 								</label>
 								<button
 									type="button"
 									onClick={() => setPrompt(modalityRec.samplePrompt)}
-									className="text-xs font-medium text-amber-800 hover:text-amber-950 cursor-pointer"
+									className="text-xs font-medium text-[var(--accent-gold)] hover:text-[var(--accent-silver-brighter)] cursor-pointer"
 								>
 									Load Modality Sample
 								</button>
@@ -560,12 +585,15 @@ export function HfInferenceLabView({
 								value={prompt}
 								onChange={(e) => setPrompt(e.target.value)}
 								placeholder="Enter a prompt to stream through POST /api/hf/inference..."
-								className="w-full p-3 text-sm bg-white border border-slate-300 rounded-lg text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-600/20 focus:border-amber-600"
+								className="w-full p-3 text-sm bg-[var(--surface-control)] border border-[var(--border-silver)] rounded-lg text-[var(--accent-silver-brighter)] placeholder:text-[var(--accent-silver-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-gold)]/30 focus:border-[var(--accent-gold)]"
 							/>
 						</div>
 
 						{errorMsg && (
-							<p role="alert" className="text-xs font-medium text-red-700">
+							<p
+								role="alert"
+								className="text-xs font-medium text-[var(--accent-copper)]"
+							>
 								{errorMsg}
 							</p>
 						)}
@@ -575,7 +603,7 @@ export function HfInferenceLabView({
 								<button
 									type="submit"
 									disabled={streaming}
-									className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-slate-950 hover:bg-slate-800 rounded-lg transition-colors whitespace-nowrap cursor-pointer disabled:opacity-50"
+									className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-[var(--cta-ink)] bg-[var(--cta-bg)] hover:bg-[var(--cta-hover)] rounded-lg transition-colors whitespace-nowrap cursor-pointer disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-gold)]"
 								>
 									<Play className="w-3.5 h-3.5" aria-hidden="true" />
 									<span>{streaming ? "Streaming..." : "Stream Prediction"}</span>
@@ -585,7 +613,7 @@ export function HfInferenceLabView({
 									<button
 										type="button"
 										onClick={handleCancel}
-										className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-red-700 border border-red-200 bg-red-50 hover:bg-red-100 rounded-lg transition-colors whitespace-nowrap cursor-pointer"
+										className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-[var(--accent-copper)] border border-[var(--accent-copper)]/45 bg-[var(--surface-critical)] hover:opacity-90 rounded-lg transition-colors whitespace-nowrap cursor-pointer"
 									>
 										<Square className="w-3 h-3" aria-hidden="true" />
 										<span>Stop Stream</span>
@@ -594,34 +622,48 @@ export function HfInferenceLabView({
 							</div>
 
 							{output && !streaming && (
-								<button
-									type="button"
-									onClick={() => setOutput("")}
-									className="text-xs font-medium text-slate-500 hover:text-slate-900 cursor-pointer"
-								>
-									Clear Output
-								</button>
+								<div className="flex items-center gap-3">
+									<button
+										type="button"
+										onClick={() => void handleCopyOutput()}
+										className="inline-flex items-center gap-1 text-xs font-medium text-[var(--accent-gold)] hover:text-[var(--accent-silver-brighter)] cursor-pointer"
+									>
+										{copiedOutput ? (
+											<Check className="w-3.5 h-3.5" aria-hidden="true" />
+										) : (
+											<Copy className="w-3.5 h-3.5" aria-hidden="true" />
+										)}
+										<span>{copiedOutput ? "Copied" : "Copy"}</span>
+									</button>
+									<button
+										type="button"
+										onClick={() => setOutput("")}
+										className="text-xs font-medium text-[var(--accent-silver-muted)] hover:text-[var(--accent-silver-brighter)] cursor-pointer"
+									>
+										Clear Output
+									</button>
+								</div>
 							)}
 						</div>
 
 						{/* Output Frame */}
-						<div className="rounded-lg border border-slate-200 bg-slate-50/70 p-4 min-h-[190px]">
-							<div className="flex items-center justify-between text-xs text-slate-500 mb-2">
-								<span className="font-medium text-slate-700">
+						<div className="rounded-xl border border-[var(--border-silver)]/80 bg-[var(--surface-clover-dark)] p-4 min-h-[190px]">
+							<div className="flex items-center justify-between text-xs text-[var(--accent-silver-muted)] mb-2">
+								<span className="font-medium text-[var(--accent-silver-brighter)]">
 									Streamed Response
 								</span>
 								{latestRun && (
-									<span className="font-mono tabular-nums">
+									<span className="font-mono tabular-nums text-[var(--accent-gold)]">
 										TTFT {latestRun.ttftMs} ms · {latestRun.tokensPerSec} tok/s
 									</span>
 								)}
 							</div>
 							{output ? (
-								<div className="text-sm leading-6 text-slate-800 whitespace-pre-wrap">
+								<div className="text-sm leading-6 text-[var(--accent-silver)] whitespace-pre-wrap">
 									{output}
 								</div>
 							) : (
-								<p className="text-xs text-slate-500 py-8 text-center">
+								<p className="text-xs text-[var(--accent-silver-muted)] py-8 text-center">
 									Submit a prompt above to verify live Server-Sent Events
 									streaming and measure Time-to-First-Token.
 								</p>
@@ -634,36 +676,40 @@ export function HfInferenceLabView({
 				<div className="xl:col-span-5 space-y-6">
 					<section
 						aria-label="Client-side in-browser preprocessing"
-						className="bg-white border border-slate-200 rounded-xl p-5"
+						className="surface-clover-secondary border rounded-2xl p-5"
 					>
-						<h2 className="text-sm font-semibold text-slate-950">
+						<h2 className="text-sm font-semibold text-[var(--accent-silver-brighter)]">
 							Task 04 · In-Browser Client Preprocessing
 						</h2>
-						<p className="text-xs text-slate-500 mt-0.5">
+						<p className="text-xs text-[var(--accent-silver-muted)] mt-0.5">
 							Instant zero-cost browser-side prompt inspection before calling
 							the backend route
 						</p>
 
-						<dl className="mt-4 grid grid-cols-2 gap-3 pt-4 border-t border-slate-100 text-xs">
+						<dl className="mt-4 grid grid-cols-2 gap-3 pt-4 border-t border-[var(--border-silver)]/70 text-xs">
 							<div
 								tabIndex={0}
-								className="card-clover-interactive card-clover-light bg-slate-50/70 border border-slate-200/80 rounded-lg p-3 focus-visible:outline-none"
+								className="card-clover-interactive bg-[var(--surface-clover-dark)] border border-[var(--border-silver)]/70 rounded-xl p-3 focus-visible:outline-none"
 							>
-								<dt className="text-slate-500">Estimated Tokens</dt>
-								<dd className="mt-1 text-lg font-bold font-mono tabular-nums text-slate-950">
+								<dt className="text-[var(--accent-silver-muted)]">
+									Estimated Tokens
+								</dt>
+								<dd className="mt-1 text-lg font-bold font-mono tabular-nums text-[var(--accent-silver-brighter)]">
 									{clientAnalysis.estimatedTokens}
 								</dd>
 							</div>
 							<div
 								tabIndex={0}
-								className="card-clover-interactive card-clover-light bg-slate-50/70 border border-slate-200/80 rounded-lg p-3 focus-visible:outline-none"
+								className="card-clover-interactive bg-[var(--surface-clover-dark)] border border-[var(--border-silver)]/70 rounded-xl p-3 focus-visible:outline-none"
 							>
-								<dt className="text-slate-500">Local Guardrail</dt>
+								<dt className="text-[var(--accent-silver-muted)]">
+									Local Guardrail
+								</dt>
 								<dd
 									className={`mt-1 text-sm font-semibold ${
 										clientAnalysis.sanitizationStatus === "clean"
-											? "text-amber-800"
-											: "text-orange-800"
+											? "text-[var(--accent-gold)]"
+											: "text-[var(--accent-copper)]"
 									}`}
 								>
 									{clientAnalysis.sanitizationStatus === "clean"
@@ -673,19 +719,23 @@ export function HfInferenceLabView({
 							</div>
 							<div
 								tabIndex={0}
-								className="card-clover-interactive card-clover-light bg-slate-50/70 border border-slate-200/80 rounded-lg p-3 focus-visible:outline-none"
+								className="card-clover-interactive bg-[var(--surface-clover-dark)] border border-[var(--border-silver)]/70 rounded-xl p-3 focus-visible:outline-none"
 							>
-								<dt className="text-slate-500">Detected Topic</dt>
-								<dd className="mt-1 text-sm font-medium text-slate-900">
+								<dt className="text-[var(--accent-silver-muted)]">
+									Detected Topic
+								</dt>
+								<dd className="mt-1 text-sm font-medium text-[var(--accent-silver-brighter)]">
 									{clientAnalysis.detectedIntent}
 								</dd>
 							</div>
 							<div
 								tabIndex={0}
-								className="card-clover-interactive card-clover-light bg-slate-50/70 border border-slate-200/80 rounded-lg p-3 focus-visible:outline-none"
+								className="card-clover-interactive bg-[var(--surface-clover-dark)] border border-[var(--border-silver)]/70 rounded-xl p-3 focus-visible:outline-none"
 							>
-								<dt className="text-slate-500">Local Latency</dt>
-								<dd className="mt-1 text-sm font-mono tabular-nums text-slate-700">
+								<dt className="text-[var(--accent-silver-muted)]">
+									Local Latency
+								</dt>
+								<dd className="mt-1 text-sm font-mono tabular-nums text-[var(--accent-silver)]">
 									{clientAnalysis.latencyMs} ms
 								</dd>
 							</div>
@@ -694,13 +744,13 @@ export function HfInferenceLabView({
 
 					<section
 						aria-label="Recent inference latency measurements"
-						className="bg-white border border-slate-200 rounded-xl overflow-hidden"
+						className="surface-clover-secondary border rounded-2xl overflow-hidden"
 					>
-						<div className="px-5 py-3.5 border-b border-slate-200">
-							<h2 className="text-sm font-semibold text-slate-950">
+						<div className="px-5 py-3.5 border-b border-[var(--border-silver)]/70">
+							<h2 className="text-sm font-semibold text-[var(--accent-silver-brighter)]">
 								Measured Latency Log ({inferenceRuns.length})
 							</h2>
-							<p className="text-xs text-slate-500 mt-0.5">
+							<p className="text-xs text-[var(--accent-silver-muted)] mt-0.5">
 								Feeds directly into the Task 05 TTFT benchmark report
 							</p>
 						</div>
@@ -708,31 +758,34 @@ export function HfInferenceLabView({
 						<div className="overflow-x-auto">
 							<table className="w-full text-left border-collapse">
 								<thead>
-									<tr className="border-b border-slate-200 bg-slate-50/70 text-xs font-medium text-slate-500">
+									<tr className="border-b border-[var(--border-silver)]/70 bg-[var(--surface-clover-dark)]/60 text-xs font-medium text-[var(--accent-silver-muted)]">
 										<th className="py-2.5 px-4">Mode</th>
 										<th className="py-2.5 px-3 text-right">TTFT</th>
 										<th className="py-2.5 px-3 text-right">Total</th>
 										<th className="py-2.5 px-4 text-right">Speed</th>
 									</tr>
 								</thead>
-								<tbody className="divide-y divide-slate-100 text-xs">
+								<tbody className="divide-y divide-[var(--border-silver)]/50 text-xs">
 									{inferenceRuns.slice(0, 5).map((run) => (
-										<tr key={run.id} className="hover:bg-slate-50/60">
+										<tr
+											key={run.id}
+											className="hover:bg-[var(--surface-active)]/40 transition-colors"
+										>
 											<td className="py-2.5 px-4">
-												<p className="font-medium text-slate-900 truncate max-w-[160px]">
+												<p className="font-medium text-[var(--accent-silver-brighter)] truncate max-w-[160px]">
 													{run.servingMode}
 												</p>
-												<p className="text-slate-500 truncate max-w-[160px]">
+												<p className="text-[var(--accent-silver-muted)] truncate max-w-[160px]">
 													{run.promptPreview}
 												</p>
 											</td>
-											<td className="py-2.5 px-3 text-right font-mono tabular-nums text-slate-800 whitespace-nowrap">
+											<td className="py-2.5 px-3 text-right font-mono tabular-nums text-[var(--accent-silver)] whitespace-nowrap">
 												{run.ttftMs} ms
 											</td>
-											<td className="py-2.5 px-3 text-right font-mono tabular-nums text-slate-600 whitespace-nowrap">
+											<td className="py-2.5 px-3 text-right font-mono tabular-nums text-[var(--accent-silver-muted)] whitespace-nowrap">
 												{run.totalLatencyMs} ms
 											</td>
-											<td className="py-2.5 px-4 text-right font-mono tabular-nums text-amber-800 whitespace-nowrap">
+											<td className="py-2.5 px-4 text-right font-mono tabular-nums font-semibold text-[var(--accent-gold)] whitespace-nowrap">
 												{run.tokensPerSec} t/s
 											</td>
 										</tr>
@@ -747,23 +800,23 @@ export function HfInferenceLabView({
 			{/* Live Free-Tier Side-by-Side Gemini Prompt & Latency Compare Lab */}
 			<section
 				aria-label="Free-tier Gemini side-by-side streaming comparison"
-				className="bg-white border border-slate-200 rounded-xl overflow-hidden"
+				className="surface-clover-secondary border rounded-2xl overflow-hidden"
 			>
-				<div className="px-5 py-4 border-b border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-3">
+				<div className="px-5 py-4 border-b border-[var(--border-silver)]/70 flex flex-col md:flex-row md:items-center justify-between gap-3">
 					<div>
 						<div className="flex flex-wrap items-center gap-2">
 							<Sparkles
-								className="w-4 h-4 text-amber-700 shrink-0"
+								className="w-4 h-4 text-[var(--accent-gold)] shrink-0"
 								aria-hidden="true"
 							/>
-							<h2 className="text-sm font-semibold text-slate-950">
+							<h2 className="text-sm font-semibold text-[var(--accent-silver-brighter)]">
 								Live Free-Tier Gemini Side-by-Side Latency Lab
 							</h2>
-							<span className="text-xs font-mono text-amber-800">
+							<span className="text-xs font-mono text-[var(--accent-gold)]">
 								POST /api/ai/compare-stream · Free Tier
 							</span>
 						</div>
-						<p className="text-xs text-slate-500 mt-0.5">
+						<p className="text-xs text-[var(--accent-silver-muted)] mt-0.5">
 							Stream the same prompt concurrently through Gemini 3.1 Flash-Lite
 							and Gemini 4 Flash to measure real TTFT, total latency, and
 							tokens/sec side-by-side.
@@ -773,7 +826,7 @@ export function HfInferenceLabView({
 					<button
 						type="button"
 						onClick={() => setComparePrompt(prompt)}
-						className="text-xs font-medium text-amber-800 hover:text-amber-950 whitespace-nowrap cursor-pointer self-start md:self-auto"
+						className="text-xs font-medium text-[var(--accent-gold)] hover:text-[var(--accent-silver-brighter)] whitespace-nowrap cursor-pointer self-start md:self-auto"
 					>
 						Copy Prompt from Lab Above
 					</button>
@@ -793,15 +846,15 @@ export function HfInferenceLabView({
 							value={comparePrompt}
 							onChange={(e) => setComparePrompt(e.target.value)}
 							placeholder="Enter a technical prompt to compare Gemini 3.1 Flash-Lite vs Gemini 4 Flash..."
-							className="flex-1 h-10 px-3 text-sm bg-white border border-slate-300 rounded-lg text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-600/20 focus:border-amber-600"
+							className="flex-1 h-10 px-3 text-sm bg-[var(--surface-control)] border border-[var(--border-silver)] rounded-lg text-[var(--accent-silver-brighter)] placeholder:text-[var(--accent-silver-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-gold)]/30 focus:border-[var(--accent-gold)]"
 						/>
 						<div className="flex items-center gap-2 shrink-0">
 							<button
 								type="submit"
 								disabled={comparing}
-								className="h-10 inline-flex items-center gap-1.5 px-4 text-xs font-semibold text-white bg-slate-950 hover:bg-slate-800 rounded-lg transition-colors whitespace-nowrap cursor-pointer disabled:opacity-50"
+								className="h-10 inline-flex items-center gap-1.5 px-4 text-xs font-semibold text-[var(--cta-ink)] bg-[var(--cta-bg)] hover:bg-[var(--cta-hover)] rounded-lg transition-colors whitespace-nowrap cursor-pointer disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-gold)]"
 							>
-								<Sparkles className="w-3.5 h-3.5 text-amber-400" aria-hidden="true" />
+								<Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
 								<span>
 									{comparing ? "Streaming Both..." : "Compare Free Models"}
 								</span>
@@ -810,7 +863,7 @@ export function HfInferenceLabView({
 								<button
 									type="button"
 									onClick={handleStopCompare}
-									className="h-10 inline-flex items-center gap-1.5 px-3 text-xs font-medium text-red-700 border border-red-200 bg-red-50 hover:bg-red-100 rounded-lg cursor-pointer whitespace-nowrap"
+									className="h-10 inline-flex items-center gap-1.5 px-3 text-xs font-medium text-[var(--accent-copper)] border border-[var(--accent-copper)]/45 bg-[var(--surface-critical)] hover:opacity-90 rounded-lg cursor-pointer whitespace-nowrap"
 								>
 									<Square className="w-3 h-3" aria-hidden="true" />
 									<span>Stop</span>
@@ -822,7 +875,7 @@ export function HfInferenceLabView({
 					{compareGlobalError && (
 						<div
 							role="alert"
-							className="p-3 rounded-lg border border-orange-300 bg-orange-50 text-xs font-medium text-orange-900"
+							className="p-3 rounded-lg border border-[var(--accent-copper)]/50 bg-[var(--surface-critical)] text-xs font-medium text-[var(--accent-copper)]"
 						>
 							{compareGlobalError}
 						</div>
@@ -834,31 +887,31 @@ export function HfInferenceLabView({
 							return (
 								<div
 									key={modelInfo.id}
-									className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 flex flex-col gap-3 min-h-[200px]"
+									className="rounded-xl border border-[var(--border-silver)]/80 bg-[var(--surface-clover-dark)] p-4 flex flex-col gap-3 min-h-[200px]"
 								>
-									<div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-200">
+									<div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[var(--border-silver)]/70">
 										<div>
-											<p className="text-xs font-semibold text-slate-950">
+											<p className="text-xs font-semibold text-[var(--accent-silver-brighter)]">
 												{modelInfo.label}
 											</p>
-											<p className="text-[11px] font-mono text-slate-500">
+											<p className="text-[11px] font-mono text-[var(--accent-silver-muted)]">
 												{modelInfo.id} · {modelInfo.tierLabel}
 											</p>
 										</div>
 
 										<div className="flex flex-wrap items-center gap-2 text-[11px] font-mono tabular-nums">
 											{lane.ttftMs !== null && (
-												<span className="text-slate-800">
+												<span className="text-[var(--accent-silver)]">
 													TTFT {lane.ttftMs}ms
 												</span>
 											)}
 											{lane.totalLatencyMs !== null && (
-												<span className="text-slate-600">
+												<span className="text-[var(--accent-silver-muted)]">
 													Total {lane.totalLatencyMs}ms
 												</span>
 											)}
 											{lane.tokensPerSec !== null && (
-												<span className="font-semibold text-amber-800">
+												<span className="font-semibold text-[var(--accent-gold)]">
 													{lane.tokensPerSec} tok/s
 												</span>
 											)}
@@ -868,16 +921,16 @@ export function HfInferenceLabView({
 									{lane.error ? (
 										<p
 											role="alert"
-											className="text-xs font-medium text-orange-900 bg-orange-50 border border-orange-200 rounded-lg p-3"
+											className="text-xs font-medium text-[var(--accent-copper)] bg-[var(--surface-critical)] border border-[var(--accent-copper)]/45 rounded-lg p-3"
 										>
 											{lane.error}
 										</p>
 									) : lane.text ? (
-										<div className="text-xs leading-relaxed text-slate-800 whitespace-pre-wrap max-h-64 overflow-y-auto">
+										<div className="text-xs leading-relaxed text-[var(--accent-silver)] whitespace-pre-wrap max-h-64 overflow-y-auto">
 											{lane.text}
 										</div>
 									) : (
-										<p className="text-xs text-slate-500 my-auto text-center py-6">
+										<p className="text-xs text-[var(--accent-silver-muted)] my-auto text-center py-6">
 											{comparing
 												? "Awaiting first token..."
 												: "Click Compare Free Models to stream live tokens and measure TTFT."}

@@ -777,7 +777,7 @@ test("BlueprintAnalysisController: validates payload, analyzes missing/low/adequ
 	assert.equal(errJson.code, "RATE_LIMITED");
 });
 
-test("BlueprintAnalysisController: auto-fix-coverage appends Gemini unit tests and run-tests executes verified suites", async (t) => {
+test("BlueprintAnalysisController: auto-fix-coverage appends Gemini unit tests and run-tests statically verifies suites", async (t) => {
 	const app = express();
 	app.use(requestContextAndSecurityHeaders);
 	app.use(express.json({ limit: "256kb" }));
@@ -841,7 +841,7 @@ test("BlueprintAnalysisController: auto-fix-coverage appends Gemini unit tests a
 	assert.match(fixJson.suite.content, /def test_main_callable/);
 	assert.match(fixJson.suite.content, /def test_normalize_split_tag_handles_whitespace/);
 
-	// 3. Run All Tests executes both pytest verification and sandboxed node:test config suite
+	// 3. Run-tests statically verifies test suites and never evaluates submitted code.
 	const runRes = await fetch(`${baseUrl}/api/blueprint/run-tests`, {
 		method: "POST",
 		headers: { "Content-Type": "application/json" },
@@ -866,7 +866,7 @@ test("BlueprintAnalysisController: auto-fix-coverage appends Gemini unit tests a
 					language: "typescript",
 					framework: "node:test",
 					content:
-						'import test from "node:test";\nimport assert from "node:assert/strict";\nconst CFG = "save_safetensors: true";\ntest("config enforces safetensors", () => {\n  assert.match(CFG, /save_safetensors/);\n});\n',
+						'import test from "node:test";\nimport assert from "node:assert/strict";\nthrow new Error("submitted test code must not run");\nconst CFG = "save_safetensors: true";\ntest("config enforces safetensors", () => {\n  assert.match(CFG, /save_safetensors/);\n});\n',
 					sourceCode: "save_safetensors: true",
 				},
 			],
@@ -879,7 +879,7 @@ test("BlueprintAnalysisController: auto-fix-coverage appends Gemini unit tests a
 	assert.equal(runJson.passed, 3);
 	assert.equal(runJson.failed, 0);
 
-	// 4. Failing assertion inside sandboxed node:test is caught honestly
+	// 4. A suite with no assertions fails static verification.
 	const failRunRes = await fetch(`${baseUrl}/api/blueprint/run-tests`, {
 		method: "POST",
 		headers: { "Content-Type": "application/json" },
@@ -893,7 +893,7 @@ test("BlueprintAnalysisController: auto-fix-coverage appends Gemini unit tests a
 					language: "typescript",
 					framework: "node:test",
 					content:
-						'import test from "node:test";\nimport assert from "node:assert/strict";\ntest("broken assertion fails", () => {\n  assert.equal(1, 2);\n});\n',
+						'import test from "node:test";\ntest("missing assertion", () => {});\n',
 					sourceCode: "save_safetensors: true",
 				},
 			],
