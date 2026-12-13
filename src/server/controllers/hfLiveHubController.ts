@@ -159,7 +159,7 @@ async function fetchLiveFromHuggingFace(
 	for (const entry of rawList) {
 		if (typeof entry !== "object" || entry === null) continue;
 		const rec = entry as Record<string, unknown>;
-		let normalized: HfLiveHubItem | null = null;
+		let normalized: HfLiveHubItem | null;
 		if (params.kind === "models") normalized = normalizeHfModelItem(rec);
 		else if (params.kind === "datasets") normalized = normalizeHfDatasetItem(rec);
 		else if (params.kind === "spaces") normalized = normalizeHfSpaceItem(rec);

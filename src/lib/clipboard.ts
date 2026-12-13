@@ -24,7 +24,7 @@ export async function copyTextToClipboard(text: string): Promise<boolean> {
 	textarea.select();
 	textarea.setSelectionRange(0, text.length);
 
-	let copied = false;
+	let copied: boolean;
 	try {
 		copied = document.execCommand("copy");
 	} catch {

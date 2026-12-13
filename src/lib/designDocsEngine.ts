@@ -697,9 +697,9 @@ export function draftGroundedRfc(params: {
 		? ` Additional constraint: ${params.customContext.trim()}`
 		: "";
 
-	let overview = "";
-	let architectureNotes = "";
-	let rolloutPlan = "";
+	let overview: string;
+	let architectureNotes: string;
+	let rolloutPlan: string;
 
 	switch (params.templateId) {
 		case "inference-telemetry":
