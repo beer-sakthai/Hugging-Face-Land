@@ -1645,7 +1645,7 @@ export function buildUnitTestsFromPendingScenarios(params: {
 		10,
 	);
 
-	let snippet = "";
+	let snippet: string;
 
 	if (framework === "pytest") {
 		const { importPath } = buildPythonModuleImport(params.sourcePath);

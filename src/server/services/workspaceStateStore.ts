@@ -156,7 +156,7 @@ export function createWorkspaceStateStore(baseDir?: string): WorkspaceStateStore
   }
 
   function getDiagnostics(): WorkspaceStoreDiagnostics {
-    let writable = false;
+    let writable: boolean;
     try {
       ensureDirectory();
       fs.accessSync(resolvedBase, fs.constants.W_OK);
