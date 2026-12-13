@@ -36,9 +36,7 @@ export function ThemeSwitcher({ theme, onChangeTheme }: ThemeSwitcherProps) {
 					>
 						<Icon
 							className={`w-3.5 h-3.5 shrink-0 ${
-								active
-									? "text-[var(--accent-gold)]"
-									: ""
+								active ? "text-[var(--accent-gold)]" : ""
 							}`}
 							aria-hidden="true"
 						/>
