@@ -119,6 +119,7 @@ import { createHfLiveHubRouter } from "./src/server/controllers/hfLiveHubControl
 import { createQuickActionsRouter } from "./src/server/controllers/quickActionsController.ts";
 import { createDesignDocsRouter } from "./src/server/controllers/designDocsController.ts";
 import { createAiAssistantRouter } from "./src/server/controllers/aiAssistantController.ts";
+import { createAiStudioSuiteRouter } from "./src/server/controllers/aiStudioSuiteController.ts";
 import { createBlueprintAnalysisRouter } from "./src/server/controllers/blueprintAnalysisController.ts";
 import {
 	apiErrorHandler,
@@ -725,6 +726,7 @@ async function startServer() {
 	app.disable("x-powered-by");
 	app.use(requestContextAndSecurityHeaders);
 	app.use(createResponseCompressionMiddleware());
+	app.use("/api/ai-suite", express.json({ limit: "24mb" }));
 	app.use(express.json({ limit: "256kb" }));
 
 	// Strict non-wildcard security headers & same-origin CORS guard for authenticated APIs
@@ -2421,6 +2423,7 @@ async function startServer() {
 	app.use("/api/quick-actions/resync", resyncRateLimiter);
 	app.use("/api/quick-actions/telemetry/stream", telemetryStreamRateLimiter);
 	app.use("/api/ai", aiRateLimiter);
+	app.use("/api/ai-suite", aiRateLimiter);
 	app.use("/api/blueprint", aiRateLimiter);
 
 	app.use("/api/dashboard-migration", createDashboardMigrationRouter());
@@ -2434,6 +2437,7 @@ async function startServer() {
 	);
 	app.use("/api/design-docs-studio", createDesignDocsRouter());
 	app.use("/api/ai", createAiAssistantRouter());
+	app.use("/api/ai-suite", createAiStudioSuiteRouter());
 	app.use("/api/blueprint", createBlueprintAnalysisRouter());
 
 	// Return structured 404 JSON for unmatched /api/* endpoints instead of falling through to SPA HTML.

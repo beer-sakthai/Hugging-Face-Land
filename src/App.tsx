@@ -14,6 +14,11 @@ import {
 } from "./components/hf/WorkspaceErrorBoundary";
 import { apiRequestJson } from "./lib/apiClient";
 
+const AiStudioSuiteView = lazy(() =>
+	import("./components/ai-suite/AiStudioSuiteView").then((m) => ({
+		default: m.AiStudioSuiteView,
+	})),
+);
 const HfOverviewView = lazy(() =>
 	import("./components/hf/HfOverviewView").then((m) => ({
 		default: m.HfOverviewView,
@@ -1783,6 +1788,7 @@ function App() {
 
 	const primaryTopNav: Array<{ id: HfLandSection; label: string }> = [
 		{ id: "dashboard-migration", label: "Dashboard" },
+		{ id: "ai-studio", label: "AI Studio" },
 		{ id: "design-docs", label: "Design Docs" },
 		{ id: "ecosystem-hub", label: "HF Tools" },
 		{ id: "hf-design", label: "Design Studio" },
@@ -1798,59 +1804,55 @@ function App() {
 			>
 				Skip to main content
 			</a>
-			<header className="dimension-header sticky top-0 z-40 border-b border-[var(--border-silver)] bg-[var(--surface-clover-dark)]/92 backdrop-blur-md">
-				<div className="max-w-[1440px] mx-auto px-3 sm:px-6 h-14 flex items-center justify-between gap-2 sm:gap-4 md:gap-8">
-					<button
-						type="button"
-						onClick={() => {
-							setActiveSection("dashboard-migration");
-							window.scrollTo({ top: 0, behavior: "smooth" });
-						}}
-						className="font-editorial text-base sm:text-lg font-semibold tracking-tight metallic-gold whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent-gold)] rounded"
-					>
-						Hugging Face Land
-					</button>
+			<header className="sticky top-0 z-40 py-3 px-3 sm:px-6 bg-neutral-950 border-b border-neutral-800">
+				<div className="max-w-[1440px] mx-auto rounded-lg border border-neutral-800 bg-neutral-900 p-3 sm:p-3.5 flex flex-wrap items-center justify-between gap-3 text-[13px] text-neutral-300">
+					<div className="flex flex-wrap items-center gap-2.5 min-w-0 max-w-full">
+						<button
+							type="button"
+							data-word-box="brand"
+							onClick={() => {
+								setActiveSection("dashboard-migration");
+								window.scrollTo({ top: 0, behavior: "smooth" });
+							}}
+							className="px-4 py-2 m-0.5 rounded-md border border-neutral-700 bg-neutral-900 text-[13px] leading-snug tracking-[0.01em] font-semibold text-neutral-100 max-w-full overflow-hidden text-ellipsis whitespace-nowrap cursor-pointer hover:bg-neutral-800"
+						>
+							Hugging Face Land
+						</button>
 
-					<nav
-						aria-label="Primary workspaces"
-						className="hidden md:flex items-center gap-2 h-full"
-					>
-						{primaryTopNav.map((item) => {
-							const active = activeSection === item.id;
-							return (
-								<button
-									key={item.id}
-									type="button"
-									data-nav-section={item.id}
-									aria-current={active ? "page" : undefined}
-									onClick={() => {
-										if (item.id === "llm-course") {
-											setActiveCourseId("catalog");
-										}
-										setActiveSection(item.id);
-										window.scrollTo({ top: 0, behavior: "smooth" });
-									}}
-									className={`group relative h-full inline-flex items-center px-3 text-xs tracking-[0.01em] transition-colors cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--tab-accent)] ${
-										active
-											? "bg-[var(--tab-wash)] text-[var(--tab-accent)] font-semibold"
-											: "font-medium text-[var(--accent-silver-muted)] hover:bg-[var(--tab-wash)]/60 hover:text-[var(--tab-accent)]"
-									}`}
-								>
-									<span>{item.label}</span>
-									<span
-										aria-hidden="true"
-										className={`absolute inset-x-1.5 bottom-0 rounded-t-full transition-opacity ${
+						<nav
+							aria-label="Primary workspaces"
+							className="flex flex-wrap items-center gap-2.5 min-w-0 max-w-full"
+						>
+							{primaryTopNav.map((item) => {
+								const active = activeSection === item.id;
+								return (
+									<button
+										key={item.id}
+										type="button"
+										data-nav-section={item.id}
+										data-word-box="header"
+										aria-current={active ? "page" : undefined}
+										onClick={() => {
+											if (item.id === "llm-course") {
+												setActiveCourseId("catalog");
+											}
+											setActiveSection(item.id);
+											window.scrollTo({ top: 0, behavior: "smooth" });
+										}}
+										className={`px-4 py-2 m-0.5 rounded-md border text-[13px] leading-snug tracking-[0.01em] transition-colors max-w-full overflow-hidden text-ellipsis whitespace-nowrap cursor-pointer ${
 											active
-												? "h-[2.5px] bg-gradient-to-r from-[var(--tab-accent)] to-[var(--tab-accent-rich)] opacity-100"
-												: "h-[2px] bg-[var(--tab-accent-rich)] opacity-45 group-hover:opacity-95"
+												? "border-neutral-400 bg-neutral-800 text-neutral-50 font-semibold"
+												: "border-neutral-700 bg-neutral-900 text-neutral-200 hover:bg-neutral-800 hover:text-neutral-50"
 										}`}
-									/>
-								</button>
-							);
-						})}
-					</nav>
+									>
+										{item.label}
+									</button>
+								);
+							})}
+						</nav>
+					</div>
 
-					<div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+					<div className="flex flex-wrap items-center gap-2.5 min-w-0 max-w-full">
 						<PipelineStatusIndicator
 							variant="compact"
 							testId="header-pipeline-health-indicator"
@@ -1880,63 +1882,20 @@ function App() {
 							onClick={() => setCommandPaletteOpen(true)}
 							aria-label="Open Command Palette"
 							data-testid="open-command-palette-btn"
-							className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg border border-[var(--border-silver)] bg-[var(--surface-control)] text-xs font-medium text-[var(--accent-silver)] hover:text-[var(--accent-gold)] hover:border-[var(--accent-gold)] transition-colors cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-gold)]"
+							data-word-box="action"
+							className="inline-flex items-center gap-2 px-4 py-2 m-0.5 rounded-md border border-neutral-700 bg-neutral-900 text-[13px] leading-snug font-medium text-neutral-200 hover:bg-neutral-800 transition-colors cursor-pointer max-w-full overflow-hidden text-ellipsis whitespace-nowrap"
 						>
 							<Command
-								className="w-3.5 h-3.5 text-[var(--accent-gold)]"
+								className="w-3.5 h-3.5 text-neutral-400 shrink-0"
 								aria-hidden="true"
 							/>
-							<span className="hidden sm:inline">Search</span>
-							<span className="font-mono text-[11px] text-[var(--accent-silver-muted)]">
+							<span className="truncate">Search</span>
+							<span className="font-mono text-[11px] text-neutral-400 shrink-0">
 								⌘K
 							</span>
 						</button>
 					</div>
 				</div>
-
-				{/* Compact 1-tap mobile workspace navigation */}
-				<nav
-					aria-label="Mobile workspaces"
-					data-testid="mobile-workspace-nav"
-					className="md:hidden border-t border-[var(--border-silver)]/70 px-3 overflow-x-auto"
-				>
-					<div className="flex items-center gap-2 h-9 min-w-max">
-						{primaryTopNav.map((item) => {
-							const active = activeSection === item.id;
-							return (
-								<button
-									key={item.id}
-									type="button"
-									data-nav-section={item.id}
-									aria-current={active ? "page" : undefined}
-									onClick={() => {
-										if (item.id === "llm-course") {
-											setActiveCourseId("catalog");
-										}
-										setActiveSection(item.id);
-										window.scrollTo({ top: 0, behavior: "smooth" });
-									}}
-									className={`group relative h-full inline-flex items-center px-2.5 text-xs tracking-[0.01em] transition-colors cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--tab-accent)] ${
-										active
-											? "bg-[var(--tab-wash)] text-[var(--tab-accent)] font-semibold"
-											: "font-medium text-[var(--accent-silver-muted)] hover:text-[var(--tab-accent)]"
-									}`}
-								>
-									<span>{item.label}</span>
-									<span
-										aria-hidden="true"
-										className={`absolute inset-x-1 bottom-0 rounded-t-full transition-opacity ${
-											active
-												? "h-[2.5px] bg-gradient-to-r from-[var(--tab-accent)] to-[var(--tab-accent-rich)] opacity-100"
-												: "h-[2px] bg-[var(--tab-accent-rich)] opacity-45 group-hover:opacity-95"
-										}`}
-									/>
-								</button>
-							);
-						})}
-					</div>
-				</nav>
-				<div className="h-px w-full metallic-hairline" aria-hidden="true" />
 			</header>
 
 			<main
@@ -2004,7 +1963,17 @@ function App() {
 				>
 					<Suspense fallback={<WorkspaceLoadingFallback />}>
 						<div key={activeSection} className="workspace-world-stage">
-						{activeSection === "design-docs" ? (
+						{activeSection === "ai-studio" ? (
+							<AiStudioSuiteView
+								onToast={(message) =>
+									pushToast({
+										title: "AI Studio Lab",
+										message,
+										tone: "gold",
+									})
+								}
+							/>
+						) : activeSection === "design-docs" ? (
 							<DesignDocsStudioView onToast={pushToast} />
 						) : activeSection === "ecosystem-hub" ? (
 							<HfEcosystemHubView

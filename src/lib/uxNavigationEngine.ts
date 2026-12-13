@@ -90,6 +90,14 @@ export interface CommandPaletteItem {
 
 export const WORKSPACE_COMMAND_ITEMS: CommandPaletteItem[] = [
 	{
+		id: "ws-ai-studio",
+		kind: "workspace",
+		title: "AI Studio Lab",
+		subtitle: "Editable SVG layers, calibrated decisions, document analysis & multimodal semantic search",
+		keywords: "ai studio layers svg nano banana decisions score rubric document pdf docx xlsx pptx embeddings semantic search",
+		section: "ai-studio",
+	},
+	{
 		id: "ws-design-docs",
 		kind: "workspace",
 		title: "Design Docs Studio",
