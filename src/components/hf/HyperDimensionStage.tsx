@@ -25,16 +25,15 @@ interface StagePalette {
 	silver: RgbColor;
 }
 
-const POLYTOPE_MODES: Array<{ dim: HyperDimensionCount; label: string }> = [
-	{ dim: 4, label: "4D" },
-	{ dim: 5, label: "5D" },
-	{ dim: 6, label: "6D" },
-];
-
-const WORKSPACE_DEPTH_MODES: Array<{ id: UiDimensionMode; label: string }> = [
-	{ id: "standard", label: "Standard" },
-	{ id: "5d", label: "5D" },
-	{ id: "6d", label: "6D" },
+const LINEAR_DIMENSION_MODES: Array<{
+	id: UiDimensionMode;
+	dim: HyperDimensionCount;
+	label: string;
+}> = [
+	{ id: "standard", dim: 4, label: "3D" },
+	{ id: "4d", dim: 4, label: "4D" },
+	{ id: "5d", dim: 5, label: "5D" },
+	{ id: "6d", dim: 6, label: "6D" },
 ];
 
 function parseCssColor(raw: string, fallback: RgbColor): RgbColor {
@@ -121,9 +120,8 @@ export function HyperDimensionStage({
 	dimensionMode,
 	onChangeDimensionMode,
 }: HyperDimensionStageProps) {
-	const [polytopeDim, setPolytopeDim] = useState<HyperDimensionCount>(() =>
-		dimensionMode === "5d" ? 5 : 6,
-	);
+	const polytopeDim: HyperDimensionCount =
+		dimensionMode === "5d" ? 5 : dimensionMode === "6d" ? 6 : 4;
 	const [paused, setPaused] = useState(false);
 
 	const containerRef = useRef<HTMLDivElement | null>(null);
@@ -420,17 +418,19 @@ export function HyperDimensionStage({
 				<div className="flex items-center gap-1.5 shrink-0">
 					<div
 						role="group"
-						aria-label="Polytope projection dimension"
+						aria-label="Linear dimensional depth switcher"
 						className="inline-flex items-center gap-0.5 p-0.5 rounded-md bg-[var(--surface-clover-secondary)] border border-[var(--border-silver)]"
 					>
-						{POLYTOPE_MODES.map((item) => {
-							const active = polytopeDim === item.dim;
+						{LINEAR_DIMENSION_MODES.map((item) => {
+							const active = dimensionMode === item.id;
 							return (
 								<button
-									key={item.dim}
+									key={item.id}
 									type="button"
 									aria-pressed={active}
-									onClick={() => setPolytopeDim(item.dim)}
+									onClick={() => {
+										onChangeDimensionMode(item.id);
+									}}
 									className={`px-2 py-0.5 text-[11px] font-mono font-medium rounded transition-colors cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-gold)] ${
 										active
 											? "bg-[var(--surface-active)] text-[var(--accent-gold)] border border-[var(--accent-gold-rich)]/55"
@@ -459,7 +459,7 @@ export function HyperDimensionStage({
 				</div>
 			</div>
 
-			{/* Interactive 5D/6D Spatial Projection Well */}
+			{/* Interactive Spatial Projection Well */}
 			<div
 				ref={containerRef}
 				onPointerMove={handlePointerMove}
@@ -467,7 +467,7 @@ export function HyperDimensionStage({
 				onPointerUp={handlePointerUp}
 				onPointerCancel={handlePointerUp}
 				onPointerLeave={handlePointerLeave}
-				className="dimension-stage-well relative h-52 sm:h-56 xl:h-full xl:min-h-[230px] w-full cursor-grab active:cursor-grabbing select-none touch-none"
+				className="dimension-stage-well relative h-52 sm:h-56 xl:h-full xl:min-h-[250px] w-full cursor-grab active:cursor-grabbing select-none touch-none"
 			>
 				<canvas
 					ref={canvasRef}
@@ -480,45 +480,6 @@ export function HyperDimensionStage({
 				>
 					Drag to rotate planes
 				</span>
-			</div>
-
-			{/* Workspace Depth Mode Switcher */}
-			<div className="px-3.5 py-2 border-t border-[var(--border-silver)]/70 flex flex-wrap items-center justify-between gap-2 text-xs">
-				<span className="text-[11px] font-medium text-[var(--accent-silver-muted)]">
-					Workspace Depth
-				</span>
-				<div
-					role="group"
-					aria-label="Workspace dimensional depth"
-					data-testid="workspace-depth-switcher"
-					className="inline-flex items-center gap-0.5 p-0.5 rounded-md bg-[var(--surface-clover-secondary)] border border-[var(--border-silver)]"
-				>
-					{WORKSPACE_DEPTH_MODES.map((opt) => {
-						const active = dimensionMode === opt.id;
-						return (
-							<button
-								key={opt.id}
-								type="button"
-								aria-pressed={active}
-								onClick={() => {
-									if (opt.id === "5d") {
-										setPolytopeDim(5);
-									} else if (opt.id === "6d") {
-										setPolytopeDim(6);
-									}
-									onChangeDimensionMode(opt.id);
-								}}
-								className={`px-2 py-0.5 text-[11px] font-medium rounded transition-colors cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-gold)] ${
-									active
-										? "bg-[var(--surface-active)] text-[var(--accent-gold)] border border-[var(--accent-gold-rich)]/55"
-										: "text-[var(--accent-silver-muted)] hover:text-[var(--accent-silver)] border border-transparent"
-								}`}
-							>
-								{opt.label}
-							</button>
-						);
-					})}
-				</div>
 			</div>
 		</div>
 	);

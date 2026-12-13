@@ -29,6 +29,7 @@
 		"src/db",
 		"src/server",
 		"src/middleware",
-		"src/lib/firebase-admin.ts"
+		"src/lib/firebase-admin.ts",
+		"src/**/*.test.ts"
 	]
 }

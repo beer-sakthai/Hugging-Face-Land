@@ -1,4 +1,5 @@
 export type HfLandSection =
+	| "ai-studio"
 	| "design-docs"
 	| "ecosystem-hub"
 	| "dashboard-migration"

@@ -90,6 +90,27 @@ function buildDeepObsidianMetallic(tone: {
 }
 
 export const SECTION_THEMES: Record<HfLandSection, SectionThemeDefinition> = {
+	"ai-studio": {
+		section: "ai-studio",
+		name: "Obsidian Prism",
+		placeLabel: "Pitch Black, Champagne Gold & Silver",
+		obsidian: buildDeepObsidianMetallic({
+			canvasBg: "#020203",
+			surfaceDark: "#060609",
+			surfaceCard: "#0a0a0e",
+			surfaceElevated: "#121218",
+			surfaceHover: "#1a1a22",
+			surfaceControl: "#07070a",
+			surfaceActive: "#191612",
+			accent: "#ebd08c",
+			accentRich: "#cca652",
+			accentSecondary: "#e29b75",
+			accentSecondaryRich: "#c27954",
+			ambientPrimary: "rgba(235, 208, 140, 0.072)",
+			ambientSecondary: "rgba(214, 220, 232, 0.044)",
+			ambientHorizon: "rgba(226, 155, 117, 0.045)",
+		}),
+	},
 	"dashboard-migration": {
 		section: "dashboard-migration",
 		name: "Noir Atelier",

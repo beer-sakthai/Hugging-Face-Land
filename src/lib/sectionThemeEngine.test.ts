@@ -72,6 +72,7 @@ function createFakeRoot(): {
 }
 
 const ALL_SECTIONS: HfLandSection[] = [
+	"ai-studio",
 	"dashboard-migration",
 	"design-docs",
 	"ecosystem-hub",

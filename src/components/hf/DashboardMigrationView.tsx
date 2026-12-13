@@ -457,12 +457,12 @@ export function DashboardMigrationView({
 	}
 
 	return (
-		<div className="space-y-7">
-			{/* Hero Header & Interactive 5D/6D Spatial Focal Stage */}
+		<div className="space-y-4">
+			{/* Hero Header & Interactive Spatial Focal Stage */}
 			<section className="dimension-hero bg-gradient-to-br from-[var(--surface-clover-secondary)] via-[var(--surface-clover-secondary)] to-[var(--surface-active)]/40 border border-[var(--border-clover)] rounded-2xl overflow-hidden">
 				<div className="h-px w-full metallic-hairline" aria-hidden="true" />
-				<div className="p-5 sm:p-6">
-					<div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1.22fr)_minmax(340px,0.78fr)] gap-6 items-stretch">
+				<div className="p-4 sm:p-5">
+					<div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1.22fr)_minmax(340px,0.78fr)] gap-5 items-stretch">
 						{/* Left Column: Editorial Headline, Primary Actions & 3-Step Guide */}
 						<div className="flex flex-col justify-between gap-5 min-w-0">
 							<div>

@@ -1,6 +1,6 @@
 export type HyperDimensionCount = 4 | 5 | 6;
 
-export type UiDimensionMode = "standard" | "5d" | "6d";
+export type UiDimensionMode = "standard" | "4d" | "5d" | "6d";
 
 export interface HyperGeometry {
 	dimension: HyperDimensionCount;
@@ -237,7 +237,7 @@ export function projectHypercubeFrame(
 }
 
 export function normalizeDimensionMode(raw: string | null | undefined): UiDimensionMode {
-	if (raw === "standard" || raw === "5d" || raw === "6d") {
+	if (raw === "standard" || raw === "4d" || raw === "5d" || raw === "6d") {
 		return raw;
 	}
 	return "6d";
