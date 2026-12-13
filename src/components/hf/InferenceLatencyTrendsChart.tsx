@@ -71,7 +71,7 @@ function LatencyChartTooltip({ active, payload }: CustomTooltipProps) {
 				</div>
 				<div className="flex items-center justify-between gap-4">
 					<dt className="text-[var(--accent-silver-muted)]">Total Wait</dt>
-					<dd className="font-semibold text-[#FFD21E]">
+					<dd className="font-semibold text-[var(--accent-gold)]">
 						{point.totalLatencyMs} ms
 					</dd>
 				</div>
@@ -133,11 +133,7 @@ export function InferenceLatencyTrendsChart({
 			<div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
 				<div className="space-y-1">
 					<div className="flex flex-wrap items-center gap-2 text-xs">
-						<span className="inline-flex items-center gap-1.5 font-semibold text-[#FFD21E]">
-							<span
-								className="inline-block w-2 h-2 rounded-full bg-[#FFD21E]"
-								aria-hidden="true"
-							/>
+						<span className="font-semibold text-[var(--accent-gold)]">
 							Model Speed Tracker
 						</span>
 						<span aria-hidden="true" className="text-[var(--accent-silver-muted)]/60">
@@ -170,7 +166,7 @@ export function InferenceLatencyTrendsChart({
 							onClick={() => setMetricView("latency")}
 							className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
 								metricView === "latency"
-									? "bg-[#1A1610] text-[var(--accent-gold)] border border-[var(--accent-gold-rich)]/55"
+									? "bg-[var(--surface-active)] text-[var(--accent-gold)] border border-[var(--accent-gold-rich)]/55"
 									: "text-[var(--accent-silver-muted)] hover:text-[var(--accent-silver)] border border-transparent"
 							}`}
 						>
@@ -183,7 +179,7 @@ export function InferenceLatencyTrendsChart({
 							onClick={() => setMetricView("throughput")}
 							className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
 								metricView === "throughput"
-									? "bg-[#1A1610] text-[var(--accent-silver)] border border-[var(--accent-silver)]/55"
+									? "bg-[var(--surface-active)] text-[var(--accent-silver-brighter)] border border-[var(--accent-silver)]/55"
 									: "text-[var(--accent-silver-muted)] hover:text-[var(--accent-silver)] border border-transparent"
 							}`}
 						>
@@ -262,7 +258,7 @@ export function InferenceLatencyTrendsChart({
 					</p>
 					<p
 						data-testid="latency-avg-total"
-						className="mt-1 text-lg font-bold font-mono tabular-nums text-[#FFD21E]"
+						className="mt-1 text-lg font-bold font-mono tabular-nums text-[var(--accent-gold)]"
 					>
 						{summary.avgTotalMs} ms
 					</p>
@@ -524,7 +520,7 @@ export function InferenceLatencyTrendsChart({
 							href={HF_BRAND_REFERENCE.hardwareUrl}
 							target="_blank"
 							rel="noreferrer"
-							className="inline-flex items-center gap-1 text-[var(--accent-gold)] hover:text-[#FFD21E] transition-colors"
+							className="inline-flex items-center gap-1 text-[var(--accent-gold)] hover:text-[var(--accent-silver-brighter)] transition-colors"
 						>
 							<span>HF Hardware Pricing</span>
 							<ExternalLink className="w-3 h-3" aria-hidden="true" />
@@ -553,15 +549,15 @@ export function InferenceLatencyTrendsChart({
 								aria-pressed={active}
 								className={`card-clover-interactive text-left rounded-xl border p-3 text-xs cursor-pointer ${
 									active
-										? "bg-[#1A1610] border-[var(--accent-gold-rich)]/75"
+										? "bg-[var(--surface-active)] border-[var(--accent-gold-rich)]/75"
 										: "surface-clover-secondary"
 								}`}
 							>
 								<div className="flex items-center justify-between gap-1">
-									<span className="font-semibold text-[var(--accent-silver)] truncate">
+									<span className="font-semibold text-[var(--accent-silver-brighter)] truncate">
 										{hw.name}
 									</span>
-									<span className="font-mono text-[11px] text-[#FFD21E] shrink-0">
+									<span className="font-mono text-[11px] font-semibold text-[var(--accent-gold)] shrink-0">
 										{hw.vramGb}GB
 									</span>
 								</div>

@@ -37,6 +37,7 @@ import {
 	formatRelativeSyncAge,
 	formatResyncDuration,
 	getPipelineHealthPulseSpec,
+	getPipelineLiveTelemetryMicroSpec,
 	getPipelineStatusMeta,
 	mergeResyncErrorLogs,
 	mergeStreamedQuickActionsState,
@@ -955,4 +956,138 @@ test("resolveSparklineLiveGlowState resolves idle, live gold, alert copper, conn
 	assert.match(reduced.shellClassName, /sparkline-live-glow-static/);
 	assert.equal(reduced.strokeGlowClassName, "");
 	assert.equal(reduced.beaconClassName, "");
+});
+
+test("getPipelineHealthPulseSpec includes harmonic echo ring, active-sync triple wave, shell pulse, sheen, and shimmer track with reduced-motion support", () => {
+	const healthy = getPipelineHealthPulseSpec({
+		status: "synced",
+		stabilityTier: "stable",
+		resyncing: false,
+	});
+	assert.equal(healthy.isActiveSync, false);
+	assert.equal(healthy.echoRingAnimationClass, "pipeline-pulse-echo-healthy");
+	assert.equal(healthy.outerWaveAnimationClass, "");
+	assert.equal(healthy.haloClass, "pipeline-pulse-halo-healthy");
+	assert.equal(healthy.syncShellClass, "");
+	assert.equal(healthy.syncSheenClass, "");
+	assert.equal(healthy.syncTrackClass, "");
+
+	const syncing = getPipelineHealthPulseSpec({
+		status: "synced",
+		stabilityTier: "stable",
+		resyncing: true,
+	});
+	assert.equal(syncing.isActiveSync, true);
+	assert.equal(syncing.echoRingAnimationClass, "pipeline-pulse-echo-syncing");
+	assert.equal(syncing.outerWaveAnimationClass, "pipeline-pulse-wave-syncing");
+	assert.equal(syncing.haloClass, "pipeline-pulse-halo-syncing");
+	assert.equal(syncing.syncShellClass, "pipeline-sync-shell");
+	assert.equal(syncing.syncSheenClass, "pipeline-sync-sheen");
+	assert.equal(syncing.syncTrackClass, "pipeline-sync-track");
+
+	const syncingReduced = getPipelineHealthPulseSpec({
+		status: "synced",
+		stabilityTier: "stable",
+		resyncing: true,
+		prefersReducedMotion: true,
+	});
+	assert.equal(syncingReduced.isActiveSync, true);
+	assert.equal(syncingReduced.outerWaveAnimationClass, "");
+	assert.equal(
+		syncingReduced.syncShellClass,
+		"pipeline-sync-shell pipeline-sync-shell-static",
+	);
+	assert.equal(syncingReduced.syncSheenClass, "");
+	assert.equal(syncingReduced.syncTrackClass, "");
+
+	const offline = getPipelineHealthPulseSpec({
+		status: "offline",
+		stabilityTier: "stable",
+		resyncing: false,
+	});
+	assert.equal(offline.isActiveSync, false);
+	assert.equal(offline.echoRingAnimationClass, "");
+	assert.equal(offline.outerWaveAnimationClass, "");
+	assert.equal(offline.haloClass, "");
+	assert.equal(offline.syncShellClass, "");
+});
+
+test("getPipelineLiveTelemetryMicroSpec computes glowing micro-indicator and shell classes across stream states", () => {
+	const paused = getPipelineLiveTelemetryMicroSpec({
+		liveStreamEnabled: false,
+		liveStreamStatus: "paused",
+		status: "synced",
+		stabilityTier: "stable",
+	});
+	assert.equal(paused.isLiveActive, false);
+	assert.equal(paused.microLabel, null);
+	assert.equal(paused.glowIntensity, "none");
+	assert.equal(paused.shellGlowClass, "");
+
+	const live = getPipelineLiveTelemetryMicroSpec({
+		liveStreamEnabled: true,
+		liveStreamStatus: "live",
+		status: "synced",
+		stabilityTier: "stable",
+	});
+	assert.equal(live.isLiveActive, true);
+	assert.equal(live.microLabel, "LIVE");
+	assert.equal(live.glowIntensity, "active");
+	assert.match(live.shellGlowClass, /pipeline-live-shell-active/);
+	assert.equal(live.beaconAuraClass, "pipeline-beacon-live-aura-active");
+	assert.equal(live.barAnimationClass, "pipeline-live-bar-active");
+	assert.equal(live.microDotClass, "pipeline-micro-dot-live");
+
+	const connecting = getPipelineLiveTelemetryMicroSpec({
+		liveStreamEnabled: true,
+		liveStreamStatus: "connecting",
+		status: "synced",
+		stabilityTier: "stable",
+	});
+	assert.equal(connecting.isLiveActive, true);
+	assert.equal(connecting.microLabel, "SYNC");
+	assert.equal(connecting.glowIntensity, "subtle");
+	assert.match(connecting.shellGlowClass, /pipeline-live-shell-connecting/);
+
+	const reconnecting = getPipelineLiveTelemetryMicroSpec({
+		liveStreamEnabled: true,
+		liveStreamStatus: "reconnecting",
+		status: "synced",
+		stabilityTier: "stable",
+	});
+	assert.equal(reconnecting.isLiveActive, true);
+	assert.equal(reconnecting.microLabel, "RETRY");
+	assert.equal(reconnecting.glowIntensity, "urgent");
+	assert.match(reconnecting.shellGlowClass, /pipeline-live-shell-urgent/);
+
+	const criticalLive = getPipelineLiveTelemetryMicroSpec({
+		liveStreamEnabled: true,
+		liveStreamStatus: "live",
+		status: "synced",
+		stabilityTier: "critical",
+	});
+	assert.equal(criticalLive.isLiveActive, true);
+	assert.equal(criticalLive.microLabel, "LIVE");
+	assert.equal(criticalLive.glowIntensity, "urgent");
+
+	const offlineLive = getPipelineLiveTelemetryMicroSpec({
+		liveStreamEnabled: true,
+		liveStreamStatus: "live",
+		status: "offline",
+		stabilityTier: "stable",
+	});
+	assert.equal(offlineLive.isLiveActive, false);
+	assert.equal(offlineLive.glowIntensity, "none");
+
+	const reducedMotion = getPipelineLiveTelemetryMicroSpec({
+		liveStreamEnabled: true,
+		liveStreamStatus: "live",
+		status: "synced",
+		stabilityTier: "stable",
+		prefersReducedMotion: true,
+	});
+	assert.equal(reducedMotion.isLiveActive, true);
+	assert.match(reducedMotion.shellGlowClass, /pipeline-live-shell-static/);
+	assert.equal(reducedMotion.barAnimationClass, "");
+	assert.equal(reducedMotion.sheenClass, "");
 });

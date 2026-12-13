@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
+	THEME_OPTIONS,
 	THEME_PALETTES,
 	THEME_TRANSITION_CLASS,
 	THEME_TRANSITION_DURATION_MS,
@@ -8,7 +9,6 @@ import {
 	getThemeCssVariables,
 	isThemeVariant,
 	resolveInitialTheme,
-	toggleThemeVariant,
 	type ThemeBodyTarget,
 	type ThemeRootTarget,
 } from "./themeEngine.ts";
@@ -92,62 +92,74 @@ function createFakeTimers() {
 	return { scheduled, cancelled, scheduleTimeout, cancelTimeout, flushAll };
 }
 
+function parseRgb(hex: string): [number, number, number] {
+	const clean = hex.replace("#", "");
+	return [
+		Number.parseInt(clean.slice(0, 2), 16),
+		Number.parseInt(clean.slice(2, 4), 16),
+		Number.parseInt(clean.slice(4, 6), 16),
+	];
+}
+
 describe("themeEngine", () => {
-	it("validates theme variants and defaults unknown values to obsidian", () => {
+	it("enforces deep-dark obsidian as the sole theme and migrates any legacy light preference", () => {
+		assert.equal(THEME_OPTIONS.length, 1);
+		assert.equal(THEME_OPTIONS[0].id, "obsidian");
 		assert.equal(isThemeVariant("obsidian"), true);
-		assert.equal(isThemeVariant("light-neutral"), true);
+		assert.equal(isThemeVariant("light-neutral"), false);
 		assert.equal(isThemeVariant("neon"), false);
 		assert.equal(resolveInitialTheme(null), "obsidian");
 		assert.equal(resolveInitialTheme("invalid"), "obsidian");
-		assert.equal(resolveInitialTheme("light-neutral"), "light-neutral");
+		assert.equal(resolveInitialTheme("light-neutral"), "obsidian");
 	});
 
-	it("toggles cleanly between obsidian and light-neutral", () => {
-		assert.equal(toggleThemeVariant("obsidian"), "light-neutral");
-		assert.equal(toggleThemeVariant("light-neutral"), "obsidian");
+	it("defines a true deep pitch-black canvas with authentic gold, silver, and copper accents", () => {
+		const vars = THEME_PALETTES.obsidian.variables;
+		const [br, bg, bb] = parseRgb(vars["--surface-obsidian"]);
+		const [gr, gg, gb] = parseRgb(vars["--accent-gold"]);
+		const [cr, cg, cb] = parseRgb(vars["--accent-copper"]);
+		const [sr, sg, sb] = parseRgb(vars["--accent-silver"]);
+
+		// Deep pitch-black canvas (every RGB channel <= 6)
+		assert.ok(
+			br <= 6 && bg <= 6 && bb <= 6,
+			`Expected deep black canvas, got ${vars["--surface-obsidian"]}`,
+		);
+		// Gold: warm yellow-amber dominance (R >= G > B)
+		assert.ok(
+			gr >= gg && gg > gb,
+			`obsidian gold should be warm metallic: ${vars["--accent-gold"]}`,
+		);
+		// Copper: warm red-orange dominance (R > G > B)
+		assert.ok(
+			cr > cg && cg > cb,
+			`obsidian copper should be warm metallic: ${vars["--accent-copper"]}`,
+		);
+		// Silver: crisp near-neutral metallic channel balance
+		assert.ok(
+			Math.max(sr, sg, sb) - Math.min(sr, sg, sb) <= 14,
+			`obsidian silver should stay near-neutral metallic: ${vars["--accent-silver"]}`,
+		);
 	});
 
-	it("keeps identical CSS custom property keys across obsidian and light-neutral palettes", () => {
-		const obsidianKeys = Object.keys(THEME_PALETTES.obsidian.variables).sort();
-		const neutralKeys = Object.keys(
-			THEME_PALETTES["light-neutral"].variables,
-		).sort();
-		assert.deepEqual(obsidianKeys, neutralKeys);
-		assert.ok(obsidianKeys.includes("--surface-obsidian"));
-		assert.ok(obsidianKeys.includes("--accent-gold"));
-		assert.ok(obsidianKeys.includes("--cta-bg"));
-	});
-
-	it("dynamically updates all :root CSS variables, color-scheme, dataset, and classes", () => {
+	it("applies dark :root CSS variables, forces dark class, and clears any stale light-neutral class", () => {
 		const { root, styles, classes } = createFakeRoot();
+		classes.add("light-neutral");
 
-		const appliedLight = applyThemeToRoot("light-neutral", root, {
-			animate: false,
-		});
-		assert.equal(root.style.colorScheme, "light");
-		assert.equal(root.dataset.theme, "light-neutral");
-		assert.equal(classes.has("light-neutral"), true);
-		assert.equal(classes.has("dark"), false);
-		assert.equal(styles.get("--surface-obsidian"), "#f5f4f0");
-		assert.equal(styles.get("--accent-silver"), "#171a1f");
-		assert.equal(styles.get("--accent-silver-brighter"), "#0b0d11");
-		assert.equal(styles.get("--accent-gold"), "#8c5e08");
-		assert.equal(styles.get("--accent-copper"), "#b34a1c");
-		assert.equal(appliedLight["--canvas-bg"], "#f5f4f0");
-
-		applyThemeToRoot("obsidian", root, { animate: false });
+		const applied = applyThemeToRoot("obsidian", root, { animate: false });
 		assert.equal(root.style.colorScheme, "dark");
 		assert.equal(root.dataset.theme, "obsidian");
 		assert.equal(classes.has("dark"), true);
 		assert.equal(classes.has("light-neutral"), false);
-		assert.equal(styles.get("--surface-obsidian"), "#060607");
-		assert.equal(styles.get("--accent-silver"), "#eceff4");
-		assert.equal(styles.get("--accent-silver-brighter"), "#f8fafc");
-		assert.equal(styles.get("--accent-gold"), "#f4d58d");
-		assert.equal(styles.get("--accent-copper"), "#e38c5c");
+		assert.equal(styles.get("--surface-obsidian"), "#020203");
+		assert.equal(styles.get("--accent-silver"), "#eceef2");
+		assert.equal(styles.get("--accent-silver-brighter"), "#f8f9fb");
+		assert.equal(styles.get("--accent-gold"), "#e6c87a");
+		assert.equal(styles.get("--accent-copper"), "#e39b74");
+		assert.equal(applied["--canvas-bg"], "#020203");
 	});
 
-	it("toggles 'theme-transition' on body when switching themes and cleans it up after the transition duration", () => {
+	it("toggles 'theme-transition' on body when explicitly animated and cleans it up after duration", () => {
 		const { root } = createFakeRoot();
 		const { body, classes: bodyClasses } = createFakeBody();
 		const timers = createFakeTimers();
@@ -161,8 +173,9 @@ describe("themeEngine", () => {
 		assert.equal(bodyClasses.has(THEME_TRANSITION_CLASS), false);
 		assert.equal(timers.scheduled.size, 0);
 
-		// Switching to light-neutral enables 'theme-transition' on body
-		applyThemeToRoot("light-neutral", root, {
+		// Explicit animated transition enables 'theme-transition' on body
+		applyThemeToRoot("obsidian", root, {
+			animate: true,
 			bodyElement: body,
 			scheduleTimeout: timers.scheduleTimeout,
 			cancelTimeout: timers.cancelTimeout,
@@ -172,16 +185,6 @@ describe("themeEngine", () => {
 		const [[, firstTimer]] = Array.from(timers.scheduled.entries());
 		assert.equal(firstTimer.delayMs, THEME_TRANSITION_DURATION_MS);
 
-		// Rapid switch back to obsidian cancels prior timer and keeps class active
-		applyThemeToRoot("obsidian", root, {
-			bodyElement: body,
-			scheduleTimeout: timers.scheduleTimeout,
-			cancelTimeout: timers.cancelTimeout,
-		});
-		assert.equal(timers.cancelled.length, 1);
-		assert.equal(bodyClasses.has(THEME_TRANSITION_CLASS), true);
-		assert.equal(timers.scheduled.size, 1);
-
 		// Once timer elapses, 'theme-transition' is removed cleanly
 		timers.flushAll();
 		assert.equal(bodyClasses.has(THEME_TRANSITION_CLASS), false);
@@ -190,6 +193,9 @@ describe("themeEngine", () => {
 	it("returns cloned CSS variable maps to avoid mutating palette definitions", () => {
 		const copy = getThemeCssVariables("obsidian");
 		copy["--surface-obsidian"] = "#ffffff";
-		assert.equal(THEME_PALETTES.obsidian.variables["--surface-obsidian"], "#060607");
+		assert.equal(
+			THEME_PALETTES.obsidian.variables["--surface-obsidian"],
+			"#020203",
+		);
 	});
 });

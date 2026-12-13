@@ -131,31 +131,33 @@ export function HfOverviewView({
 	};
 
 	return (
-		<div className="space-y-12">
-			{/* Hero Split: Dominant Proposition + Sunlit Studio Architecture */}
-			<section className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
-				<div className="lg:col-span-6 flex flex-col justify-center py-2">
-					<div className="flex flex-wrap items-center gap-2 text-xs font-medium text-amber-800">
+		<div className="space-y-10" data-testid="hf-overview-view">
+			{/* Hero Split: Dominant Proposition + Studio Architecture */}
+			<section className="dimension-hero rounded-2xl border border-[var(--border-clover)] bg-[var(--surface-clover-secondary)] p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+				<div className="lg:col-span-6 flex flex-col justify-center">
+					<div className="flex flex-wrap items-center gap-2 text-xs font-medium text-[var(--accent-gold)]">
 						<span>Model-to-Web-App Guide</span>
-						<span aria-hidden="true">·</span>
+						<span aria-hidden="true" className="text-[var(--accent-silver-muted)]">
+							·
+						</span>
 						<span>6 Simple Steps</span>
 					</div>
 
-					<h1 className="mt-4 text-[clamp(2.25rem,3.8vw,3.5rem)] font-bold tracking-tight leading-[1.08] text-slate-950 [text-wrap:balance]">
+					<h1 className="mt-3 font-editorial text-[clamp(2rem,3.6vw,3.15rem)] font-bold tracking-tight leading-[1.1] text-[var(--accent-silver-brighter)] [text-wrap:balance]">
 						Turn any Hugging Face model into a live web app.
 					</h1>
 
-					<p className="mt-5 text-base leading-7 text-slate-600 max-w-xl">
+					<p className="mt-4 text-sm sm:text-base leading-7 text-[var(--accent-silver)] max-w-xl">
 						Pick your model type, preview your dataset, check if your GPU has
 						enough memory, test live responses safely, and get ready-to-launch
 						files in one place.
 					</p>
 
-					<div className="mt-7 flex flex-wrap items-center gap-4">
+					<div className="mt-6 flex flex-wrap items-center gap-3">
 						<button
 							type="button"
 							onClick={() => onOpenTask("task-1")}
-							className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-medium text-white bg-slate-950 hover:bg-slate-800 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+							className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-[var(--cta-ink)] bg-[var(--cta-bg)] hover:bg-[var(--cta-hover)] rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-gold)]"
 						>
 							<span>Start Step 1</span>
 							<ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -164,39 +166,39 @@ export function HfOverviewView({
 						<button
 							type="button"
 							onClick={() => onNavigate("inference-lab")}
-							className="inline-flex items-center gap-1.5 px-4 py-2.5 text-sm font-medium text-slate-700 hover:text-slate-950 border border-slate-300 bg-white hover:bg-slate-50 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+							className="inline-flex items-center gap-1.5 px-4 py-2.5 text-sm font-medium text-[var(--accent-silver-brighter)] border border-[var(--border-silver)] bg-[var(--surface-control)] hover:border-[var(--accent-gold)] hover:text-[var(--accent-gold)] rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-gold)]"
 						>
-							<span>Try Model Tester</span>
+							<span>Try Model Speed Lab</span>
 						</button>
 					</div>
 
-					<div className="mt-7 pt-5 border-t border-slate-200 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500">
+					<div className="mt-6 pt-4 border-t border-[var(--border-silver)]/70 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[var(--accent-silver-muted)]">
 						<span>Current Project: {identity.projectName}</span>
 						<span aria-hidden="true">·</span>
-						<span className="font-mono text-slate-700">
+						<span className="font-mono text-[var(--accent-silver)]">
 							{identity.baseModelId}
 						</span>
 						<span aria-hidden="true">·</span>
-						<span>Safe &amp; Ready to Share</span>
+						<span className="text-[var(--accent-gold)]">Safe &amp; Ready to Share</span>
 					</div>
 				</div>
 
 				<div className="lg:col-span-6">
-					<div className="h-full min-h-[280px] lg:min-h-[380px] rounded-xl overflow-hidden border border-slate-200 bg-slate-100">
+					<div className="h-full min-h-[260px] lg:min-h-[360px] rounded-xl overflow-hidden border border-[var(--border-silver)] bg-[var(--surface-clover-dark)]">
 						{!heroImgFailed ? (
 							<img
 								src={heroStudioImg}
-								alt="Sunlit architectural machine learning engineering studio with amber optical compute modules"
+								alt="Architectural machine learning engineering studio with amber optical compute modules"
 								referrerPolicy="no-referrer"
 								onError={() => setHeroImgFailed(true)}
-								className="w-full h-full object-cover"
+								className="w-full h-full object-cover luxury-mono-media"
 							/>
 						) : (
-							<div className="w-full h-full flex flex-col items-center justify-center p-8 text-center bg-gradient-to-br from-slate-100 to-amber-50">
-								<p className="text-sm font-semibold text-slate-900">
+							<div className="w-full h-full flex flex-col items-center justify-center p-8 text-center bg-[var(--surface-clover-dark)]">
+								<p className="text-sm font-semibold text-[var(--accent-silver-brighter)]">
 									Hugging Face Land Architecture Studio
 								</p>
-								<p className="mt-1 text-xs text-slate-600">
+								<p className="mt-1 text-xs text-[var(--accent-silver-muted)]">
 									Six-phase pipeline from Hub datasets to production web serving
 								</p>
 							</div>
@@ -208,38 +210,44 @@ export function HfOverviewView({
 			{/* Full-Width 4-Column Pipeline Snapshot Strip */}
 			<section
 				aria-label="Active blueprint metrics"
-				className="bg-white border border-slate-200 rounded-xl grid grid-cols-2 lg:grid-cols-4"
+				className="dimension-kpi-strip surface-clover-secondary border rounded-2xl grid grid-cols-2 lg:grid-cols-4 overflow-hidden"
 			>
-				<div className="p-5 border-b border-r border-slate-200 lg:border-b-0">
-					<p className="text-xs font-medium text-slate-500">Checklist Done</p>
-					<p className="mt-2 text-2xl font-bold font-mono tabular-nums text-slate-950">
+				<div className="p-5 border-b border-r border-[var(--border-silver)]/70 lg:border-b-0">
+					<p className="text-xs font-medium text-[var(--accent-silver-muted)]">
+						Checklist Done
+					</p>
+					<p className="mt-2 text-2xl font-bold font-mono tabular-nums text-[var(--accent-silver-brighter)]">
 						{progress.completed} / {progress.total}
 					</p>
-					<p className="mt-1 text-xs text-slate-500 tabular-nums">
+					<p className="mt-1 text-xs text-[var(--accent-silver-muted)] tabular-nums">
 						{progress.percent}% of steps checked off
 					</p>
 				</div>
 
-				<div className="p-5 border-b border-slate-200 lg:border-b-0 lg:border-r">
-					<p className="text-xs font-medium text-slate-500">Model Type</p>
-					<p className="mt-2 text-lg font-bold text-slate-950 truncate">
+				<div className="p-5 border-b border-[var(--border-silver)]/70 lg:border-b-0 lg:border-r">
+					<p className="text-xs font-medium text-[var(--accent-silver-muted)]">
+						Model Type
+					</p>
+					<p className="mt-2 text-lg font-bold text-[var(--accent-silver-brighter)] truncate">
 						{modalityRec.label}
 					</p>
-					<p className="mt-1 text-xs font-mono text-slate-500 truncate">
+					<p className="mt-1 text-xs font-mono text-[var(--accent-gold)] truncate">
 						{modalityRec.coreLibrary}
 					</p>
 				</div>
 
-				<div className="p-5 border-r border-slate-200">
-					<p className="text-xs font-medium text-slate-500">
+				<div className="p-5 border-r border-[var(--border-silver)]/70">
+					<p className="text-xs font-medium text-[var(--accent-silver-muted)]">
 						GPU Memory Needed
 					</p>
-					<p className="mt-2 text-2xl font-bold font-mono tabular-nums text-slate-950">
+					<p className="mt-2 text-2xl font-bold font-mono tabular-nums text-[var(--accent-silver-brighter)]">
 						{trainingEst.totalVramGb} GB
 					</p>
 					<p
 						className={`mt-1 text-xs font-medium ${
-							trainingEst.fitsInGpu ? "text-amber-800" : "text-red-700"
+							trainingEst.fitsInGpu
+								? "text-[var(--accent-gold)]"
+								: "text-[var(--accent-copper)]"
 						}`}
 					>
 						{trainingEst.fitsInGpu
@@ -249,11 +257,13 @@ export function HfOverviewView({
 				</div>
 
 				<div className="p-5">
-					<p className="text-xs font-medium text-slate-500">Model Run Mode</p>
-					<p className="mt-2 text-lg font-bold text-slate-950 truncate">
+					<p className="text-xs font-medium text-[var(--accent-silver-muted)]">
+						Model Run Mode
+					</p>
+					<p className="mt-2 text-lg font-bold text-[var(--accent-silver-brighter)] truncate">
 						{formatServingModeLabel(servingMode)}
 					</p>
-					<p className="mt-1 text-xs text-slate-500 truncate">
+					<p className="mt-1 text-xs text-[var(--accent-silver-muted)] truncate">
 						Safe built-in mode (keys never exposed)
 					</p>
 				</div>
@@ -262,20 +272,20 @@ export function HfOverviewView({
 			{/* Section 1: Interactive Project Identity Configurator */}
 			<section
 				aria-label="Project identity configurator"
-				className="bg-white border border-slate-200 rounded-xl p-6"
+				className="surface-clover-secondary border rounded-2xl p-6"
 			>
-				<div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-5 border-b border-slate-200">
+				<div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-5 border-b border-[var(--border-silver)]/70">
 					<div>
-						<h2 className="text-lg font-semibold tracking-tight text-slate-950">
-							Section 1. Project Identity & Stack Configuration
+						<h2 className="text-lg font-semibold tracking-tight text-[var(--accent-silver-brighter)]">
+							Project Identity &amp; Stack Configuration
 						</h2>
-						<p className="mt-1 text-sm text-slate-600">
+						<p className="mt-1 text-sm text-[var(--accent-silver-muted)]">
 							Customize the blueprint parameters once — every script, training
 							YAML, API route, Dockerfile, and Model Card updates automatically.
 						</p>
 					</div>
 					{savedNotice && (
-						<span className="inline-flex items-center gap-1.5 text-xs font-medium text-amber-800 whitespace-nowrap">
+						<span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--accent-gold)] whitespace-nowrap">
 							<Check className="w-3.5 h-3.5" aria-hidden="true" />
 							Blueprint identity saved
 						</span>
@@ -289,7 +299,7 @@ export function HfOverviewView({
 					<div className="md:col-span-4">
 						<label
 							htmlFor="hf-project-name"
-							className="block text-xs font-medium text-slate-600 mb-1"
+							className="block text-xs font-medium text-[var(--accent-silver-muted)] mb-1.5"
 						>
 							Project Name
 						</label>
@@ -300,14 +310,14 @@ export function HfOverviewView({
 							onChange={(e) =>
 								setDraft((prev) => ({ ...prev, projectName: e.target.value }))
 							}
-							className="w-full h-9 px-3 text-sm bg-white border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-600/20 focus:border-amber-600"
+							className="w-full h-9 px-3 text-sm bg-[var(--surface-control)] border border-[var(--border-silver)] rounded-lg text-[var(--accent-silver-brighter)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-gold)]/30 focus:border-[var(--accent-gold)]"
 						/>
 					</div>
 
 					<div className="md:col-span-4">
 						<label
 							htmlFor="hf-username"
-							className="block text-xs font-medium text-slate-600 mb-1"
+							className="block text-xs font-medium text-[var(--accent-silver-muted)] mb-1.5"
 						>
 							Hugging Face Handle / Org
 						</label>
@@ -318,14 +328,14 @@ export function HfOverviewView({
 							onChange={(e) =>
 								setDraft((prev) => ({ ...prev, hfUsername: e.target.value }))
 							}
-							className="w-full h-9 px-3 text-sm font-mono bg-white border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-600/20 focus:border-amber-600"
+							className="w-full h-9 px-3 text-sm font-mono bg-[var(--surface-control)] border border-[var(--border-silver)] rounded-lg text-[var(--accent-silver-brighter)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-gold)]/30 focus:border-[var(--accent-gold)]"
 						/>
 					</div>
 
 					<div className="md:col-span-4">
 						<label
 							htmlFor="hf-cloud-target"
-							className="block text-xs font-medium text-slate-600 mb-1"
+							className="block text-xs font-medium text-[var(--accent-silver-muted)] mb-1.5"
 						>
 							Target Hardware / Cloud
 						</label>
@@ -338,7 +348,7 @@ export function HfOverviewView({
 									cloudTarget: e.target.value as HfCloudTarget,
 								}))
 							}
-							className="w-full h-9 px-2.5 text-sm bg-white border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-600/20 focus:border-amber-600"
+							className="w-full h-9 px-2.5 text-sm bg-[var(--surface-control)] border border-[var(--border-silver)] rounded-lg text-[var(--accent-silver-brighter)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-gold)]/30 focus:border-[var(--accent-gold)]"
 						>
 							{CLOUDS.map((cloud) => (
 								<option key={cloud.id} value={cloud.id}>
@@ -349,13 +359,13 @@ export function HfOverviewView({
 					</div>
 
 					<div className="md:col-span-6">
-						<span className="block text-xs font-medium text-slate-600 mb-1.5">
+						<span className="block text-xs font-medium text-[var(--accent-silver-muted)] mb-1.5">
 							Model Modality
 						</span>
 						<div
 							role="group"
 							aria-label="Model modality selector"
-							className="flex flex-wrap items-center gap-1 p-1 bg-slate-100 rounded-lg"
+							className="flex flex-wrap items-center gap-1 p-1 bg-[var(--surface-control)] border border-[var(--border-silver)] rounded-xl"
 						>
 							{MODALITIES.map((mod) => {
 								const active = draft.modality === mod.id;
@@ -363,11 +373,12 @@ export function HfOverviewView({
 									<button
 										key={mod.id}
 										type="button"
+										aria-pressed={active}
 										onClick={() => handleModalitySelect(mod.id)}
-										className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+										className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-gold)] ${
 											active
-												? "bg-white text-slate-950 shadow-xs"
-												: "text-slate-600 hover:text-slate-950"
+												? "bg-[var(--surface-active)] text-[var(--accent-gold)] font-semibold border border-[var(--accent-gold-rich)]/55"
+												: "border border-transparent text-[var(--accent-silver-muted)] hover:text-[var(--accent-silver-brighter)]"
 										}`}
 									>
 										{mod.label}
@@ -380,7 +391,7 @@ export function HfOverviewView({
 					<div className="md:col-span-6">
 						<label
 							htmlFor="hf-web-stack"
-							className="block text-xs font-medium text-slate-600 mb-1.5"
+							className="block text-xs font-medium text-[var(--accent-silver-muted)] mb-1.5"
 						>
 							Target Web Stack
 						</label>
@@ -393,7 +404,7 @@ export function HfOverviewView({
 									webStack: e.target.value as HfWebStack,
 								}))
 							}
-							className="w-full h-10 px-3 text-sm bg-white border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-600/20 focus:border-amber-600"
+							className="w-full h-10 px-3 text-sm bg-[var(--surface-control)] border border-[var(--border-silver)] rounded-lg text-[var(--accent-silver-brighter)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-gold)]/30 focus:border-[var(--accent-gold)]"
 						>
 							{WEB_STACKS.map((stack) => (
 								<option key={stack.id} value={stack.id}>
@@ -406,7 +417,7 @@ export function HfOverviewView({
 					<div className="md:col-span-6">
 						<label
 							htmlFor="hf-base-model"
-							className="block text-xs font-medium text-slate-600 mb-1"
+							className="block text-xs font-medium text-[var(--accent-silver-muted)] mb-1.5"
 						>
 							Base Model ID (Hub)
 						</label>
@@ -417,14 +428,14 @@ export function HfOverviewView({
 							onChange={(e) =>
 								setDraft((prev) => ({ ...prev, baseModelId: e.target.value }))
 							}
-							className="w-full h-9 px-3 text-sm font-mono bg-white border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-600/20 focus:border-amber-600"
+							className="w-full h-9 px-3 text-sm font-mono bg-[var(--surface-control)] border border-[var(--border-silver)] rounded-lg text-[var(--accent-silver-brighter)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-gold)]/30 focus:border-[var(--accent-gold)]"
 						/>
 					</div>
 
 					<div className="md:col-span-6">
 						<label
 							htmlFor="hf-dataset-id"
-							className="block text-xs font-medium text-slate-600 mb-1"
+							className="block text-xs font-medium text-[var(--accent-silver-muted)] mb-1.5"
 						>
 							Dataset ID (Hub)
 						</label>
@@ -435,14 +446,14 @@ export function HfOverviewView({
 							onChange={(e) =>
 								setDraft((prev) => ({ ...prev, datasetId: e.target.value }))
 							}
-							className="w-full h-9 px-3 text-sm font-mono bg-white border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-600/20 focus:border-amber-600"
+							className="w-full h-9 px-3 text-sm font-mono bg-[var(--surface-control)] border border-[var(--border-silver)] rounded-lg text-[var(--accent-silver-brighter)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-gold)]/30 focus:border-[var(--accent-gold)]"
 						/>
 					</div>
 
 					<div className="md:col-span-9">
 						<label
 							htmlFor="hf-core-goal"
-							className="block text-xs font-medium text-slate-600 mb-1"
+							className="block text-xs font-medium text-[var(--accent-silver-muted)] mb-1.5"
 						>
 							Core Goal
 						</label>
@@ -453,7 +464,7 @@ export function HfOverviewView({
 							onChange={(e) =>
 								setDraft((prev) => ({ ...prev, coreGoal: e.target.value }))
 							}
-							className="w-full h-9 px-3 text-sm bg-white border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-600/20 focus:border-amber-600"
+							className="w-full h-9 px-3 text-sm bg-[var(--surface-control)] border border-[var(--border-silver)] rounded-lg text-[var(--accent-silver-brighter)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-gold)]/30 focus:border-[var(--accent-gold)]"
 						/>
 					</div>
 
@@ -461,7 +472,7 @@ export function HfOverviewView({
 						<button
 							type="submit"
 							disabled={savingIdentity}
-							className="w-full h-9 px-4 text-xs font-medium text-white bg-slate-950 hover:bg-slate-800 rounded-lg transition-colors whitespace-nowrap cursor-pointer disabled:opacity-50"
+							className="w-full h-9 px-4 text-xs font-semibold text-[var(--cta-ink)] bg-[var(--cta-bg)] hover:bg-[var(--cta-hover)] rounded-lg transition-colors whitespace-nowrap cursor-pointer disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-gold)]"
 						>
 							{savingIdentity ? "Saving..." : "Apply Blueprint Config"}
 						</button>
@@ -473,10 +484,10 @@ export function HfOverviewView({
 			<section aria-label="Six phase execution roadmap" className="space-y-4">
 				<div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
 					<div>
-						<h2 className="text-xl font-bold tracking-tight text-slate-950">
+						<h2 className="text-xl font-bold tracking-tight text-[var(--accent-silver-brighter)]">
 							Six-Phase Model-to-Web-App Roadmap
 						</h2>
-						<p className="mt-1 text-sm text-slate-600">
+						<p className="mt-1 text-sm text-[var(--accent-silver-muted)]">
 							Work strictly one phase at a time. Select any task to inspect
 							generated code artifacts and verify deliverables.
 						</p>
@@ -497,37 +508,39 @@ export function HfOverviewView({
 								key={task.id}
 								type="button"
 								onClick={() => onOpenTask(task.id)}
-								className="card-clover-interactive group text-left bg-white border border-slate-200 rounded-xl p-5 flex flex-col justify-between cursor-pointer"
+								className="card-clover-interactive surface-clover-secondary group text-left border rounded-2xl p-5 flex flex-col justify-between cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-gold)]"
 							>
 								<div>
-									<div className="flex items-center justify-between gap-2 text-xs text-slate-500">
-										<span className="font-mono font-medium text-amber-800">
+									<div className="flex items-center justify-between gap-2 text-xs text-[var(--accent-silver-muted)]">
+										<span className="font-mono font-semibold text-[var(--accent-gold)]">
 											Phase 0{task.phase}
 										</span>
 										<span
 											className={`font-mono tabular-nums font-medium ${
-												isComplete ? "text-amber-800" : "text-slate-600"
+												isComplete
+													? "text-[var(--accent-gold)]"
+													: "text-[var(--accent-silver-muted)]"
 											}`}
 										>
 											{counts.completed}/{counts.total} verified
 										</span>
 									</div>
 
-									<h3 className="mt-2 text-base font-semibold text-slate-950 group-hover:text-amber-800 transition-colors">
+									<h3 className="mt-2 text-base font-semibold text-[var(--accent-silver-brighter)] group-hover:text-[var(--accent-gold)] transition-colors">
 										{task.title}
 									</h3>
 
-									<p className="mt-2 text-sm leading-6 text-slate-600">
+									<p className="mt-2 text-sm leading-6 text-[var(--accent-silver)]">
 										{task.summary}
 									</p>
 								</div>
 
-								<div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between gap-2 text-xs text-slate-500">
+								<div className="mt-4 pt-3 border-t border-[var(--border-silver)]/60 flex items-center justify-between gap-2 text-xs text-[var(--accent-silver-muted)]">
 									<span className="truncate">
 										{task.hfTools.slice(0, 4).join(" · ")}
 									</span>
 									<ArrowRight
-										className="w-3.5 h-3.5 text-slate-400 group-hover:text-slate-900 shrink-0 transition-colors"
+										className="w-3.5 h-3.5 text-[var(--accent-silver-muted)] group-hover:text-[var(--accent-gold)] shrink-0 transition-colors"
 										aria-hidden="true"
 									/>
 								</div>
@@ -539,31 +552,31 @@ export function HfOverviewView({
 
 			{/* Asymmetric Capability Showcase with Bespoke Photography */}
 			<section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-				<div className="lg:col-span-7 bg-white border border-slate-200 rounded-xl overflow-hidden grid grid-cols-1 sm:grid-cols-12 items-stretch">
-					<div className="sm:col-span-5 bg-slate-100 min-h-[220px]">
+				<div className="lg:col-span-7 card-clover-interactive surface-clover-secondary border rounded-2xl overflow-hidden grid grid-cols-1 sm:grid-cols-12 items-stretch">
+					<div className="sm:col-span-5 bg-[var(--surface-clover-dark)] min-h-[220px]">
 						{!trainImgFailed ? (
 							<img
 								src={trainingClusterImg}
 								alt="Anodized titanium and gold compact GPU training workstation on studio workbench"
 								referrerPolicy="no-referrer"
 								onError={() => setTrainImgFailed(true)}
-								className="w-full h-full object-cover"
+								className="w-full h-full object-cover luxury-mono-media"
 							/>
 						) : (
-							<div className="w-full h-full flex items-center justify-center p-6 text-xs text-slate-600">
-								QLoRA & Safetensors Training Rig
+							<div className="w-full h-full flex items-center justify-center p-6 text-xs text-[var(--accent-silver-muted)]">
+								QLoRA &amp; Safetensors Training Rig
 							</div>
 						)}
 					</div>
 					<div className="sm:col-span-7 p-6 flex flex-col justify-between">
 						<div>
-							<p className="text-xs font-medium text-amber-800">
-								Tasks 01 & 02 · Data & Fine-Tuning
+							<p className="text-xs font-semibold text-[var(--accent-gold)]">
+								Tasks 01 &amp; 02 · Data &amp; Fine-Tuning
 							</p>
-							<h3 className="mt-2 text-lg font-semibold text-slate-950">
-								Single-GPU QLoRA sizing & Dataset Viewer checks
+							<h3 className="mt-2 text-lg font-semibold text-[var(--accent-silver-brighter)]">
+								Single-GPU QLoRA sizing &amp; Dataset Viewer checks
 							</h3>
-							<p className="mt-2 text-sm leading-6 text-slate-600">
+							<p className="mt-2 text-sm leading-6 text-[var(--accent-silver)]">
 								Preview split schemas over HTTP before downloading gigabytes,
 								verify 4-bit Bitsandbytes memory fit on an L4 or A100, and
 								compare Lighteval deltas before shipping weights.
@@ -573,40 +586,40 @@ export function HfOverviewView({
 							<button
 								type="button"
 								onClick={() => onNavigate("data-train")}
-								className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-950 hover:text-amber-800 transition-colors cursor-pointer"
+								className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--accent-gold)] hover:text-[var(--accent-silver-brighter)] transition-colors cursor-pointer"
 							>
-								<span>Open Dataset & Train Workbench</span>
+								<span>Open Dataset &amp; Train Workbench</span>
 								<ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
 							</button>
 						</div>
 					</div>
 				</div>
 
-				<div className="lg:col-span-5 bg-white border border-slate-200 rounded-xl overflow-hidden flex flex-col">
-					<div className="h-44 bg-slate-100 overflow-hidden">
+				<div className="lg:col-span-5 card-clover-interactive surface-clover-secondary border rounded-2xl overflow-hidden flex flex-col">
+					<div className="h-44 bg-[var(--surface-clover-dark)] overflow-hidden">
 						{!edgeImgFailed ? (
 							<img
 								src={edgeDeploymentImg}
-								alt="Optical glass prism refracting amber light rays across architectural white grid"
+								alt="Optical glass prism refracting amber light rays across architectural grid"
 								referrerPolicy="no-referrer"
 								onError={() => setEdgeImgFailed(true)}
-								className="w-full h-full object-cover"
+								className="w-full h-full object-cover luxury-mono-media"
 							/>
 						) : (
-							<div className="w-full h-full flex items-center justify-center p-6 text-xs text-slate-600">
+							<div className="w-full h-full flex items-center justify-center p-6 text-xs text-[var(--accent-silver-muted)]">
 								Serverless to Dedicated Inference Routing
 							</div>
 						)}
 					</div>
 					<div className="p-6 flex-1 flex flex-col justify-between">
 						<div>
-							<p className="text-xs font-medium text-amber-800">
-								Tasks 03 to 06 · Serving & Scale
+							<p className="text-xs font-semibold text-[var(--accent-gold)]">
+								Tasks 03 to 06 · Serving &amp; Scale
 							</p>
-							<h3 className="mt-2 text-lg font-semibold text-slate-950">
+							<h3 className="mt-2 text-lg font-semibold text-[var(--accent-silver-brighter)]">
 								Serverless dev to scale-to-zero endpoints
 							</h3>
-							<p className="mt-2 text-sm leading-6 text-slate-600">
+							<p className="mt-2 text-sm leading-6 text-[var(--accent-silver)]">
 								Switch from Inference Providers to dedicated Endpoints or TEI
 								using environment variables alone, backed by SSE streaming and
 								Docker launch manifests.
@@ -616,9 +629,9 @@ export function HfOverviewView({
 							<button
 								type="button"
 								onClick={() => onNavigate("ship-scale")}
-								className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-950 hover:text-amber-800 transition-colors cursor-pointer"
+								className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--accent-gold)] hover:text-[var(--accent-silver-brighter)] transition-colors cursor-pointer"
 							>
-								<span>Open Ship & Scale Controls</span>
+								<span>Open Ship &amp; Scale Controls</span>
 								<ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
 							</button>
 						</div>
@@ -629,14 +642,14 @@ export function HfOverviewView({
 			{/* Official Hugging Face Ecosystem Stack Table */}
 			<section
 				aria-label="Official Hugging Face ecosystem stack"
-				className="bg-white border border-slate-200 rounded-xl overflow-hidden"
+				className="surface-clover-secondary border rounded-2xl overflow-hidden"
 			>
-				<div className="px-6 py-4 border-b border-slate-200 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+				<div className="px-6 py-4 border-b border-[var(--border-silver)]/70 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
 					<div>
-						<h2 className="text-base font-semibold text-slate-950">
+						<h2 className="text-base font-semibold text-[var(--accent-silver-brighter)]">
 							Official Hugging Face Ecosystem Stack
 						</h2>
-						<p className="text-xs text-slate-500 mt-0.5">
+						<p className="text-xs text-[var(--accent-silver-muted)] mt-0.5">
 							Every library and service referenced across the six-phase
 							blueprint
 						</p>
@@ -645,7 +658,7 @@ export function HfOverviewView({
 					<div className="flex flex-wrap items-center gap-3">
 						<div className="relative">
 							<Search
-								className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+								className="w-3.5 h-3.5 text-[var(--accent-silver-muted)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
 								aria-hidden="true"
 							/>
 							<label htmlFor="eco-search" className="sr-only">
@@ -657,14 +670,14 @@ export function HfOverviewView({
 								value={stackQuery}
 								onChange={(e) => setStackQuery(e.target.value)}
 								placeholder="Filter libraries or roles..."
-								className="h-9 w-56 pl-8 pr-3 text-xs bg-white border border-slate-300 rounded-lg text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-600/20 focus:border-amber-600"
+								className="h-9 w-56 pl-8 pr-3 text-xs bg-[var(--surface-control)] border border-[var(--border-silver)] rounded-lg text-[var(--accent-silver-brighter)] placeholder:text-[var(--accent-silver-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-gold)]/30 focus:border-[var(--accent-gold)]"
 							/>
 						</div>
 
 						<div
 							role="group"
 							aria-label="Filter ecosystem by layer"
-							className="flex flex-wrap items-center gap-1 p-1 bg-slate-100 rounded-lg"
+							className="flex flex-wrap items-center gap-1 p-1 bg-[var(--surface-control)] border border-[var(--border-silver)] rounded-xl"
 						>
 							{ECOSYSTEM_LAYERS.map((layer) => {
 								const active = layerFilter === layer;
@@ -672,11 +685,12 @@ export function HfOverviewView({
 									<button
 										key={layer}
 										type="button"
+										aria-pressed={active}
 										onClick={() => setLayerFilter(layer)}
-										className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+										className={`px-2.5 py-1 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-gold)] ${
 											active
-												? "bg-white text-slate-950 shadow-xs"
-												: "text-slate-600 hover:text-slate-950"
+												? "bg-[var(--surface-active)] text-[var(--accent-gold)] font-semibold border border-[var(--accent-gold-rich)]/55"
+												: "border border-transparent text-[var(--accent-silver-muted)] hover:text-[var(--accent-silver-brighter)]"
 										}`}
 									>
 										{layer === "all" ? "All Layers" : layer}
@@ -689,7 +703,7 @@ export function HfOverviewView({
 
 				{filteredStack.length === 0 ? (
 					<div className="px-6 py-10 text-center">
-						<p className="text-sm font-medium text-slate-800">
+						<p className="text-sm font-medium text-[var(--accent-silver-brighter)]">
 							No ecosystem libraries match your filter
 						</p>
 						<button
@@ -698,7 +712,7 @@ export function HfOverviewView({
 								setLayerFilter("all");
 								setStackQuery("");
 							}}
-							className="mt-3 px-3.5 py-1.5 text-xs font-medium text-slate-900 border border-slate-300 rounded-lg hover:bg-slate-50 cursor-pointer"
+							className="mt-3 px-3.5 py-1.5 text-xs font-medium text-[var(--accent-silver-brighter)] bg-[var(--surface-control)] border border-[var(--border-silver)] rounded-lg hover:border-[var(--accent-gold)] cursor-pointer"
 						>
 							Reset Filter
 						</button>
@@ -707,28 +721,33 @@ export function HfOverviewView({
 					<div className="overflow-x-auto">
 						<table className="w-full text-left border-collapse">
 							<thead>
-								<tr className="border-b border-slate-200 bg-slate-50/70 text-xs font-medium text-slate-500">
+								<tr className="border-b border-[var(--border-silver)]/70 bg-[var(--surface-clover-dark)]/60 text-xs font-medium text-[var(--accent-silver-muted)]">
 									<th className="py-2.5 px-6">Layer</th>
 									<th className="py-2.5 px-4">Library / Service</th>
 									<th className="py-2.5 px-4">Engineering Role</th>
 									<th className="py-2.5 px-6 text-right">Blueprint Phase</th>
 								</tr>
 							</thead>
-							<tbody className="divide-y divide-slate-100 text-xs">
+							<tbody className="divide-y divide-[var(--border-silver)]/50 text-xs">
 								{filteredStack.map((item) => (
-									<tr key={item.id} className="hover:bg-slate-50/60">
-										<td className="py-3 px-6 font-medium text-slate-600 whitespace-nowrap">
+									<tr
+										key={item.id}
+										className="hover:bg-[var(--surface-active)]/40 transition-colors"
+									>
+										<td className="py-3 px-6 font-medium text-[var(--accent-silver-muted)] whitespace-nowrap">
 											{item.layer}
 										</td>
-										<td className="py-3 px-4 font-semibold text-slate-950 whitespace-nowrap">
+										<td className="py-3 px-4 font-semibold text-[var(--accent-silver-brighter)] whitespace-nowrap">
 											{item.name}
 										</td>
-										<td className="py-3 px-4 text-slate-600">{item.role}</td>
+										<td className="py-3 px-4 text-[var(--accent-silver)]">
+											{item.role}
+										</td>
 										<td className="py-3 px-6 text-right whitespace-nowrap">
 											<button
 												type="button"
 												onClick={() => onOpenTask(`task-${item.taskPhase}`)}
-												className="font-mono font-medium text-amber-800 hover:text-amber-950 underline-offset-2 hover:underline cursor-pointer"
+												className="font-mono font-medium text-[var(--accent-gold)] hover:text-[var(--accent-silver-brighter)] underline-offset-2 hover:underline cursor-pointer"
 											>
 												Task 0{item.taskPhase}
 											</button>

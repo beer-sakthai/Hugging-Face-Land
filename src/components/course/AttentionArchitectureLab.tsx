@@ -57,10 +57,10 @@ export function TransferLearningLab() {
 							<p className="text-xs font-mono tabular-nums font-semibold text-[var(--accent-copper)] mb-1">
 								{item.year}
 							</p>
-							<p className="text-sm font-semibold text-[#ECEEF2] mb-1.5">
+							<p className="text-sm font-semibold text-[var(--accent-silver-brighter)] mb-1.5">
 								{item.milestone}
 							</p>
-							<p className="text-xs text-[#B4BAC4] leading-relaxed">
+							<p className="text-xs text-[var(--accent-silver)] leading-relaxed">
 								{item.detail}
 							</p>
 						</div>
@@ -73,7 +73,7 @@ export function TransferLearningLab() {
 				<h3 className="text-base font-semibold text-[var(--accent-gold)] mb-1">
 					Transfer Learning: Pretraining vs. Fine-Tuning
 				</h3>
-				<p className="text-xs text-[#B4BAC4] mb-4">
+				<p className="text-xs text-[var(--accent-silver)] mb-4">
 					Training a frontier LLM from scratch requires trillions of tokens and
 					thousands of GPU-days. Transfer learning downloads the pretrained
 					weights from the Hub and adapts them to your task in minutes.
@@ -81,58 +81,58 @@ export function TransferLearningLab() {
 
 				<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
 					<div className="card-clover-interactive surface-clover-secondary border rounded-xl p-4 space-y-2">
-						<div className="flex items-center justify-between text-xs text-[#9CA2AD]">
-							<span className="font-semibold text-[#ECEEF2] text-sm">
+						<div className="flex items-center justify-between text-xs text-[var(--accent-silver-muted)]">
+							<span className="font-semibold text-[var(--accent-silver-brighter)] text-sm">
 								Stage 1: Self-Supervised Pretraining
 							</span>
 							<span className="font-mono tabular-nums">
 								Weeks · Trillions of tokens
 							</span>
 						</div>
-						<p className="text-xs text-[#B4BAC4] leading-relaxed">
+						<p className="text-xs text-[var(--accent-silver)] leading-relaxed">
 							Starts from random weights and optimizes a self-supervised
 							language objective directly over raw text—no manual human labels
 							needed.
 						</p>
-						<div className="pt-2 border-t border-[#24231F] grid grid-cols-2 gap-3 text-xs">
+						<div className="pt-2 border-t border-[var(--border-clover)] grid grid-cols-2 gap-3 text-xs">
 							<div>
-								<p className="text-[#8E95A1]">Compute Budget</p>
+								<p className="text-[var(--accent-silver-muted)]">Compute Budget</p>
 								<p className="font-mono tabular-nums font-semibold text-[var(--accent-copper)]">
 									10,000+ GPU hrs
 								</p>
 							</div>
 							<div>
-								<p className="text-[#8E95A1]">Output Artifact</p>
-								<p className="font-semibold text-[#ECEEF2]">
+								<p className="text-[var(--accent-silver-muted)]">Output Artifact</p>
+								<p className="font-semibold text-[var(--accent-silver-brighter)]">
 									General Base Model
 								</p>
 							</div>
 						</div>
 					</div>
 
-					<div className="border border-[#D4AF37]/40 rounded-xl p-4 bg-[#17130D] space-y-2">
-						<div className="flex items-center justify-between text-xs text-[#9CA2AD]">
-							<span className="font-semibold text-[#ECEEF2] text-sm">
+					<div className="border border-[var(--accent-gold)]/40 rounded-xl p-4 bg-[var(--surface-control)] space-y-2">
+						<div className="flex items-center justify-between text-xs text-[var(--accent-silver-muted)]">
+							<span className="font-semibold text-[var(--accent-silver-brighter)] text-sm">
 								Stage 2: Task Fine-Tuning (Transfer)
 							</span>
 							<span className="font-mono tabular-nums text-[var(--accent-clover)]">
 								Minutes · 1K–50K examples
 							</span>
 						</div>
-						<p className="text-xs text-[#C8CDD6] leading-relaxed">
+						<p className="text-xs text-[var(--accent-silver)] leading-relaxed">
 							Initializes from the Hub checkpoint and updates weights (or LoRA
 							adapters) on domain-specific labeled data with dramatically lower
 							cost and emissions.
 						</p>
-						<div className="pt-2 border-t border-[#D4AF37]/25 grid grid-cols-2 gap-3 text-xs">
+						<div className="pt-2 border-t border-[var(--accent-gold)]/25 grid grid-cols-2 gap-3 text-xs">
 							<div>
-								<p className="text-[#9CA2AD]">Compute Budget</p>
+								<p className="text-[var(--accent-silver-muted)]">Compute Budget</p>
 								<p className="font-mono tabular-nums font-semibold text-[var(--accent-clover)]">
 									0.5–4 GPU hrs
 								</p>
 							</div>
 							<div>
-								<p className="text-[#9CA2AD]">Output Artifact</p>
+								<p className="text-[var(--accent-silver-muted)]">Output Artifact</p>
 								<p className="font-semibold text-[var(--accent-gold)]">
 									Domain Specialist Model
 								</p>
@@ -149,7 +149,7 @@ export function TransferLearningLab() {
 						<h3 className="text-base font-semibold text-[var(--accent-gold)]">
 							Interactive Pretraining Objective Explorer
 						</h3>
-						<p className="text-xs text-[#B4BAC4]">
+						<p className="text-xs text-[var(--accent-silver)]">
 							Toggle between Causal Language Modeling (Decoder LLMs) and Masked
 							Language Modeling (Encoders).
 						</p>
@@ -160,8 +160,8 @@ export function TransferLearningLab() {
 							onClick={() => setObjective("clm")}
 							className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
 								objective === "clm"
-									? "bg-[#1A1610] text-[var(--accent-gold)] border border-[var(--accent-gold-rich)]/50"
-									: "text-[#A7ADB7] hover:text-[#ECEEF2] border border-transparent"
+									? "bg-[var(--surface-active)] text-[var(--accent-gold)] border border-[var(--accent-gold-rich)]/50"
+									: "text-[var(--accent-silver-muted)] hover:text-[var(--accent-silver-brighter)] border border-transparent"
 							}`}
 						>
 							Causal LM (Next Token)
@@ -171,8 +171,8 @@ export function TransferLearningLab() {
 							onClick={() => setObjective("mlm")}
 							className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
 								objective === "mlm"
-									? "bg-[#1A1610] text-[var(--accent-gold)] border border-[var(--accent-gold-rich)]/50"
-									: "text-[#A7ADB7] hover:text-[#ECEEF2] border border-transparent"
+									? "bg-[var(--surface-active)] text-[var(--accent-gold)] border border-[var(--accent-gold-rich)]/50"
+									: "text-[var(--accent-silver-muted)] hover:text-[var(--accent-silver-brighter)] border border-transparent"
 							}`}
 						>
 							Masked LM (Fill Mask)
@@ -185,7 +185,7 @@ export function TransferLearningLab() {
 						<div className="flex flex-wrap items-center justify-between gap-2">
 							<label
 								htmlFor="clm-step-slider"
-								className="text-xs font-medium text-[#D4D8DF]"
+								className="text-xs font-medium text-[var(--accent-silver)]"
 							>
 								Autoregressive step: {stepIndex} of {clmTokens.length - 1}
 							</label>
@@ -196,7 +196,7 @@ export function TransferLearningLab() {
 								max={clmTokens.length - 1}
 								value={stepIndex}
 								onChange={(e) => setStepIndex(Number(e.target.value))}
-								className="w-44 accent-[#D4AF37] cursor-pointer"
+								className="w-44 accent-[var(--accent-gold)] cursor-pointer"
 							/>
 						</div>
 						<div className="flex flex-wrap items-center gap-2">
@@ -208,10 +208,10 @@ export function TransferLearningLab() {
 										key={tok}
 										className={`px-3 py-1.5 rounded-xl text-sm font-mono border ${
 											isTarget
-												? "btn-metallic-gold border-[#D4AF37] font-semibold"
+												? "btn-metallic-gold border-[var(--accent-gold)] font-semibold"
 												: isInput
-													? "bg-[#191916] text-[#ECEEF2] border-[#32312C]"
-													: "bg-[#11110F] text-[#666C76] border-dashed border-[#2C2B27]"
+													? "bg-[var(--surface-control)] text-[var(--accent-silver-brighter)] border-[var(--border-clover)]"
+													: "bg-[var(--surface-control)] text-[var(--accent-silver-muted)] border-dashed border-[var(--border-clover)]"
 										}`}
 									>
 										{isTarget ? `Predict: "${tok}"` : isInput ? tok : "hidden"}
@@ -219,7 +219,7 @@ export function TransferLearningLab() {
 								);
 							})}
 						</div>
-						<p className="text-xs text-[#B4BAC4]">
+						<p className="text-xs text-[var(--accent-silver)]">
 							The decoder reads only the visible prefix tokens on the left and
 							predicts the highlighted next token. Future tokens remain masked
 							out.
@@ -235,8 +235,8 @@ export function TransferLearningLab() {
 										key={tok}
 										className={`px-3 py-1.5 rounded-xl text-sm font-mono border ${
 											isMask
-												? "bg-[#D4AF37]/20 text-[#F3E2BA] border-[#D4AF37]/50 font-semibold"
-												: "bg-[#191916] text-[#ECEEF2] border-[#32312C]"
+												? "bg-[var(--accent-gold)]/20 text-[var(--accent-silver-brighter)] border-[var(--accent-gold)]/50 font-semibold"
+												: "bg-[var(--surface-control)] text-[var(--accent-silver-brighter)] border-[var(--border-clover)]"
 										}`}
 									>
 										{isMask ? "[MASK] -> self-attention (94.2%)" : tok}
@@ -244,7 +244,7 @@ export function TransferLearningLab() {
 								);
 							})}
 						</div>
-						<p className="text-xs text-[#B4BAC4]">
+						<p className="text-xs text-[var(--accent-silver)]">
 							The encoder sees both left context (&quot;Transformers use&quot;)
 							and right context (&quot;to weigh context&quot;) simultaneously to
 							reconstruct the masked token.
@@ -291,7 +291,7 @@ export function SelfAttentionLab() {
 						<h3 className="text-base font-semibold text-[var(--accent-gold)]">
 							Interactive Self-Attention Arc Visualizer
 						</h3>
-						<p className="text-xs text-[#B4BAC4]">
+						<p className="text-xs text-[var(--accent-silver)]">
 							Click any token below to inspect which context words receive the
 							highest attention weight.
 						</p>
@@ -308,8 +308,8 @@ export function SelfAttentionLab() {
 									}}
 									className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
 										sentenceId === s.id
-											? "bg-[#1A1610] text-[var(--accent-gold)] border border-[var(--accent-gold-rich)]/50"
-											: "text-[#A7ADB7] hover:text-[#ECEEF2] border border-transparent"
+											? "bg-[var(--surface-active)] text-[var(--accent-gold)] border border-[var(--accent-gold-rich)]/50"
+											: "text-[var(--accent-silver-muted)] hover:text-[var(--accent-silver-brighter)] border border-transparent"
 									}`}
 								>
 									{s.label}
@@ -322,8 +322,8 @@ export function SelfAttentionLab() {
 								onClick={() => setMode("encoder")}
 								className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
 									mode === "encoder"
-										? "bg-[#22211D] text-[var(--accent-clover)] border border-[#D4AF37]/35"
-										: "text-[#A7ADB7] hover:text-[#ECEEF2] border border-transparent"
+										? "bg-[var(--surface-clover-elevated)] text-[var(--accent-clover)] border border-[var(--accent-gold)]/35"
+										: "text-[var(--accent-silver-muted)] hover:text-[var(--accent-silver-brighter)] border border-transparent"
 								}`}
 							>
 								Bidirectional
@@ -333,8 +333,8 @@ export function SelfAttentionLab() {
 								onClick={() => setMode("decoder")}
 								className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
 									mode === "decoder"
-										? "bg-[#22211D] text-[var(--accent-clover)] border border-[#D4AF37]/35"
-										: "text-[#A7ADB7] hover:text-[#ECEEF2] border border-transparent"
+										? "bg-[var(--surface-clover-elevated)] text-[var(--accent-clover)] border border-[var(--accent-gold)]/35"
+										: "text-[var(--accent-silver-muted)] hover:text-[var(--accent-silver-brighter)] border border-transparent"
 								}`}
 							>
 								Causal Mask
@@ -344,7 +344,7 @@ export function SelfAttentionLab() {
 				</div>
 
 				{/* Interactive SVG Arc Diagram */}
-				<div className="border border-[#282723] rounded-xl bg-[#0D0D0B] p-4 overflow-x-auto">
+				<div className="border border-[var(--border-clover-strong)] rounded-xl bg-[var(--surface-control)] p-4 overflow-x-auto">
 					<svg
 						viewBox={`0 0 ${svgWidth} ${svgHeight}`}
 						className="w-full min-w-[560px] h-auto"
@@ -373,7 +373,7 @@ export function SelfAttentionLab() {
 									key={`arc-${tok}-${targetIdx}`}
 									d={d}
 									fill="none"
-									stroke={w > 0.25 ? "#D4AF37" : "#E5C98B"}
+									stroke={w > 0.25 ? "var(--accent-gold)" : "var(--accent-silver-muted)"}
 									strokeOpacity={opacity}
 									strokeWidth={strokeWidth}
 									strokeLinecap="round"
@@ -394,10 +394,10 @@ export function SelfAttentionLab() {
 										r={isFocused ? 6.5 : 4.5}
 										fill={
 											isFocused
-												? "#E5C98B"
+												? "var(--accent-gold)"
 												: isBlocked
-													? "#3B3A35"
-													: "#D4AF37"
+													? "var(--border-clover-strong)"
+													: "var(--accent-silver)"
 										}
 										fillOpacity={
 											isFocused
@@ -411,7 +411,7 @@ export function SelfAttentionLab() {
 										x={cx}
 										y={baselineY + 14}
 										textAnchor="middle"
-										className="fill-[#ECEEF2] font-mono"
+										className="fill-[var(--accent-silver-brighter)] font-mono"
 										style={{
 											fontSize: "12px",
 											fontWeight: isFocused ? 700 : 500,
@@ -423,7 +423,7 @@ export function SelfAttentionLab() {
 										x={cx}
 										y={baselineY + 31}
 										textAnchor="middle"
-										className="fill-[#9CA2AD] font-mono"
+										className="fill-[var(--accent-silver-muted)] font-mono"
 										style={{ fontSize: "10px" }}
 									>
 										{isBlocked ? "masked" : `${Math.round(w * 100)}%`}
@@ -436,7 +436,7 @@ export function SelfAttentionLab() {
 
 				{/* Accessible Token Focus Buttons */}
 				<div className="flex flex-wrap items-center gap-2">
-					<span className="text-xs text-[#9CA2AD] mr-1">Focus token:</span>
+					<span className="text-xs text-[var(--accent-silver-muted)] mr-1">Focus token:</span>
 					{sentence.tokens.map((tok, idx) => {
 						const active = idx === safeFocus;
 						return (
@@ -446,8 +446,8 @@ export function SelfAttentionLab() {
 								onClick={() => setFocusIdx(idx)}
 								className={`px-3 py-1.5 rounded-xl text-xs font-mono transition-all cursor-pointer whitespace-nowrap shrink-0 border ${
 									active
-										? "btn-metallic-gold border-[#D4AF37] font-semibold"
-										: "bg-[#0F0F0D] text-[#D4D8DF] border-[#2E2D28] hover:border-[#D4AF37]/50"
+										? "btn-metallic-gold border-[var(--accent-gold)] font-semibold"
+										: "bg-[var(--surface-control)] text-[var(--accent-silver)] border-[var(--border-clover)] hover:border-[var(--accent-gold)]/50"
 								}`}
 							>
 								{tok}
@@ -456,7 +456,7 @@ export function SelfAttentionLab() {
 					})}
 				</div>
 
-				<p className="text-xs text-[#B4BAC4]">{sentence.description}</p>
+				<p className="text-xs text-[var(--accent-silver)]">{sentence.description}</p>
 			</div>
 
 			{/* Shared Body vs Task-Specific Heads */}
@@ -469,7 +469,7 @@ export function SelfAttentionLab() {
 						<p className="font-semibold text-[var(--accent-gold)] mb-1">
 							1. Shared Transformer Body
 						</p>
-						<p className="text-[#B4BAC4] leading-relaxed">
+						<p className="text-[var(--accent-silver)] leading-relaxed">
 							Outputs a high-dimensional hidden vector (e.g., 768 or 4096 dims)
 							for every input token, encoding rich grammar and meaning.
 						</p>
@@ -478,7 +478,7 @@ export function SelfAttentionLab() {
 						<p className="font-semibold text-[var(--accent-copper)] mb-1">
 							2. Task-Specific Head
 						</p>
-						<p className="text-[#B4BAC4] leading-relaxed">
+						<p className="text-[var(--accent-silver)] leading-relaxed">
 							A lightweight linear projection layer attached on top: sequence
 							classification (2–N classes), token NER, or vocabulary LM head
 							(32K–128K logits).
@@ -488,7 +488,7 @@ export function SelfAttentionLab() {
 						<p className="font-semibold text-[var(--accent-clover)] mb-1">
 							3. Why This Matters
 						</p>
-						<p className="text-[#B4BAC4] leading-relaxed">
+						<p className="text-[var(--accent-silver)] leading-relaxed">
 							The exact same pretrained checkpoint can solve sentiment, NER, or
 							retrieval simply by swapping the final head during fine-tuning.
 						</p>
@@ -527,7 +527,7 @@ export function ArchitecturesWorkbenchLab() {
 						<h3 className="text-base font-semibold text-[var(--accent-gold)]">
 							Three Transformer Families
 						</h3>
-						<p className="text-xs text-[#B4BAC4]">
+						<p className="text-xs text-[var(--accent-silver)]">
 							Inspect attention masks, pretraining objectives, and ideal
 							production tasks for each architecture.
 						</p>
@@ -548,8 +548,8 @@ export function ArchitecturesWorkbenchLab() {
 									onClick={() => setSelectedArch(item.id)}
 									className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
 										active
-											? "bg-[#1A1610] text-[var(--accent-gold)] border border-[var(--accent-gold-rich)]/50"
-											: "text-[#A7ADB7] hover:text-[#ECEEF2] border border-transparent"
+											? "bg-[var(--surface-active)] text-[var(--accent-gold)] border border-[var(--accent-gold-rich)]/50"
+											: "text-[var(--accent-silver-muted)] hover:text-[var(--accent-silver-brighter)] border border-transparent"
 									}`}
 								>
 									{item.name}
@@ -566,46 +566,46 @@ export function ArchitecturesWorkbenchLab() {
 							<p className="text-xs font-medium text-[var(--accent-copper)]">
 								{profile.tagline}
 							</p>
-							<h4 className="text-lg font-semibold text-[#ECEEF2]">
+							<h4 className="text-lg font-semibold text-[var(--accent-silver-brighter)]">
 								{profile.name}
 							</h4>
 
 							<div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1 text-xs">
 								<div>
-									<p className="text-[#8E95A1] mb-0.5">Attention Pattern</p>
+									<p className="text-[var(--accent-silver-muted)] mb-0.5">Attention Pattern</p>
 									<p className="font-medium text-[var(--accent-gold)]">
 										{profile.attentionPattern}
 									</p>
 								</div>
 								<div>
-									<p className="text-[#8E95A1] mb-0.5">Pretraining Objective</p>
+									<p className="text-[var(--accent-silver-muted)] mb-0.5">Pretraining Objective</p>
 									<p className="font-medium text-[var(--accent-clover)]">
 										{profile.pretrainingObjective}
 									</p>
 								</div>
 							</div>
 
-							<div className="pt-2 border-t border-[#24231F]">
-								<p className="text-xs text-[#8E95A1] mb-1.5">
+							<div className="pt-2 border-t border-[var(--border-clover)]">
+								<p className="text-xs text-[var(--accent-silver-muted)] mb-1.5">
 									Representative Model Families
 								</p>
-								<p className="text-xs font-mono text-[#D4D8DF]">
+								<p className="text-xs font-mono text-[var(--accent-silver)]">
 									{profile.representativeModels.join(" · ")}
 								</p>
 							</div>
 
-							<div className="pt-2 border-t border-[#24231F]">
-								<p className="text-xs font-semibold text-[#ECEEF2] mb-1.5">
+							<div className="pt-2 border-t border-[var(--border-clover)]">
+								<p className="text-xs font-semibold text-[var(--accent-silver-brighter)] mb-1.5">
 									Best Production Use Cases
 								</p>
-								<ul className="space-y-1 text-xs text-[#B4BAC4] list-disc pl-4">
+								<ul className="space-y-1 text-xs text-[var(--accent-silver)] list-disc pl-4">
 									{profile.bestUseCases.map((u) => (
 										<li key={u}>{u}</li>
 									))}
 								</ul>
 							</div>
 
-							<p className="text-xs text-[#B4BAC4] pt-2 border-t border-[#24231F]">
+							<p className="text-xs text-[var(--accent-silver)] pt-2 border-t border-[var(--border-clover)]">
 								<span className="font-semibold text-[var(--accent-copper)]">
 									Trade-off:{" "}
 								</span>
@@ -617,7 +617,7 @@ export function ArchitecturesWorkbenchLab() {
 					{/* Right: Interactive Attention Mask Matrix */}
 					<div className="lg:col-span-5 card-clover-interactive surface-clover-secondary border rounded-xl p-5 space-y-3">
 						<div className="flex items-center justify-between">
-							<h4 className="text-xs font-semibold text-[#ECEEF2]">
+							<h4 className="text-xs font-semibold text-[var(--accent-silver-brighter)]">
 								Attention Mask Matrix ({MATRIX_TOKENS.length}×
 								{MATRIX_TOKENS.length})
 							</h4>
@@ -637,13 +637,13 @@ export function ArchitecturesWorkbenchLab() {
 							>
 								<thead>
 									<tr>
-										<th className="p-1.5 text-left text-[#8B919C] font-normal">
+										<th className="p-1.5 text-left text-[var(--accent-silver-muted)] font-normal">
 											Q \ K
 										</th>
 										{MATRIX_TOKENS.map((tok) => (
 											<th
 												key={`col-${tok}`}
-												className="p-1.5 text-center font-medium text-[#D4D8DF]"
+												className="p-1.5 text-center font-medium text-[var(--accent-silver)]"
 											>
 												{tok}
 											</th>
@@ -653,7 +653,7 @@ export function ArchitecturesWorkbenchLab() {
 								<tbody>
 									{MATRIX_TOKENS.map((rowTok, rIdx) => (
 										<tr key={`row-${rowTok}`}>
-											<td className="p-1.5 font-medium text-[#D4D8DF]">
+											<td className="p-1.5 font-medium text-[var(--accent-silver)]">
 												{rowTok}
 											</td>
 											{MATRIX_TOKENS.map((colTok, cIdx) => {
@@ -667,8 +667,8 @@ export function ArchitecturesWorkbenchLab() {
 														<div
 															className={`rounded-lg py-2 px-1 tabular-nums text-[11px] border ${
 																allowed
-																	? "bg-[#D4AF37]/15 border-[#D4AF37]/45 text-[#F3E2BA] font-semibold"
-																	: "bg-[#181815] border-[#262522] text-[#666C76]"
+																	? "bg-[var(--accent-gold)]/15 border-[var(--accent-gold)]/45 text-[var(--accent-silver-brighter)] font-semibold"
+																	: "bg-[var(--surface-clover-elevated)] border-[var(--border-clover-strong)] text-[var(--accent-silver-muted)]"
 															}`}
 														>
 															{allowed ? weight.toFixed(2) : "−∞"}
@@ -682,7 +682,7 @@ export function ArchitecturesWorkbenchLab() {
 							</table>
 						</div>
 
-						<p className="text-xs text-[#9CA2AD] leading-relaxed">
+						<p className="text-xs text-[var(--accent-silver-muted)] leading-relaxed">
 							{selectedArch === "decoder"
 								? "Upper-right cells are set to −∞ before softmax so tokens cannot inspect future words during autoregressive generation."
 								: selectedArch === "encoder"
@@ -701,17 +701,17 @@ export function ArchitecturesWorkbenchLab() {
 				<div className="overflow-x-auto">
 					<table className="w-full text-left text-xs border-collapse">
 						<thead>
-							<tr className="border-b border-[#262522] text-[#9CA2AD]">
+							<tr className="border-b border-[var(--border-clover-strong)] text-[var(--accent-silver-muted)]">
 								<th className="py-2.5 pr-4 font-medium">Product Task</th>
 								<th className="py-2.5 px-4 font-medium">Recommended</th>
 								<th className="py-2.5 px-4 font-medium">Why It Fits</th>
 								<th className="py-2.5 pl-4 font-medium">Hub Starting Point</th>
 							</tr>
 						</thead>
-						<tbody className="divide-y divide-[#22211D]">
+						<tbody className="divide-y divide-[var(--border-clover)]">
 							{TASK_TO_ARCH_RECOMMENDATIONS.map((row) => (
 								<tr key={row.id} className="align-top">
-									<td className="py-3 pr-4 font-medium text-[#ECEEF2]">
+									<td className="py-3 pr-4 font-medium text-[var(--accent-silver-brighter)]">
 										{row.task}
 									</td>
 									<td className="py-3 px-4 whitespace-nowrap">
@@ -723,7 +723,7 @@ export function ArchitecturesWorkbenchLab() {
 											{row.recommended}
 										</button>
 									</td>
-									<td className="py-3 px-4 text-[#B4BAC4]">{row.rationale}</td>
+									<td className="py-3 px-4 text-[var(--accent-silver)]">{row.rationale}</td>
 									<td className="py-3 pl-4 font-mono text-[var(--accent-copper)]">
 										{row.exampleModel}
 									</td>
