@@ -10,7 +10,10 @@ import {
 	INITIAL_FLEET_SERVICES,
 	INITIAL_HARDENING_TASKS,
 } from "./src/lib/seedData.ts";
-import { WORKFLOW_STEPS } from "./src/lib/patchingEngine.ts";
+import {
+	sliceWorkItemsIntoPRs,
+	WORKFLOW_STEPS,
+} from "./src/lib/patchingEngine.ts";
 import {
 	DEFAULT_BATCH_CONFIG,
 	generateGroundedDesignDoc,
@@ -78,6 +81,7 @@ import {
 } from "./src/lib/bizOpsEngine.ts";
 import {
 	CHAPTER_1_LESSONS,
+	COURSE_QUIZ_QUESTIONS,
 	INITIAL_COURSE_STATE,
 	type CourseLessonId,
 	type LlmCourseStatePayload,
@@ -759,7 +763,16 @@ async function startServer() {
 		next();
 	});
 
-	app.use("/api/hf-design", createHfDesignRouter());
+	// Registered ahead of the router so floods are rejected before token verification.
+	app.use(
+		"/api/hf-design",
+		createSlidingWindowRateLimiter({
+			windowMs: 60_000,
+			maxRequests: 120,
+			keyPrefix: "hf-design",
+		}),
+		createHfDesignRouter(),
+	);
 
 	// Bootstrap all workspace state
 	app.get("/api/bootstrap", (_req, res) => {
@@ -931,7 +944,14 @@ async function startServer() {
 				.json({ error: "itemId (string) and done (boolean) are required." });
 			return;
 		}
-		hfChecklistState[body.itemId] = body.done;
+		const itemId = Object.keys(DEFAULT_CHECKLIST_STATE).find(
+			(id) => id === body.itemId,
+		);
+		if (!itemId) {
+			res.status(404).json({ error: "Checklist item not found." });
+			return;
+		}
+		hfChecklistState[itemId] = body.done;
 		res.json({ checklistState: hfChecklistState });
 	});
 
@@ -1803,12 +1823,26 @@ async function startServer() {
 
 	// Update PR review status or checklist item
 	app.patch("/api/release/prs/:id", (req, res) => {
-		const prId = req.params.id;
 		const body = (req.body ?? {}) as {
 			status?: PrStatus;
 			checkId?: string;
 			done?: boolean;
 		};
+
+		const pr = sliceWorkItemsIntoPRs(
+			hardeningTasks,
+			currentPrStrategy,
+			currentMaxLoc,
+		).find((item) => item.id === req.params.id);
+		if (!pr) {
+			res.status(404).json({ error: "Pull request not found." });
+			return;
+		}
+		const check = pr.checklist.find((item) => item.id === body.checkId);
+		if (body.checkId !== undefined && !check) {
+			res.status(404).json({ error: "Checklist item not found." });
+			return;
+		}
 
 		if (
 			body.status === "draft" ||
@@ -1816,10 +1850,10 @@ async function startServer() {
 			body.status === "approved" ||
 			body.status === "merged"
 		) {
-			prStatusOverrides[prId] = body.status;
+			prStatusOverrides[pr.id] = body.status;
 		}
-		if (typeof body.checkId === "string" && typeof body.done === "boolean") {
-			prChecklistOverrides[body.checkId] = body.done;
+		if (check && typeof body.done === "boolean") {
+			prChecklistOverrides[check.id] = body.done;
 		}
 
 		res.json({
@@ -1948,9 +1982,16 @@ async function startServer() {
 		}
 		const sanitized: Record<string, number> = {};
 		if (body.answers && typeof body.answers === "object") {
-			for (const [k, v] of Object.entries(body.answers)) {
+			for (const question of COURSE_QUIZ_QUESTIONS) {
+				if (
+					question.assessment !== body.assessment ||
+					!Object.hasOwn(body.answers, question.id)
+				) {
+					continue;
+				}
+				const v = body.answers[question.id];
 				if (typeof v === "number" && Number.isInteger(v) && v >= 0 && v <= 5) {
-					sanitized[k] = v;
+					sanitized[question.id] = v;
 				}
 			}
 		}
@@ -1981,7 +2022,7 @@ async function startServer() {
 		const body = (req.body ?? {}) as { id?: string; checked?: boolean };
 		if (
 			typeof body.id !== "string" ||
-			!(body.id in llmCourseState.biasMitigationChecks) ||
+			!Object.hasOwn(llmCourseState.biasMitigationChecks, body.id) ||
 			typeof body.checked !== "boolean"
 		) {
 			res.status(400).json({ error: "Invalid bias checklist update." });
@@ -2366,6 +2407,19 @@ async function startServer() {
 		maxRequests: 24,
 		keyPrefix: "ai-assistant",
 	});
+	// Plain health checks stay unlimited so uptime monitors never see a 429.
+	const dbProbeRateLimiter = createSlidingWindowRateLimiter({
+		windowMs: 60_000,
+		maxRequests: 12,
+		keyPrefix: "health-db-probe",
+	});
+	app.use("/api/system/health", (req, res, next) => {
+		if (req.query.probeDb === "1") {
+			dbProbeRateLimiter(req, res, next);
+			return;
+		}
+		next();
+	});
 	const shutdownController = new AbortController();
 
 	app.get("/api/system/health", async (req, res) => {
@@ -2447,7 +2501,15 @@ async function startServer() {
 	const wss = new WebSocketServer({ noServer: true });
 
 	server.on("upgrade", (request, socket, head) => {
-		const reqUrl = new URL(request.url ?? "/", `http://${request.headers.host}`);
+		// An exception here would be uncaught and terminate the process, and both the
+		// request target and Host header are client controlled.
+		let reqUrl: URL;
+		try {
+			reqUrl = new URL(request.url ?? "/", "http://localhost");
+		} catch {
+			socket.destroy();
+			return;
+		}
 		if (reqUrl.pathname !== "/ws") {
 			socket.destroy();
 			return;
@@ -2460,6 +2522,12 @@ async function startServer() {
 		}
 
 		wss.handleUpgrade(request, socket, head, (ws) => {
+			// ws closes the connection itself after a protocol error, but an unhandled
+			// "error" event would terminate the process.
+			ws.on("error", (err) => {
+				console.warn("WebSocket client error:", err.message);
+			});
+
 			const instance = workflows.get(instanceId);
 			if (!instance) {
 				ws.close();
