@@ -1,0 +1,2 @@
+# RFC 6455 sample handshake nonce used by a test, not a credential.
+06e3c1e56bd9560bcf9f5201c7d77091cb1102f5:src/server/serverHardening.integration.test.ts:generic-api-key:58
