@@ -1697,9 +1697,8 @@ ${symbolCheck}    edge_input = ${safeInput}
 					: "";
 
 		const blocks = params.scenarios.map((scenario) => {
-			const testTitle = `[${scenario.category}] ${scenario.title}`.replace(
-				/"/g,
-				'\\"',
+			const testTitle = JSON.stringify(
+				`[${scenario.category}] ${scenario.title}`,
 			);
 			const safeInput = JSON.stringify(scenario.sampleInput);
 			const safeExpected = JSON.stringify(scenario.expectedBehavior);
@@ -1708,7 +1707,7 @@ ${symbolCheck}    edge_input = ${safeInput}
 					? `\tassert.ok(${scenario.targetSymbol}, "${scenario.targetSymbol} should be exported");\n`
 					: "";
 
-			return `test("${testTitle}", () => {
+			return `test(${testTitle}, () => {
 ${symbolAssert}\tconst edgeInput = ${safeInput};
 \tconst expected = ${safeExpected};
 \tassert.ok(edgeInput.length > 0 && expected.length > 0);

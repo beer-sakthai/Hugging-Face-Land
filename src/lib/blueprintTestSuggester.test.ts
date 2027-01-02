@@ -674,6 +674,32 @@ test("scenario suggestion helpers normalize, deduplicate, queue, and generate au
 	assert.ok(marked.every((s) => s.status === "generated"));
 });
 
-
-
-
+test("buildUnitTestsFromPendingScenarios escapes quotes, backslashes, and newlines in test titles", () => {
+	const title = 'rejects \\" and C:\\new\nline';
+	const sourceCode = "export function parsePath(value: string) {\n\treturn value;\n}\n";
+	const { suite } = buildUnitTestsFromPendingScenarios({
+		taskId: "task-escape",
+		taskTitle: "Escape",
+		sourcePath: "src/parsePath.ts",
+		sourceCode,
+		scenarios: [
+			{
+				id: "scenario-escape",
+				taskId: "task-escape",
+				filePath: "src/parsePath.ts",
+				title,
+				targetSymbol: "parsePath",
+				category: "boundary",
+				sampleInput: "x",
+				expectedBehavior: "y",
+				status: "pending",
+				createdAt: "2026-12-06T13:00:00.000Z",
+				model: "test",
+			},
+		],
+		generatedAt: "2026-12-06T13:01:00.000Z",
+	});
+	const literal = suite.content.match(/^test\((".*"), \(\) => \{$/m)?.[1];
+	assert.ok(literal, suite.content);
+	assert.equal(JSON.parse(literal), `[boundary] ${title}`);
+});
