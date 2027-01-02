@@ -2413,15 +2413,16 @@ async function startServer() {
 		maxRequests: 12,
 		keyPrefix: "health-db-probe",
 	});
-	const shutdownController = new AbortController();
-
-	app.get("/api/system/health", (req, res, next) => {
+	app.use("/api/system/health", (req, res, next) => {
 		if (req.query.probeDb === "1") {
 			dbProbeRateLimiter(req, res, next);
 			return;
 		}
 		next();
-	}, async (req, res) => {
+	});
+	const shutdownController = new AbortController();
+
+	app.get("/api/system/health", async (req, res) => {
 		const storage = workspaceStateStore.getDiagnostics();
 		const dbConfigured = Boolean(process.env.SQL_HOST?.trim());
 		const shouldProbeDb = req.query.probeDb === "1";
