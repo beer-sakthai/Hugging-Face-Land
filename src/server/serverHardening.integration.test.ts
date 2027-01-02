@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { spawn, type ChildProcess } from "node:child_process";
+import { randomBytes } from "node:crypto";
 import fs from "node:fs";
 import net, { type AddressInfo } from "node:net";
 import os from "node:os";
@@ -55,7 +56,7 @@ function rawUpgrade(target: string, frameAfterUpgrade?: Buffer): Promise<string>
 					"Connection: Upgrade",
 					"Upgrade: websocket",
 					"Sec-WebSocket-Version: 13",
-					"Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==",
+					`Sec-WebSocket-Key: ${randomBytes(16).toString("base64")}`,
 					"",
 					"",
 				].join("\r\n"),
